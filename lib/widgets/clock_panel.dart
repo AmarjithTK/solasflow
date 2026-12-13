@@ -3,6 +3,7 @@ import '../l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../models/app_settings.dart';
 import '../theme/palette.dart' show AppColorAccess;
 import 'settings_row.dart';
 
@@ -19,6 +20,7 @@ class ClockPanel extends StatelessWidget {
   final bool clockShowMilliseconds;
   final bool clockShowSeconds;
   final bool clockSpeakTime;
+  final double speakVolume;
   final int clockSpeakRepeatCount;
   final bool clockNoiseOn;
   final bool motivationOn;
@@ -33,6 +35,7 @@ class ClockPanel extends StatelessWidget {
   final ValueChanged<bool?> onClockShowMillisecondsChanged;
   final ValueChanged<bool?> onClockShowSecondsChanged;
   final ValueChanged<bool?> onClockSpeakTimeChanged;
+  final ValueChanged<double?> onSpeakVolumeChanged;
   final ValueChanged<int?> onClockSpeakRepeatCountChanged;
   final ValueChanged<bool?> onClockNoiseOnChanged;
   final ValueChanged<bool?> onMotivationChanged;
@@ -50,6 +53,7 @@ class ClockPanel extends StatelessWidget {
     required this.clockShowMilliseconds,
     required this.clockShowSeconds,
     required this.clockSpeakTime,
+    required this.speakVolume,
     required this.clockSpeakRepeatCount,
     required this.clockNoiseOn,
     required this.motivationOn,
@@ -63,6 +67,7 @@ class ClockPanel extends StatelessWidget {
     required this.onClockShowMillisecondsChanged,
     required this.onClockShowSecondsChanged,
     required this.onClockSpeakTimeChanged,
+    required this.onSpeakVolumeChanged,
     required this.onClockSpeakRepeatCountChanged,
     required this.onClockNoiseOnChanged,
     required this.onMotivationChanged,
@@ -196,6 +201,12 @@ class ClockPanel extends StatelessWidget {
                   onTap: () => onMotivationChanged(!motivationOn),
                 ),
               ],
+            ),
+            const SizedBox(height: 10),
+            // ── Speech volume slider ─────────────────────────────
+            _VolumeSlider(
+              value: speakVolume,
+              onChanged: onSpeakVolumeChanged,
             ),
             const SizedBox(height: 10),
             // ── Background persistence toggle row ──────────────
@@ -433,6 +444,66 @@ class ClockPanel extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Volume slider — snaps to the persisted volume ladder.
+class _VolumeSlider extends StatelessWidget {
+  final double value;
+  final ValueChanged<double?> onChanged;
+
+  const _VolumeSlider({required this.value, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    const options = AppSettings.volumeOptions;
+    final rawIndex = options.indexOf(value);
+    final index = rawIndex < 0 ? 0 : rawIndex;
+    final label = AppLocalizations.of(context)!.settingsPanelSpeechVolume;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Row(
+            children: [
+              Icon(Icons.volume_up_rounded, size: 18, color: c.textSecondary),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  label,
+                  style: GoogleFonts.inter(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: c.textPrimary,
+                  ),
+                ),
+              ),
+              Text(
+                '${(options[index] * 100).round()}%',
+                style: GoogleFonts.inter(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: c.accent,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Slider(
+          value: index.toDouble(),
+          min: 0,
+          max: (options.length - 1).toDouble(),
+          divisions: options.length - 1,
+          label: '${(options[index] * 100).round()}%',
+          semanticFormatterCallback: (v) =>
+              '$label ${(options[v.round()] * 100).round()}%',
+          onChanged: (v) => onChanged(options[v.round()]),
+        ),
+      ],
     );
   }
 }

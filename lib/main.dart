@@ -409,7 +409,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
   String currentTimeDisplay = "";
 
   /// Currently active tab index (0=SpeakClock, 1=Timer Setup, 2=Stopwatch, 3=Goals, 4=Settings)
-  int currentTabIndex = 1;
+  int currentTabIndex = 0;
 
   /// ============================================================================
   /// ANNOUNCEMENT TIMING - 10-second gap enforcement between speech segments
@@ -2744,6 +2744,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
           clockIntervalMins: clockIntervalMins,
           clockShowMilliseconds: clockShowMilliseconds,
           clockSpeakTime: clockSpeakTime,
+          speakVolume: speakVolume,
           clockSpeakRepeatCount: clockSpeakRepeatCount,
           clockNoiseOn: clockNoiseOn,
           motivationOn: motivationOn,
@@ -2796,6 +2797,13 @@ class _MainScreenState extends ConsumerState<MainScreen>
             } else if (nowOn) {
               speakClock(timeToWords());
             }
+          },
+          onSpeakVolumeChanged: (val) {
+            if (val == null) return;
+            setState(() {
+              speakVolume = val;
+              _lsSave();
+            });
           },
           onClockSpeakRepeatCountChanged: (val) {
             if (val == null) return;
