@@ -519,9 +519,16 @@ class SpeechAnnouncementController {
     if (_activeSpeechItem?.isTimerCompletion == true) unawaited(_stopTts());
   }
 
-  void removeClockTimeAnnouncements() => speechQueue.removeWhere(
-    (item) => item.isClockAnnouncement && !item.isQuote,
-  );
+  void removeClockTimeAnnouncements() {
+    _clockScheduleGeneration++;
+    speechQueue.removeWhere(
+      (item) => item.isClockAnnouncement && !item.isQuote,
+    );
+    if (_activeSpeechItem?.isClockAnnouncement == true &&
+        _activeSpeechItem?.isQuote != true) {
+      unawaited(_stopTts());
+    }
+  }
 
   void removeQuoteAnnouncements() =>
       speechQueue.removeWhere((item) => item.isQuote);
