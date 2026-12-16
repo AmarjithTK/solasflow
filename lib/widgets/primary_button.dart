@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Primary action button — full width, accent fill, clear label.
-///
-/// Used for Start, Pause, Resume — the dominant action on each screen.
+/// Primary action button — shadcn default Button (solid white on black).
 class PrimaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
@@ -21,10 +19,10 @@ class PrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      height: compact ? 44 : 52,
+      height: compact ? 32 : 36,
       child: FilledButton.icon(
         onPressed: onPressed,
-        icon: icon != null ? Icon(icon, size: 20) : null,
+        icon: icon != null ? Icon(icon, size: 16) : null,
         label: FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(label),

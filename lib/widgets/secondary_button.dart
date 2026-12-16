@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Secondary/outline button — transparent with border.
-///
-/// Used for Reset, +5 min, -1 min, and other non-primary actions.
+/// Secondary/outline button — shadcn outline Button (hairline zinc border).
 class SecondaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
@@ -21,10 +19,10 @@ class SecondaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      height: compact ? 40 : 48,
+      height: compact ? 32 : 36,
       child: OutlinedButton.icon(
         onPressed: onPressed,
-        icon: icon != null ? Icon(icon, size: 18) : null,
+        icon: icon != null ? Icon(icon, size: 16) : null,
         label: FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(label),

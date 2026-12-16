@@ -155,12 +155,12 @@ class _PresetChip extends StatelessWidget {
     Color textColor;
 
     if (armed) {
-      bgColor = colors.accentLight;
-      borderColor = colors.accent;
-      textColor = colors.accent;
+      bgColor = colors.surfaceSubtle;
+      borderColor = colors.accentBorder;
+      textColor = colors.textPrimary;
     } else if (selected) {
-      bgColor = colors.accent;
-      borderColor = colors.accent;
+      bgColor = colors.primaryAction;
+      borderColor = colors.primaryAction;
       textColor = colors.primaryActionOn;
     } else {
       bgColor = Colors.transparent;
@@ -182,19 +182,19 @@ class _PresetChip extends StatelessWidget {
           onTap: onTap,
           behavior: HitTestBehavior.opaque,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
+            constraints: const BoxConstraints(minHeight: 44),
             child: Center(
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 150),
+                duration: const Duration(milliseconds: 120),
                 height: 36,
                 decoration: BoxDecoration(
                   color: bgColor,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(6),
                   border: Border.all(color: borderColor, width: 1),
                 ),
             child: iconOnly
                 ? Center(
-                    child: Icon(Icons.edit_rounded, size: 16, color: textColor),
+                    child: Icon(Icons.edit_rounded, size: 15, color: textColor),
                   )
                 : Center(
                     child: Padding(
@@ -207,8 +207,8 @@ class _PresetChip extends StatelessWidget {
                           style: GoogleFonts.inter(
                             color: textColor,
                             fontSize: 13,
-                            fontWeight:
-                                selected ? FontWeight.w700 : FontWeight.w600,
+                            fontWeight: FontWeight.w500,
+                            letterSpacing: 0,
                           ),
                         ),
                       ),

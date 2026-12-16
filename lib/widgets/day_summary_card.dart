@@ -34,22 +34,22 @@ class DaySummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final isLight = Theme.of(context).brightness == Brightness.light;
-    final studyColor =
-        isLight ? const Color(0xFF15803D) : const Color(0xFF4ADE80);
-    final nonStudyColor =
-        isLight ? const Color(0xFFB45309) : const Color(0xFFFBBF24);
+    final studyColor = const Color(0xFFFAFAFA);
+    final nonStudyColor = const Color(0xFFA1A1AA);
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: 8),
       child: Material(
-        color: cs.surfaceContainerHighest.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(14),
+        color: const Color(0xFF09090B),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: const BorderSide(color: Color(0xFF27272A)),
+        ),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(14),
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -62,8 +62,8 @@ class DaySummaryCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.inter(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
                           color: cs.onSurface,
                         ),
                       ),
@@ -72,9 +72,10 @@ class DaySummaryCard extends StatelessWidget {
                     Text(
                       summary.totalFormatted,
                       style: GoogleFonts.inter(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w400,
                         color: cs.onSurfaceVariant,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ],
@@ -123,13 +124,14 @@ class _SummaryRow extends StatelessWidget {
     return Row(
       children: [
         Container(
-          width: 28,
-          height: 28,
+          width: 24,
+          height: 24,
           decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(6),
+            color: const Color(0xFF18181B),
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(color: const Color(0xFF27272A)),
           ),
-          child: Icon(icon, size: 16, color: color),
+          child: Icon(icon, size: 13, color: color),
         ),
         const SizedBox(width: 10),
         Expanded(
@@ -148,9 +150,10 @@ class _SummaryRow extends StatelessWidget {
         Text(
           time,
           style: GoogleFonts.inter(
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
             color: cs.onSurface,
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
       ],

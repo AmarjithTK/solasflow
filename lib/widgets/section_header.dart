@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/palette.dart' show AppColorAccess;
 
-/// Small uppercase section label with letter-spacing.
-///
-/// Used above groups of controls (e.g., "QUICK PRESETS", "OPTIONS").
+/// Small muted section label, matching shadcn typography.
 class SectionHeader extends StatelessWidget {
   final String label;
 
@@ -13,20 +11,17 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brightness = Theme.of(context).brightness;
-    final colors = brightness == Brightness.light
-        ? AppColors.light
-        : AppColors.dark;
+    final colors = context.appColors;
 
     return Padding(
-      padding: const EdgeInsets.only(top: 4, bottom: 8),
+      padding: const EdgeInsets.only(top: 2, bottom: 8),
       child: Text(
-        label.toUpperCase(),
+        label,
         style: GoogleFonts.inter(
           color: colors.textSecondary,
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 1.2,
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
+          letterSpacing: 0,
         ),
       ),
     );

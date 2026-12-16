@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/palette.dart' show AppColorAccess;
+import 'shadcn_switch.dart';
 
-/// Clean settings row: label on the left, value + chevron on the right.
-///
-/// Uses bottom border separator instead of card wrapper.
-/// Replaces the old optionRow, toggleRow, and ListTile-based settings.
+/// Clean settings row: shadcn-style flat list row with hairline divider.
 class SettingsRow extends StatelessWidget {
   final String label;
   final String? value;
@@ -27,22 +25,20 @@ class SettingsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brightness = Theme.of(context).brightness;
-    final colors = brightness == Brightness.light
-        ? AppColors.light
-        : AppColors.dark;
+    final colors = context.appColors;
 
     return Column(
       children: [
         InkWell(
           onTap: onTap,
+          borderRadius: BorderRadius.circular(6),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 13),
             child: Row(
               children: [
                 if (icon != null) ...[
-                  Icon(icon, size: 18, color: colors.textSecondary),
-                  const SizedBox(width: 12),
+                  Icon(icon, size: 16, color: colors.textSecondary),
+                  const SizedBox(width: 10),
                 ],
                 Expanded(
                   child: Text(
@@ -53,6 +49,7 @@ class SettingsRow extends StatelessWidget {
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                       color: colors.textPrimary,
+                      letterSpacing: 0,
                     ),
                   ),
                 ),
@@ -68,18 +65,18 @@ class SettingsRow extends StatelessWidget {
                       textAlign: TextAlign.end,
                       style: GoogleFonts.inter(
                         fontSize: 13,
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.w400,
                         color: colors.textSecondary,
                       ),
                     ),
                   ),
                 ],
                 if (onTap != null) ...[
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 4),
                   Icon(
                     Icons.chevron_right_rounded,
-                    size: 18,
-                    color: colors.textSecondary,
+                    size: 16,
+                    color: colors.textMuted,
                   ),
                 ],
               ],
@@ -89,8 +86,8 @@ class SettingsRow extends StatelessWidget {
         if (showDivider)
           Divider(
             height: 1,
-            indent: icon != null ? 38 : 4,
-            endIndent: 4,
+            indent: icon != null ? 26 : 2,
+            endIndent: 2,
             color: colors.divider,
           ),
       ],
@@ -98,7 +95,7 @@ class SettingsRow extends StatelessWidget {
   }
 }
 
-/// Toggle settings row: label on the left, custom toggle on the right.
+/// Toggle settings row: label on the left, shadcn Switch on the right.
 class SettingsToggleRow extends StatelessWidget {
   final String label;
   final IconData? icon;
@@ -117,22 +114,20 @@ class SettingsToggleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brightness = Theme.of(context).brightness;
-    final colors = brightness == Brightness.light
-        ? AppColors.light
-        : AppColors.dark;
+    final colors = context.appColors;
 
     return Column(
       children: [
         InkWell(
           onTap: () => onChanged(!value),
+          borderRadius: BorderRadius.circular(6),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
             child: Row(
               children: [
                 if (icon != null) ...[
-                  Icon(icon, size: 18, color: colors.textSecondary),
-                  const SizedBox(width: 12),
+                  Icon(icon, size: 16, color: colors.textSecondary),
+                  const SizedBox(width: 10),
                 ],
                 Expanded(
                   child: Text(
@@ -143,12 +138,17 @@ class SettingsToggleRow extends StatelessWidget {
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                       color: colors.textPrimary,
+                      letterSpacing: 0,
                     ),
                   ),
                 ),
                 Semantics(
                   label: label,
-                  child: Switch(value: value, onChanged: onChanged),
+                  child: ShadcnSwitch(
+                    value: value,
+                    onChanged: onChanged,
+                    semanticLabel: label,
+                  ),
                 ),
               ],
             ),
@@ -157,8 +157,8 @@ class SettingsToggleRow extends StatelessWidget {
         if (showDivider)
           Divider(
             height: 1,
-            indent: icon != null ? 38 : 4,
-            endIndent: 4,
+            indent: icon != null ? 26 : 2,
+            endIndent: 2,
             color: colors.divider,
           ),
       ],

@@ -56,10 +56,13 @@ class DriveModeView extends StatefulWidget {
 }
 
 class _DriveModeViewState extends State<DriveModeView> {
-  static const _background = Color(0xFF080D16);
-  static const _surface = Color(0xFF182235);
-  static const _accent = Color(0xFFB4DEFF);
-  static const _muted = Color(0xFFCAD4E4);
+  static const _background = Color(0xFF000000);
+  static const _surface = Color(0xFF18181B);
+  static const _accent = Color(0xFFFAFAFA);
+  static const _muted = Color(0xFFA1A1AA);
+  static const _border = Color(0xFF27272A);
+  static const _foreground = Color(0xFFFAFAFA);
+  static const _mutedForeground = Color(0xFF71717A);
 
   Timer? _ticker;
   late DriveMode _mode;
@@ -165,13 +168,22 @@ class _DriveModeViewState extends State<DriveModeView> {
   ButtonStyle _buttonStyle({bool highlighted = false}) =>
       FilledButton.styleFrom(
         backgroundColor: highlighted ? _accent : _surface,
-        foregroundColor: highlighted ? _background : Colors.white,
+        foregroundColor: highlighted ? _background : _foreground,
         disabledBackgroundColor: _surface,
-        disabledForegroundColor: _muted.withValues(alpha: 0.5),
-        minimumSize: const Size(64, 64),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        disabledForegroundColor: _mutedForeground,
+        minimumSize: const Size(64, 44),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        elevation: 0,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        textStyle: const TextStyle(
+          fontFamily: 'Inter',
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(6),
+          side: BorderSide(color: highlighted ? Colors.transparent : _border),
+        ),
       );
 
   Widget _button({
@@ -185,7 +197,7 @@ class _DriveModeViewState extends State<DriveModeView> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon != null) ...[Icon(icon, size: 26), const SizedBox(width: 8)],
+          if (icon != null) ...[Icon(icon, size: 16), const SizedBox(width: 6)],
           Text(label),
         ],
       ),
@@ -235,7 +247,7 @@ class _DriveModeViewState extends State<DriveModeView> {
         : l10n.driveModeReady;
     return Column(
       children: [
-        Text(label, style: const TextStyle(color: _muted, fontSize: 22)),
+        Text(label, style: const TextStyle(color: _muted, fontSize: 14)),
         const SizedBox(height: 12),
         Expanded(
           child: Center(
@@ -248,10 +260,11 @@ class _DriveModeViewState extends State<DriveModeView> {
                   text,
                   maxLines: 1,
                   style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 120,
+                    color: _foreground,
+                    fontSize: 112,
                     fontFamily: 'monospace',
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -2,
                     fontFeatures: [FontFeature.tabularFigures()],
                   ),
                 ),
@@ -260,7 +273,7 @@ class _DriveModeViewState extends State<DriveModeView> {
           ),
         ),
         const SizedBox(height: 12),
-        Text(status, style: const TextStyle(color: _muted, fontSize: 18)),
+        Text(status, style: const TextStyle(color: _muted, fontSize: 13)),
       ],
     );
   }
@@ -369,9 +382,10 @@ class _DriveModeViewState extends State<DriveModeView> {
                             : Text(
                                 l10n.driveModeTitle,
                                 style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w700,
+                                  color: _foreground,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: -0.01,
                                 ),
                               ),
                       ),

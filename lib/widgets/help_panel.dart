@@ -25,29 +25,30 @@ class HelpPanel extends StatelessWidget {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(top: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(12),
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: cs.outlineVariant),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 26,
-            height: 26,
+            width: 22,
+            height: 22,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: cs.primary,
-              borderRadius: BorderRadius.circular(13),
+              color: cs.surfaceContainerHigh,
+              borderRadius: BorderRadius.circular(4),
+              border: Border.all(color: cs.outlineVariant),
             ),
             child: Text(
               '$index',
               style: TextStyle(
-                color: cs.onPrimary,
-                fontSize: 12,
-                fontWeight: FontWeight.w900,
+                color: cs.onSurface,
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ),
@@ -60,17 +61,17 @@ class HelpPanel extends StatelessWidget {
                   title,
                   style: TextStyle(
                     color: cs.onSurface,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w500,
                     fontSize: 13,
                   ),
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: 2),
                 Text(
                   subtitle,
                   style: TextStyle(
                     color: cs.onSurfaceVariant,
                     fontSize: 12,
-                    height: 1.3,
+                    height: 1.4,
                   ),
                 ),
               ],
@@ -93,23 +94,23 @@ class HelpPanel extends StatelessWidget {
       margin: const EdgeInsets.only(top: 8),
       decoration: BoxDecoration(
         color: cs.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: cs.outlineVariant),
       ),
       child: ExpansionTile(
         initiallyExpanded: initiallyExpanded,
         shape: const RoundedRectangleBorder(side: BorderSide.none),
         collapsedShape: const RoundedRectangleBorder(side: BorderSide.none),
-        tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-        childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-        iconColor: cs.primary,
+        tilePadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+        childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+        iconColor: cs.onSurfaceVariant,
         collapsedIconColor: cs.onSurfaceVariant,
         title: Text(
           title,
           style: TextStyle(
             color: cs.onSurface,
-            fontWeight: FontWeight.w800,
-            fontSize: 14,
+            fontWeight: FontWeight.w500,
+            fontSize: 13,
           ),
         ),
         children: points
@@ -122,9 +123,9 @@ class HelpPanel extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: Icon(
-                        Icons.check_circle_outline,
-                        size: 14,
-                        color: cs.primary,
+                        Icons.check_rounded,
+                        size: 13,
+                        color: cs.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -133,8 +134,8 @@ class HelpPanel extends StatelessWidget {
                         text,
                         style: TextStyle(
                           color: cs.onSurfaceVariant,
-                          fontSize: 13,
-                          height: 1.3,
+                          fontSize: 12,
+                          height: 1.45,
                         ),
                       ),
                     ),
@@ -164,20 +165,16 @@ class HelpPanel extends StatelessWidget {
         // Status card
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [cs.primaryContainer, cs.surfaceContainerLow],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(14),
+            color: cs.surface,
+            borderRadius: BorderRadius.circular(8),
             border: Border.all(color: cs.outlineVariant),
           ),
           child: Row(
             children: [
-              Icon(Icons.info_outline, size: 20, color: cs.primary),
-              const SizedBox(width: 10),
+              Icon(Icons.info_outline, size: 16, color: cs.onSurfaceVariant),
+              const SizedBox(width: 8),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -187,7 +184,7 @@ class HelpPanel extends StatelessWidget {
                       style: TextStyle(
                         color: cs.onSurface,
                         fontSize: 13,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                     if (muteSpeechAfterMidnight)
@@ -209,8 +206,8 @@ class HelpPanel extends StatelessWidget {
           l10n.helpPanelQuickStart,
           style: TextStyle(
             color: cs.onSurface,
-            fontWeight: FontWeight.w900,
-            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            fontSize: 14,
           ),
         ),
         const SizedBox(height: 4),
@@ -237,8 +234,8 @@ class HelpPanel extends StatelessWidget {
           l10n.helpPanelFaq,
           style: TextStyle(
             color: cs.onSurface,
-            fontWeight: FontWeight.w900,
-            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            fontSize: 14,
           ),
         ),
         _faqItem(

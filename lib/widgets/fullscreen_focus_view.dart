@@ -295,7 +295,7 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
               text: mins,
               style: const TextStyle(
                 fontSize: 600,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w600,
                 height: 1,
               ),
             ),
@@ -303,8 +303,8 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
               text: ':',
               style: TextStyle(
                 fontSize: 480,
-                fontWeight: FontWeight.w800,
-                color: fg.withAlpha(190),
+                fontWeight: FontWeight.w500,
+                color: fg.withAlpha(130),
                 height: 1,
               ),
             ),
@@ -312,7 +312,7 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
               text: secs,
               style: const TextStyle(
                 fontSize: 600,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w600,
                 height: 1,
               ),
             ),
@@ -350,8 +350,8 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
               ),
               decoration: BoxDecoration(
                 color: surface,
-                borderRadius: BorderRadius.circular(10 * _clockScale),
-                border: Border.all(color: outline, width: 2),
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: outline, width: 1),
               ),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
@@ -360,7 +360,8 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
                   style: TextStyle(
                     color: fg,
                     fontSize: 200,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -2,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
@@ -399,9 +400,9 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
           style: TextStyle(
             color: fg,
             fontSize: 600,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w700,
             height: 1,
-            letterSpacing: 0,
+            letterSpacing: -0.02,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
@@ -427,23 +428,23 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
         child: Center(
           child: Material(
             color: selected ? selectedBg : Colors.transparent,
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(6),
             child: InkWell(
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: BorderRadius.circular(6),
               onTap: onTap,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(icon, color: selected ? fg : variant, size: 17),
+                    Icon(icon, color: selected ? fg : variant, size: 15),
                     const SizedBox(width: 5),
                     Text(
                       label,
                       style: TextStyle(
                         color: selected ? fg : variant,
                         fontSize: 12,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ],
@@ -477,9 +478,9 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
       return Expanded(
         child: Material(
           color: isPrimary ? primary : Colors.transparent,
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(6),
           child: InkWell(
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(6),
             onTap: onPressed == null
                 ? null
                 : () {
@@ -487,20 +488,20 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
                     onPressed();
                   },
             child: Container(
-              height: isPrimary ? 52 : 48,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              height: 36,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
               decoration: BoxDecoration(
                 border: Border.all(
                   color: isPrimary ? Colors.transparent : outline,
                   width: 1,
                 ),
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: BorderRadius.circular(6),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(icon, color: btnFg, size: 20),
-                  const SizedBox(width: 8),
+                  Icon(icon, color: btnFg, size: 16),
+                  const SizedBox(width: 6),
                   Flexible(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
@@ -509,8 +510,8 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
                         maxLines: 1,
                         style: TextStyle(
                           color: btnFg,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
@@ -604,7 +605,7 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           color: _showControls ? surface : Colors.transparent,
-                          borderRadius: BorderRadius.circular(28),
+                          borderRadius: BorderRadius.circular(8),
                           border: _showControls
                               ? Border.all(color: outline, width: 1)
                               : null,
@@ -660,8 +661,13 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
                               style: IconButton.styleFrom(
                                 backgroundColor: selectedBg,
                                 foregroundColor: fg,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                minimumSize: const Size(36, 36),
+                                padding: const EdgeInsets.all(8),
                               ),
-                              icon: const Icon(Icons.close_rounded),
+                              icon: const Icon(Icons.close_rounded, size: 16),
                             ),
                             const SizedBox(width: 8),
                             Expanded(
@@ -816,14 +822,15 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
                         ),
                         decoration: BoxDecoration(
                           color: selectedBg,
-                          borderRadius: BorderRadius.circular(999),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: outline),
                         ),
                         child: Text(
                           l10n.focusViewFullscreenModeEntered,
                           style: TextStyle(
                             color: fg,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            fontSize: 12,
                           ),
                         ),
                       ),
@@ -844,14 +851,15 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
                         ),
                         decoration: BoxDecoration(
                           color: selectedBg,
-                          borderRadius: BorderRadius.circular(999),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: outline),
                         ),
                         child: Text(
                           l10n.focusViewDoubleTapToExit,
                           style: TextStyle(
                             color: fg,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            fontSize: 12,
                           ),
                         ),
                       ),

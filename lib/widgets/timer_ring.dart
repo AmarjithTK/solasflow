@@ -49,8 +49,8 @@ class _TimerRingPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Thinner, more refined stroke
-    final strokeWidth = math.max(size.width * 0.022, 3.0);
+    // Hairline ring, matching shadcn's restrained progress indicator.
+    final strokeWidth = math.max(size.width * 0.014, 2.5);
     final halfStroke = strokeWidth / 2;
     final rect = Rect.fromLTWH(
       halfStroke,
@@ -79,16 +79,6 @@ class _TimerRingPainter extends CustomPainter {
         ..strokeWidth = strokeWidth
         ..strokeCap = StrokeCap.round;
       canvas.drawArc(rect, -math.pi / 2, sweep, false, progressPaint);
-
-      // Small dot at arc end
-      final angle = -math.pi / 2 + sweep;
-      final radius = rect.width / 2;
-      final center = rect.center;
-      final knobPos = Offset(
-        center.dx + math.cos(angle) * radius,
-        center.dy + math.sin(angle) * radius,
-      );
-      canvas.drawCircle(knobPos, strokeWidth * 0.8, Paint()..color = primary);
     }
   }
 

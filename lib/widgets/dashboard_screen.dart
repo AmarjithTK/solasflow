@@ -71,9 +71,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
           AppLocalizations.of(context)!.dashboardTimeUtilization,
           style: GoogleFonts.inter(fontWeight: FontWeight.w600),
         ),
-        backgroundColor: cs.surface,
-        foregroundColor: cs.onSurface,
-        elevation: 0,
       ),
       body: _loadError != null
           ? Center(
@@ -107,12 +104,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 textAlign: TextAlign.center,
                 style: GoogleFonts.inter(
                   color: cs.onSurfaceVariant,
-                  fontSize: 14,
+                  fontSize: 13,
                 ),
               ),
             )
           : ListView.builder(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 28),
               itemCount: _summaries.length,
               itemBuilder: (context, index) {
                 final (date, summary) = _summaries[index];

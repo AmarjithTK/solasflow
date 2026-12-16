@@ -2387,20 +2387,21 @@ class _MainScreenState extends ConsumerState<MainScreen>
     final customController = TextEditingController();
     String? inputError;
     const actionStyle = ButtonStyle(
-      minimumSize: WidgetStatePropertyAll(Size(0, 48)),
+      minimumSize: WidgetStatePropertyAll(Size(0, 36)),
       padding: WidgetStatePropertyAll(
-        EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       ),
       textStyle: WidgetStatePropertyAll(
-        TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+        TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
       ),
     );
     const presetStyle = ButtonStyle(
+      minimumSize: WidgetStatePropertyAll(Size(0, 36)),
       padding: WidgetStatePropertyAll(
         EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       ),
       textStyle: WidgetStatePropertyAll(
-        TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
       ),
     );
 
@@ -2454,7 +2455,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
                                 const SizedBox(height: 16),
                                 Text(
                                   _appLocalizations.mainStartPresetTimer,
-                                  style: TextStyle(fontWeight: FontWeight.w700),
+                                  style: TextStyle(fontWeight: FontWeight.w500, fontSize: 13, color: Color(0xFFA1A1AA)),
                                 ),
                                 const SizedBox(height: 10),
                                 GridView.builder(
@@ -2564,13 +2565,13 @@ class _MainScreenState extends ConsumerState<MainScreen>
         Widget presetButton(int mins) {
           return Material(
             color: surface,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(6),
             child: InkWell(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(6),
               onTap: () => Navigator.of(dialogContext).pop(mins * 60),
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(6),
                   border: Border.all(color: outline),
                 ),
                 child: Center(
@@ -2578,8 +2579,8 @@ class _MainScreenState extends ConsumerState<MainScreen>
                     _appLocalizations.mainMinuteShort(mins),
                     style: TextStyle(
                       color: fg,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
@@ -2603,16 +2604,21 @@ class _MainScreenState extends ConsumerState<MainScreen>
                         style: IconButton.styleFrom(
                           backgroundColor: selectedBg,
                           foregroundColor: fg,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          minimumSize: const Size(36, 36),
+                          padding: const EdgeInsets.all(8),
                         ),
-                        icon: const Icon(Icons.close_rounded),
+                        icon: const Icon(Icons.close_rounded, size: 16),
                       ),
                       const Spacer(),
                       Text(
                         _appLocalizations.mainTimerFinishedTitle,
                         style: TextStyle(
                           color: fg,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w900,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       const Spacer(),
@@ -2622,7 +2628,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
                   const SizedBox(height: 18),
                   SizedBox(
                     width: double.infinity,
-                    height: 58,
+                    height: 40,
                     child: FilledButton.icon(
                       onPressed: () {
                         Navigator.of(
@@ -2635,11 +2641,11 @@ class _MainScreenState extends ConsumerState<MainScreen>
                         backgroundColor: primary,
                         foregroundColor: cs.onPrimary,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.circular(6),
                         ),
                         textStyle: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w900,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
@@ -2651,9 +2657,9 @@ class _MainScreenState extends ConsumerState<MainScreen>
                       _appLocalizations.mainStartPresetTimer,
                       style: TextStyle(
                         color: variant,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.8,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: 0,
                       ),
                     ),
                   ),
@@ -2664,7 +2670,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
                       gridDelegate:
                           const SliverGridDelegateWithMaxCrossAxisExtent(
                             maxCrossAxisExtent: 180,
-                            mainAxisExtent: 52,
+                            mainAxisExtent: 44,
                             mainAxisSpacing: 10,
                             crossAxisSpacing: 10,
                           ),
@@ -2675,7 +2681,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
                   const SizedBox(height: 10),
                   SizedBox(
                     width: double.infinity,
-                    height: 48,
+                    height: 40,
                     child: OutlinedButton.icon(
                       onPressed: () => Navigator.of(dialogContext).pop(),
                       icon: const Icon(Icons.close_rounded),
@@ -2684,11 +2690,11 @@ class _MainScreenState extends ConsumerState<MainScreen>
                         foregroundColor: fg,
                         side: BorderSide(color: outline),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.circular(6),
                         ),
                         textStyle: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
@@ -3066,15 +3072,13 @@ class _MainScreenState extends ConsumerState<MainScreen>
     final cs = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: cs.surface,
-        elevation: 0,
-        iconTheme: IconThemeData(color: cs.primary),
+        iconTheme: IconThemeData(color: cs.onSurfaceVariant, size: 18),
         title: Text(
           AppLocalizations.of(context)?.helpTitle ?? 'Help / Working',
           style: TextStyle(
-            color: cs.primary,
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
+            color: cs.onSurface,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),

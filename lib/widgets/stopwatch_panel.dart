@@ -124,12 +124,12 @@ class StopwatchPanel extends StatelessWidget {
                   child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(
-                    vertical: 36,
+                    vertical: 30,
                     horizontal: 20,
                   ),
                   decoration: BoxDecoration(
                     color: c.surface,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: c.surfaceBorder),
                   ),
                   child: Column(
@@ -138,13 +138,13 @@ class StopwatchPanel extends StatelessWidget {
                       Text(
                         AppLocalizations.of(context)!.stopwatchPanelElapsed,
                         style: GoogleFonts.inter(
-                          color: c.textMuted,
+                          color: c.textSecondary,
                           fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 1.5,
+                          fontWeight: FontWeight.w500,
+                          letterSpacing: 0.4,
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
@@ -152,22 +152,33 @@ class StopwatchPanel extends StatelessWidget {
                           style: GoogleFonts.inter(
                             color: c.textPrimary,
                             fontSize: 64,
-                            height: 0.85,
-                            fontWeight: FontWeight.w800,
+                            height: 0.9,
+                            letterSpacing: -2.2,
+                            fontWeight: FontWeight.w700,
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
                       ),
                       if (lapCount > 0) ...[
-                        const SizedBox(height: 8),
-                        Text(
-                          AppLocalizations.of(
-                            context,
-                          )!.stopwatchPanelLaps(lapCount),
-                          style: GoogleFonts.inter(
-                            color: c.textMuted,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
+                        const SizedBox(height: 10),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: c.surfaceSubtle,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            AppLocalizations.of(
+                              context,
+                            )!.stopwatchPanelLaps(lapCount),
+                            style: GoogleFonts.inter(
+                              color: c.textSecondary,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ),
                       ],
@@ -237,30 +248,32 @@ class StopwatchPanel extends StatelessWidget {
                   child: Row(
                     children: [
                       Container(
-                        width: 28,
-                        height: 28,
+                        width: 24,
+                        height: 24,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: c.surfaceSubtle,
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(color: c.surfaceBorder),
                         ),
                         child: Text(
                           '${lapTimes.length - i}',
                           style: GoogleFonts.inter(
                             color: c.textSecondary,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           lapTimes[i],
                           style: GoogleFonts.inter(
                             color: c.textPrimary,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            fontSize: 13,
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
@@ -271,7 +284,8 @@ class StopwatchPanel extends StatelessWidget {
                           style: GoogleFonts.inter(
                             color: c.textMuted,
                             fontSize: 12,
-                            fontWeight: FontWeight.w500,
+                            fontWeight: FontWeight.w400,
+                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
                     ],
@@ -334,12 +348,12 @@ class StopwatchPanel extends StatelessWidget {
               Text(
                 AppLocalizations.of(context)!.stopwatchPanelSpeakElapsedEvery,
                 style: GoogleFonts.inter(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
                   color: c.textPrimary,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               Flexible(
                 child: ListView(
                   shrinkWrap: true,
@@ -347,20 +361,21 @@ class StopwatchPanel extends StatelessWidget {
                     final selected = value == stopwatchSpeakDelaySeconds;
                     return ListTile(
                       selected: selected,
-                      selectedTileColor: c.accentLight,
+                      selectedTileColor: c.surfaceSubtle,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(6),
                       ),
                       leading: Icon(
                         selected
                             ? Icons.radio_button_checked_rounded
                             : Icons.radio_button_unchecked_rounded,
-                        color: selected ? c.accent : c.textMuted,
+                        color: selected ? c.textPrimary : c.textMuted,
+                        size: 18,
                       ),
                       title: Text(
                         _delayLabel(value, AppLocalizations.of(context)!),
                         style: GoogleFonts.inter(
-                          fontSize: 15,
+                          fontSize: 14,
                           fontWeight: FontWeight.w500,
                           color: c.textPrimary,
                         ),

@@ -112,12 +112,12 @@ class ClockPanel extends StatelessWidget {
                   child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(
-                    vertical: 36,
+                    vertical: 30,
                     horizontal: 20,
                   ),
                   decoration: BoxDecoration(
                     color: c.surface,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: c.surfaceBorder),
                   ),
                   child: Column(
@@ -126,13 +126,13 @@ class ClockPanel extends StatelessWidget {
                       Text(
                         AppLocalizations.of(context)!.clockPanelCurrentTime,
                         style: GoogleFonts.inter(
-                          color: c.textMuted,
+                          color: c.textSecondary,
                           fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 1.5,
+                          fontWeight: FontWeight.w500,
+                          letterSpacing: 0.4,
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Row(
@@ -145,8 +145,9 @@ class ClockPanel extends StatelessWidget {
                               style: GoogleFonts.inter(
                                 color: c.textPrimary,
                                 fontSize: 64,
-                                height: 0.85,
-                                fontWeight: FontWeight.w800,
+                                height: 0.9,
+                                letterSpacing: -2.2,
+                                fontWeight: FontWeight.w700,
                                 fontFeatures: const [
                                   FontFeature.tabularFigures(),
                                 ],
@@ -159,9 +160,9 @@ class ClockPanel extends StatelessWidget {
                                 child: Text(
                                   display.suffix!,
                                   style: GoogleFonts.inter(
-                                    color: c.accent,
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.w700,
+                                    color: c.textSecondary,
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),
@@ -343,30 +344,31 @@ class ClockPanel extends StatelessWidget {
                 Text(
                   title,
                   style: GoogleFonts.inter(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
                     color: c.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 ...values.map((value) {
                   final selected = value == selectedValue;
                   return ListTile(
                     selected: selected,
-                    selectedTileColor: c.accentLight,
+                    selectedTileColor: c.surfaceSubtle,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(6),
                     ),
                     leading: Icon(
                       selected
                           ? Icons.radio_button_checked_rounded
                           : Icons.radio_button_unchecked_rounded,
-                      color: selected ? c.accent : c.textMuted,
+                      color: selected ? c.textPrimary : c.textMuted,
+                      size: 18,
                     ),
                     title: Text(
                       labelBuilder(value),
                       style: GoogleFonts.inter(
-                        fontSize: 15,
+                        fontSize: 14,
                         fontWeight: FontWeight.w500,
                         color: c.textPrimary,
                       ),
@@ -406,30 +408,31 @@ class ClockPanel extends StatelessWidget {
               Text(
                 title,
                 style: GoogleFonts.inter(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
                   color: c.textPrimary,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               ...values.map((value) {
                 final selected = value == selectedValue;
                 return ListTile(
                   selected: selected,
-                  selectedTileColor: c.accentLight,
+                  selectedTileColor: c.surfaceSubtle,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(6),
                   ),
                   leading: Icon(
                     selected
                         ? Icons.radio_button_checked_rounded
                         : Icons.radio_button_unchecked_rounded,
-                    color: selected ? c.accent : c.textMuted,
+                    color: selected ? c.textPrimary : c.textMuted,
+                    size: 18,
                   ),
                   title: Text(
                     labelBuilder(value),
                     style: GoogleFonts.inter(
-                      fontSize: 15,
+                      fontSize: 14,
                       fontWeight: FontWeight.w500,
                       color: c.textPrimary,
                     ),
@@ -463,47 +466,61 @@ class _VolumeSlider extends StatelessWidget {
     final index = rawIndex < 0 ? 0 : rawIndex;
     final label = AppLocalizations.of(context)!.settingsPanelSpeechVolume;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Row(
-            children: [
-              Icon(Icons.volume_up_rounded, size: 18, color: c.textSecondary),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  label,
-                  style: GoogleFonts.inter(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: c.textPrimary,
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: c.surfaceBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Row(
+              children: [
+                Icon(Icons.volume_up_rounded, size: 16, color: c.textSecondary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: GoogleFonts.inter(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: c.textPrimary,
+                    ),
                   ),
                 ),
-              ),
-              Text(
-                '${(options[index] * 100).round()}%',
-                style: GoogleFonts.inter(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: c.accent,
+                Text(
+                  '${(options[index] * 100).round()}%',
+                  style: GoogleFonts.inter(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: c.textSecondary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        Slider(
-          value: index.toDouble(),
-          min: 0,
-          max: (options.length - 1).toDouble(),
-          divisions: options.length - 1,
-          label: '${(options[index] * 100).round()}%',
-          semanticFormatterCallback: (v) =>
-              '$label ${(options[v.round()] * 100).round()}%',
-          onChanged: (v) => onChanged(options[v.round()]),
-        ),
-      ],
+          SliderTheme(
+            data: Theme.of(context).sliderTheme.copyWith(
+              overlayShape: const RoundSliderOverlayShape(overlayRadius: 15),
+            ),
+            child: Slider(
+              value: index.toDouble(),
+              min: 0,
+              max: (options.length - 1).toDouble(),
+              divisions: options.length - 1,
+              label: '${(options[index] * 100).round()}%',
+              semanticFormatterCallback: (v) =>
+                  '$label ${(options[v.round()] * 100).round()}%',
+              onChanged: (v) => onChanged(options[v.round()]),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -533,26 +550,28 @@ class _FeatureToggle extends StatelessWidget {
         child: GestureDetector(
           onTap: onTap,
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.symmetric(vertical: 16),
+            duration: const Duration(milliseconds: 120),
+            height: 62,
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
             decoration: BoxDecoration(
-              color: active ? c.accentLight : c.surface,
-              borderRadius: BorderRadius.circular(12),
+              color: active ? c.surfaceSubtle : Colors.transparent,
+              borderRadius: BorderRadius.circular(6),
               border: Border.all(
                 color: active ? c.accentBorder : c.surfaceBorder,
                 width: 1,
               ),
             ),
             child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
                   icon,
-                  color: active ? c.accent : c.textSecondary,
-                  size: 22,
+                  color: active ? c.textPrimary : c.textSecondary,
+                  size: 18,
                 ),
                 const SizedBox(height: 6),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
@@ -561,20 +580,9 @@ class _FeatureToggle extends StatelessWidget {
                       style: GoogleFonts.inter(
                         color: active ? c.textPrimary : c.textSecondary,
                         fontSize: 12,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  active
-                      ? AppLocalizations.of(context)!.clockPanelOn
-                      : AppLocalizations.of(context)!.clockPanelOff,
-                  style: GoogleFonts.inter(
-                    color: active ? c.accent : c.textSecondary,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],

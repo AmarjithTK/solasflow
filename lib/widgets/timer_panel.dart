@@ -164,12 +164,12 @@ class TimerPanel extends StatelessWidget {
                     width: double.infinity,
                     constraints: const BoxConstraints(minHeight: 240),
                     padding: const EdgeInsets.symmetric(
-                      vertical: 36,
+                      vertical: 28,
                       horizontal: 20,
                     ),
                     decoration: BoxDecoration(
                       color: c.surface,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: c.surfaceBorder),
                     ),
                     child: Column(
@@ -201,10 +201,10 @@ class TimerPanel extends StatelessWidget {
                                         context,
                                       )!.timerPanelRemaining,
                                       style: GoogleFonts.inter(
-                                        color: c.textMuted,
+                                        color: c.textSecondary,
                                         fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                        letterSpacing: 1.5,
+                                        fontWeight: FontWeight.w500,
+                                        letterSpacing: 0.4,
                                       ),
                                     ),
                                     const SizedBox(height: 4),
@@ -216,8 +216,9 @@ class TimerPanel extends StatelessWidget {
                                         style: GoogleFonts.inter(
                                           color: c.textPrimary,
                                           fontSize: 56,
-                                          height: 0.9,
-                                          fontWeight: FontWeight.w800,
+                                          height: 0.95,
+                                          letterSpacing: -1.8,
+                                          fontWeight: FontWeight.w700,
                                           fontFeatures: const [
                                             FontFeature.tabularFigures(),
                                           ],
@@ -244,18 +245,18 @@ class TimerPanel extends StatelessWidget {
                                     padding: EdgeInsets.zero,
                                     onPressed: () => addTimeToRunningTimer(-60),
                                     icon: Container(
-                                      width: 36,
-                                      height: 36,
+                                      width: 32,
+                                      height: 32,
                                       decoration: BoxDecoration(
-                                        color: c.surfaceSubtle,
-                                        borderRadius: BorderRadius.circular(18),
+                                        color: Colors.transparent,
+                                        borderRadius: BorderRadius.circular(6),
                                         border: Border.all(
                                           color: c.surfaceBorder,
                                         ),
                                       ),
                                       child: Icon(
                                         Icons.remove_rounded,
-                                        size: 18,
+                                        size: 16,
                                         color: c.textSecondary,
                                       ),
                                     ),
@@ -278,18 +279,18 @@ class TimerPanel extends StatelessWidget {
                                     padding: EdgeInsets.zero,
                                     onPressed: () => addTimeToRunningTimer(300),
                                     icon: Container(
-                                      width: 36,
-                                      height: 36,
+                                      width: 32,
+                                      height: 32,
                                       decoration: BoxDecoration(
-                                        color: c.surfaceSubtle,
-                                        borderRadius: BorderRadius.circular(18),
+                                        color: Colors.transparent,
+                                        borderRadius: BorderRadius.circular(6),
                                         border: Border.all(
                                           color: c.surfaceBorder,
                                         ),
                                       ),
                                       child: Icon(
                                         Icons.add_rounded,
-                                        size: 18,
+                                        size: 16,
                                         color: c.textSecondary,
                                       ),
                                     ),
@@ -308,24 +309,24 @@ class TimerPanel extends StatelessWidget {
                               vertical: 5,
                             ),
                             decoration: BoxDecoration(
-                              color: c.accentLight,
-                              borderRadius: BorderRadius.circular(8),
+                              color: c.surfaceSubtle,
+                              borderRadius: BorderRadius.circular(6),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
                                   Icons.schedule_rounded,
-                                  size: 14,
-                                  color: c.accent,
+                                  size: 12,
+                                  color: c.textSecondary,
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
                                   _endLabel(context),
                                   style: GoogleFonts.inter(
-                                    color: c.accent,
+                                    color: c.textSecondary,
                                     fontSize: 11,
-                                    fontWeight: FontWeight.w600,
+                                    fontWeight: FontWeight.w500,
                                   ),
                                 ),
                               ],
@@ -342,16 +343,16 @@ class TimerPanel extends StatelessWidget {
                               vertical: 5,
                             ),
                             decoration: BoxDecoration(
-                              color: c.accentLight,
-                              borderRadius: BorderRadius.circular(8),
+                              color: c.surfaceSubtle,
+                              borderRadius: BorderRadius.circular(6),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
                                   Icons.link_rounded,
-                                  size: 14,
-                                  color: c.accent,
+                                  size: 12,
+                                  color: c.textSecondary,
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
@@ -359,9 +360,9 @@ class TimerPanel extends StatelessWidget {
                                     context,
                                   )!.timerPanelStep(chainIndex + 1),
                                   style: GoogleFonts.inter(
-                                    color: c.accent,
+                                    color: c.textSecondary,
                                     fontSize: 11,
-                                    fontWeight: FontWeight.w600,
+                                    fontWeight: FontWeight.w500,
                                   ),
                                 ),
                               ],
@@ -489,13 +490,13 @@ class TimerPanel extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: c.surface,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: c.surfaceBorder),
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.analytics_rounded, color: c.accent, size: 22),
-                      const SizedBox(width: 12),
+                      Icon(Icons.analytics_rounded, color: c.textSecondary, size: 18),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -507,7 +508,7 @@ class TimerPanel extends StatelessWidget {
                               style: GoogleFonts.inter(
                                 color: c.textPrimary,
                                 fontSize: 14,
-                                fontWeight: FontWeight.w600,
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
                             if (todaySummary.isNotEmpty)
@@ -523,8 +524,8 @@ class TimerPanel extends StatelessWidget {
                       ),
                       Icon(
                         Icons.chevron_right_rounded,
-                        color: c.textSecondary,
-                        size: 20,
+                        color: c.textMuted,
+                        size: 16,
                       ),
                     ],
                   ),
@@ -585,12 +586,12 @@ class TimerPanel extends StatelessWidget {
               Text(
                 AppLocalizations.of(context)!.timerPanelAnnouncementInterval,
                 style: GoogleFonts.inter(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
                   color: c.textPrimary,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               Flexible(
                 child: ListView(
                   shrinkWrap: true,
@@ -598,22 +599,23 @@ class TimerPanel extends StatelessWidget {
                     final selected = mins == timerAnnounceEvery;
                     return ListTile(
                       selected: selected,
-                      selectedTileColor: c.accentLight,
+                      selectedTileColor: c.surfaceSubtle,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(6),
                       ),
                       leading: Icon(
                         selected
                             ? Icons.radio_button_checked_rounded
                             : Icons.radio_button_unchecked_rounded,
-                        color: selected ? c.accent : c.textMuted,
+                        color: selected ? c.textPrimary : c.textMuted,
+                        size: 18,
                       ),
                       title: Text(
                         AppLocalizations.of(
                           context,
                         )!.timerPanelAnnounceEveryMinutes(mins),
                         style: GoogleFonts.inter(
-                          fontSize: 15,
+                          fontSize: 14,
                           fontWeight: FontWeight.w500,
                           color: c.textPrimary,
                         ),
@@ -649,12 +651,12 @@ class TimerPanel extends StatelessWidget {
               Text(
                 AppLocalizations.of(context)!.timerPanelChainPreset,
                 style: GoogleFonts.inter(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
                   color: c.textPrimary,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               Flexible(
                 child: ListView(
                   shrinkWrap: true,
@@ -662,20 +664,21 @@ class TimerPanel extends StatelessWidget {
                     final selected = entry.key == chainPresetKey;
                     return ListTile(
                       selected: selected,
-                      selectedTileColor: c.accentLight,
+                      selectedTileColor: c.surfaceSubtle,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(6),
                       ),
                       leading: Icon(
                         selected
                             ? Icons.radio_button_checked_rounded
                             : Icons.radio_button_unchecked_rounded,
-                        color: selected ? c.accent : c.textMuted,
+                        color: selected ? c.textPrimary : c.textMuted,
+                        size: 18,
                       ),
                       title: Text(
                         _chainPresetLabel(context, entry.key),
                         style: GoogleFonts.inter(
-                          fontSize: 15,
+                          fontSize: 14,
                           fontWeight: FontWeight.w500,
                           color: c.textPrimary,
                         ),
@@ -715,8 +718,8 @@ class TimerPanel extends StatelessWidget {
           title: Text(
             AppLocalizations.of(context)!.timerPanelCustomTimer,
             style: GoogleFonts.inter(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
               color: c.textPrimary,
             ),
           ),
@@ -795,26 +798,28 @@ class _FeatureToggle extends StatelessWidget {
         child: GestureDetector(
           onTap: onTap,
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.symmetric(vertical: 16),
+            duration: const Duration(milliseconds: 120),
+            height: 62,
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
             decoration: BoxDecoration(
-              color: active ? c.accentLight : c.surface,
-              borderRadius: BorderRadius.circular(12),
+              color: active ? c.surfaceSubtle : Colors.transparent,
+              borderRadius: BorderRadius.circular(6),
               border: Border.all(
                 color: active ? c.accentBorder : c.surfaceBorder,
                 width: 1,
               ),
             ),
             child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
                   icon,
-                  color: active ? c.accent : c.textSecondary,
-                  size: 22,
+                  color: active ? c.textPrimary : c.textSecondary,
+                  size: 18,
                 ),
                 const SizedBox(height: 6),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
@@ -823,20 +828,9 @@ class _FeatureToggle extends StatelessWidget {
                       style: GoogleFonts.inter(
                         color: active ? c.textPrimary : c.textSecondary,
                         fontSize: 12,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  active
-                      ? AppLocalizations.of(context)!.timerPanelOn
-                      : AppLocalizations.of(context)!.timerPanelOff,
-                  style: GoogleFonts.inter(
-                    color: active ? c.accent : c.textSecondary,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],

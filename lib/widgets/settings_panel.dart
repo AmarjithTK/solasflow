@@ -12,6 +12,7 @@ import '../models/speech_model_download_status.dart';
 import '../services/desktop_autostart_service.dart';
 
 import '../l10n/app_localizations.dart';
+import 'shadcn_switch.dart';
 
 class SettingsPanel extends ConsumerStatefulWidget {
   // ── Side-effect callbacks only (audio, TTS, foreground service) ──
@@ -207,14 +208,15 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: cs.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: cs.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             l10n.settingsPanelDesktopAutostartTitle,
-            style: const TextStyle(fontWeight: FontWeight.w700),
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 6),
           Text(
@@ -310,14 +312,15 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             l10n.settingsPanelLocalOfflineModel,
-            style: const TextStyle(fontWeight: FontWeight.w700),
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 8),
           Text(
@@ -443,7 +446,7 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: cs.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: cs.outlineVariant),
       ),
       child: Column(
@@ -458,7 +461,7 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
                   l10n.settingsPanelKokoroEnglishVoice,
                   style: TextStyle(
                     color: cs.onSurface,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -734,8 +737,8 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
       }),
     ];
     return Scaffold(
-      backgroundColor: cs.surface,
-      appBar: AppBar(title: Text(l10n.settingsTab), centerTitle: true),
+      backgroundColor: cs.surfaceContainerLowest,
+      appBar: AppBar(title: Text(l10n.settingsTab), centerTitle: false),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
@@ -823,7 +826,7 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
           for (final goal in s.goalReminderItems)
             ListTile(
               dense: true,
-              contentPadding: const EdgeInsetsDirectional.only(start: 72, end: 8),
+              contentPadding: const EdgeInsetsDirectional.only(start: 34, end: 8),
               title: Text(goal),
               trailing: IconButton(
                 tooltip: l10n.settingsPanelRemoveGoal,
@@ -902,7 +905,7 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
           ),
           if (widget.speechEngineRuntime.value.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.fromLTRB(52, 0, 14, 8),
+              padding: const EdgeInsets.fromLTRB(34, 0, 8, 8),
               child: Text(
                 '${widget.speechEngineRuntime.value} — ${widget.speechEngineRuntimeDetail.value}',
                 style: TextStyle(color: cs.onSurfaceVariant, fontSize: 11),
@@ -964,7 +967,7 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(52, 8, 14, 0),
+            padding: const EdgeInsets.fromLTRB(34, 8, 8, 0),
             child: Row(
               children: [
                 Text(
@@ -980,7 +983,7 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
                   '${s.appFontSizeMultiplier.toStringAsFixed(1)}x',
                   style: TextStyle(
                     color: cs.primary,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     fontSize: 13,
                   ),
                 ),
@@ -1078,7 +1081,7 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
           ),
           if (s.fullscreenShowClock) ...[
             Padding(
-              padding: const EdgeInsets.fromLTRB(52, 8, 14, 0),
+              padding: const EdgeInsets.fromLTRB(34, 8, 8, 0),
               child: Row(
                 children: [
                   Text(
@@ -1094,7 +1097,7 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
                     '${s.fullscreenClockScale.toStringAsFixed(1)}x',
                     style: TextStyle(
                       color: cs.primary,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       fontSize: 13,
                     ),
                   ),
@@ -1165,7 +1168,7 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
             ),
           ],
           ListTile(
-            leading: Icon(Icons.backup_rounded, color: cs.primary, size: 22),
+            leading: Icon(Icons.backup_rounded, color: cs.onSurfaceVariant, size: 16),
             title: Text(
               l10n.settingsPanelBackupAppSettings,
               style: TextStyle(
@@ -1187,7 +1190,7 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
           ),
           _settingsDivider(context),
           ListTile(
-            leading: Icon(Icons.restore_rounded, color: cs.primary, size: 22),
+            leading: Icon(Icons.restore_rounded, color: cs.onSurfaceVariant, size: 16),
             title: Text(
               l10n.settingsPanelRestoreAppSettings,
               style: TextStyle(
@@ -1211,8 +1214,8 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
           ListTile(
             leading: Icon(
               Icons.help_outline_rounded,
-              color: cs.primary,
-              size: 22,
+              color: cs.onSurfaceVariant,
+              size: 16,
             ),
             title: Text(
               l10n.helpTitle,
@@ -1232,8 +1235,8 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
           ListTile(
             leading: Icon(
               Icons.info_outline_rounded,
-              color: cs.primary,
-              size: 22,
+              color: cs.onSurfaceVariant,
+              size: 16,
             ),
             title: Text(
               l10n.settingsPanelBuiltBy,
@@ -1310,26 +1313,51 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
     required ValueChanged<bool?>? onChanged,
   }) {
     final cs = Theme.of(context).colorScheme;
-    return SwitchListTile(
-      value: value,
-      onChanged: onChanged,
-      activeThumbColor: cs.onPrimary,
-      activeTrackColor: cs.primary,
-      secondary: Icon(icon, color: cs.primary, size: 22),
-      title: Text(
-        title,
-        style: TextStyle(
-          fontWeight: FontWeight.w600,
-          fontSize: 14,
-          color: cs.onSurface,
+    return InkWell(
+      onTap: onChanged == null ? null : () => onChanged(!value),
+      borderRadius: BorderRadius.circular(6),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Icon(icon, color: cs.onSurfaceVariant, size: 16),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 14,
+                      color: cs.onSurface,
+                    ),
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        color: cs.onSurfaceVariant,
+                        fontSize: 12,
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            ShadcnSwitch(
+              value: value,
+              onChanged: onChanged,
+              semanticLabel: title,
+            ),
+          ],
         ),
       ),
-      subtitle: subtitle != null
-          ? Text(
-              subtitle,
-              style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12),
-            )
-          : null,
     );
   }
 
@@ -1342,7 +1370,7 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
   }) {
     final cs = Theme.of(context).colorScheme;
     return ListTile(
-      leading: Icon(icon, color: cs.primary, size: 22),
+      leading: Icon(icon, color: cs.onSurfaceVariant, size: 16),
       title: Text(
         title,
         style: TextStyle(
@@ -1384,8 +1412,8 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
   Widget _settingsDivider(BuildContext context) {
     return Divider(
       height: 1,
-      indent: 52,
-      endIndent: 16,
+      indent: 34,
+      endIndent: 8,
       color: Theme.of(context).colorScheme.outlineVariant,
     );
   }
@@ -1414,8 +1442,8 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
                 title,
                 style: TextStyle(
                   color: cs.onSurface,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 8),
@@ -1428,15 +1456,15 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
                     final selected = o.$1 == currentValue;
                     return ListTile(
                       selected: selected,
-                      selectedTileColor: cs.primaryContainer.withAlpha(80),
+                      selectedTileColor: cs.surfaceContainerHigh,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(8),
                       ),
                       leading: Icon(
                         selected
                             ? Icons.radio_button_checked_rounded
                             : Icons.radio_button_unchecked_rounded,
-                        color: selected ? cs.primary : cs.onSurfaceVariant,
+                        color: selected ? cs.onSurface : cs.onSurfaceVariant,
                       ),
                       title: Text(
                         o.$2,
@@ -1444,7 +1472,7 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 14,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       subtitle: o.$3 != null
@@ -1493,8 +1521,8 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
                 title,
                 style: TextStyle(
                   color: cs.onSurface,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 8),
@@ -1505,21 +1533,21 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
                     final selected = volume == currentValue;
                     return ListTile(
                       selected: selected,
-                      selectedTileColor: cs.primaryContainer.withAlpha(80),
+                      selectedTileColor: cs.surfaceContainerHigh,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(8),
                       ),
                       leading: Icon(
                         selected
                             ? Icons.radio_button_checked_rounded
                             : Icons.radio_button_unchecked_rounded,
-                        color: selected ? cs.primary : cs.onSurfaceVariant,
+                        color: selected ? cs.onSurface : cs.onSurfaceVariant,
                       ),
                       title: Text(
                         _getVolTitle(context, volume),
                         style: const TextStyle(
                           fontSize: 14,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       subtitle: Text(
