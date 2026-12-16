@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
 import '../l10n/app_localizations.dart';
+import '../theme/app_colors.dart';
 
 class HelpPanel extends StatelessWidget {
   final bool muteSpeechAfterMidnight;
@@ -21,57 +24,72 @@ class HelpPanel extends StatelessWidget {
     String title,
     String subtitle,
   ) {
-    final cs = Theme.of(context).colorScheme;
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.only(top: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: cs.outlineVariant),
+        color: AppColors.warmWhite,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.espresso.withValues(alpha: 0.05),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
+          ),
+        ],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 22,
-            height: 22,
+            width: 26,
+            height: 26,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: cs.surfaceContainerHigh,
-              borderRadius: BorderRadius.circular(4),
-              border: Border.all(color: cs.outlineVariant),
+              color: AppColors.brand,
+              borderRadius: BorderRadius.circular(9),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.brand.withValues(alpha: 0.22),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
             child: Text(
               '$index',
-              style: TextStyle(
-                color: cs.onSurface,
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
+              style: GoogleFonts.plusJakartaSans(
+                color: AppColors.paper,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                height: 1,
               ),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
-                  style: TextStyle(
-                    color: cs.onSurface,
-                    fontWeight: FontWeight.w500,
+                  style: GoogleFonts.plusJakartaSans(
+                    color: AppColors.ink,
+                    fontWeight: FontWeight.w700,
                     fontSize: 13,
+                    letterSpacing: -0.1,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 3),
                 Text(
                   subtitle,
-                  style: TextStyle(
-                    color: cs.onSurfaceVariant,
+                  style: GoogleFonts.plusJakartaSans(
+                    color: AppColors.inkSoft,
                     fontSize: 12,
-                    height: 1.4,
+                    fontWeight: FontWeight.w500,
+                    height: 1.45,
                   ),
                 ),
               ],
@@ -88,69 +106,81 @@ class HelpPanel extends StatelessWidget {
     required List<String> points,
     bool initiallyExpanded = false,
   }) {
-    final cs = Theme.of(context).colorScheme;
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.only(top: 8),
+      margin: const EdgeInsets.only(top: 10),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: cs.outlineVariant),
-      ),
-      child: ExpansionTile(
-        initiallyExpanded: initiallyExpanded,
-        shape: const RoundedRectangleBorder(side: BorderSide.none),
-        collapsedShape: const RoundedRectangleBorder(side: BorderSide.none),
-        tilePadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
-        childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-        iconColor: cs.onSurfaceVariant,
-        collapsedIconColor: cs.onSurfaceVariant,
-        title: Text(
-          title,
-          style: TextStyle(
-            color: cs.onSurface,
-            fontWeight: FontWeight.w500,
-            fontSize: 13,
+        color: AppColors.warmWhite,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.espresso.withValues(alpha: 0.05),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
           ),
-        ),
-        children: points
-            .map(
-              (text) => Padding(
-                padding: const EdgeInsets.only(bottom: 5),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Icon(
-                        Icons.check_rounded,
-                        size: 13,
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        text,
-                        style: TextStyle(
-                          color: cs.onSurfaceVariant,
-                          fontSize: 12,
-                          height: 1.45,
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: ExpansionTile(
+          initiallyExpanded: initiallyExpanded,
+          shape: const RoundedRectangleBorder(side: BorderSide.none),
+          collapsedShape: const RoundedRectangleBorder(side: BorderSide.none),
+          backgroundColor: Colors.transparent,
+          collapsedBackgroundColor: Colors.transparent,
+          tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+          childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+          iconColor: AppColors.brand,
+          collapsedIconColor: AppColors.inkSoft,
+          title: Text(
+            title,
+            style: GoogleFonts.plusJakartaSans(
+              color: AppColors.ink,
+              fontWeight: FontWeight.w700,
+              fontSize: 13,
+              letterSpacing: -0.1,
+            ),
+          ),
+          children: points
+              .map(
+                (text) => Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Icon(
+                          Icons.check_circle_rounded,
+                          size: 14,
+                          color: AppColors.brand,
                         ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          text,
+                          style: GoogleFonts.plusJakartaSans(
+                            color: AppColors.inkSoft,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            height: 1.45,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            )
-            .toList(),
+              )
+              .toList(),
+        ),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
     final range = '$sleepStartLabel → $sleepEndLabel';
     final sleepModeStatus = !muteSpeechAfterMidnight
@@ -165,52 +195,79 @@ class HelpPanel extends StatelessWidget {
         // Status card
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: cs.surface,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: cs.outlineVariant),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [AppColors.brandSoft, AppColors.warmWhite],
+            ),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.brandSoftBorder),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.brand.withValues(alpha: 0.08),
+                blurRadius: 18,
+                offset: const Offset(0, 6),
+              ),
+            ],
           ),
           child: Row(
             children: [
-              Icon(Icons.info_outline, size: 16, color: cs.onSurfaceVariant),
-              const SizedBox(width: 8),
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: AppColors.brand.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.info_outline_rounded,
+                  size: 18,
+                  color: AppColors.brand,
+                ),
+              ),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       sleepModeStatus,
-                      style: TextStyle(
-                        color: cs.onSurface,
+                      style: GoogleFonts.plusJakartaSans(
+                        color: AppColors.ink,
                         fontSize: 13,
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                    if (muteSpeechAfterMidnight)
+                    if (muteSpeechAfterMidnight) ...[
+                      const SizedBox(height: 2),
                       Text(
                         l10n.helpPanelCurrentRange(range),
-                        style: TextStyle(
-                          color: cs.onSurfaceVariant,
+                        style: GoogleFonts.plusJakartaSans(
+                          color: AppColors.inkSoft,
                           fontSize: 12,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
+                    ],
                   ],
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 20),
         Text(
           l10n.helpPanelQuickStart,
-          style: TextStyle(
-            color: cs.onSurface,
-            fontWeight: FontWeight.w600,
+          style: GoogleFonts.plusJakartaSans(
+            color: AppColors.ink,
+            fontWeight: FontWeight.w700,
             fontSize: 14,
+            letterSpacing: -0.1,
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 2),
         _quickStep(
           context,
           1,
@@ -229,13 +286,14 @@ class HelpPanel extends StatelessWidget {
           l10n.helpPanelWidgetControlsTitle,
           l10n.helpPanelWidgetControlsDescription,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 14),
         Text(
           l10n.helpPanelFaq,
-          style: TextStyle(
-            color: cs.onSurface,
-            fontWeight: FontWeight.w600,
+          style: GoogleFonts.plusJakartaSans(
+            color: AppColors.ink,
+            fontWeight: FontWeight.w700,
             fontSize: 14,
+            letterSpacing: -0.1,
           ),
         ),
         _faqItem(

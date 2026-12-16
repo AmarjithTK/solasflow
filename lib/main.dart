@@ -61,6 +61,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -73,6 +74,7 @@ import 'core/pref_keys.dart';
 import 'core/safe_preference_reads.dart';
 import 'providers/app_state.dart';
 import 'theme/app_theme.dart';
+import 'theme/app_colors.dart';
 
 import 'l10n/app_localizations.dart';
 import 'models/app_settings.dart';
@@ -106,6 +108,7 @@ import 'services/session_log_service.dart';
 import 'widgets/dashboard_screen.dart';
 import 'widgets/kokoro_download_consent_dialog.dart';
 import 'widgets/shadcn_primitives.dart';
+import 'widgets/lumen_backdrop.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -2388,22 +2391,32 @@ class _MainScreenState extends ConsumerState<MainScreen>
   Future<int?> _showNormalTimerFinishedDialog() async {
     final customController = TextEditingController();
     String? inputError;
-    const actionStyle = ButtonStyle(
-      minimumSize: WidgetStatePropertyAll(Size(0, 36)),
-      padding: WidgetStatePropertyAll(
-        EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+    final actionStyle = ButtonStyle(
+      minimumSize: const WidgetStatePropertyAll(Size(0, 48)),
+      padding: const WidgetStatePropertyAll(
+        EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       ),
       textStyle: WidgetStatePropertyAll(
-        TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+        GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w700),
+      ),
+      shape: const WidgetStatePropertyAll(
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(14)),
+        ),
       ),
     );
-    const presetStyle = ButtonStyle(
-      minimumSize: WidgetStatePropertyAll(Size(0, 36)),
-      padding: WidgetStatePropertyAll(
+    final presetStyle = ButtonStyle(
+      minimumSize: const WidgetStatePropertyAll(Size(0, 44)),
+      padding: const WidgetStatePropertyAll(
         EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       ),
       textStyle: WidgetStatePropertyAll(
-        TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+        GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w700),
+      ),
+      shape: const WidgetStatePropertyAll(
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(14)),
+        ),
       ),
     );
 
@@ -2457,7 +2470,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
                                 const SizedBox(height: 16),
                                 Text(
                                   _appLocalizations.mainStartPresetTimer,
-                                  style: TextStyle(fontWeight: FontWeight.w500, fontSize: 13, color: Color(0xFFA1A1AA)),
+                                  style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, fontSize: 13, color: AppColors.inkSoft),
                                 ),
                                 const SizedBox(height: 10),
                                 GridView.builder(
@@ -2467,9 +2480,9 @@ class _MainScreenState extends ConsumerState<MainScreen>
                                   gridDelegate:
                                       const SliverGridDelegateWithMaxCrossAxisExtent(
                                         maxCrossAxisExtent: 120,
-                                        mainAxisExtent: 48,
-                                        crossAxisSpacing: 8,
-                                        mainAxisSpacing: 8,
+                                        mainAxisExtent: 46,
+                                        crossAxisSpacing: 10,
+                                        mainAxisSpacing: 10,
                                       ),
                                   itemBuilder: (context, index) {
                                     final minutes =
@@ -2553,47 +2566,20 @@ class _MainScreenState extends ConsumerState<MainScreen>
       context: context,
       useRootNavigator: true,
       barrierDismissible: true,
-      barrierColor: Colors.black.withValues(alpha: 0.72),
+      barrierColor: AppColors.espresso.withValues(alpha: 0.42),
       builder: (dialogContext) {
-        final cs = Theme.of(dialogContext).colorScheme;
-        final fg = cs.onSurface;
-        final bg = cs.surface;
-        final surface = cs.surfaceContainerLow;
-        final variant = cs.onSurfaceVariant;
-        final outline = cs.outlineVariant;
-        final primary = cs.primary;
-        final selectedBg = cs.primaryContainer;
 
         Widget presetButton(int mins) {
-          return Material(
-            color: surface,
-            borderRadius: BorderRadius.circular(6),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(6),
-              onTap: () => Navigator.of(dialogContext).pop(mins * 60),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: outline),
-                ),
-                child: Center(
-                  child: Text(
-                    _appLocalizations.mainMinuteShort(mins),
-                    style: TextStyle(
-                      color: fg,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ),
-              ),
-            ),
+          return ShadcnButton(
+            label: _appLocalizations.mainMinuteShort(mins),
+            expand: true,
+            variant: ShadcnButtonVariant.outline,
+            onPressed: () => Navigator.of(dialogContext).pop(mins * 60),
           );
         }
 
         return Dialog.fullscreen(
-          backgroundColor: bg,
+          backgroundColor: AppColors.cream,
           child: SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
@@ -2604,23 +2590,22 @@ class _MainScreenState extends ConsumerState<MainScreen>
                       IconButton.filledTonal(
                         onPressed: () => Navigator.of(dialogContext).pop(),
                         style: IconButton.styleFrom(
-                          backgroundColor: selectedBg,
-                          foregroundColor: fg,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          minimumSize: const Size(36, 36),
-                          padding: const EdgeInsets.all(8),
+                          backgroundColor: AppColors.brandSoft,
+                          foregroundColor: AppColors.brand,
+                          shape: const CircleBorder(),
+                          minimumSize: const Size(44, 44),
+                          fixedSize: const Size(44, 44),
+                          padding: const EdgeInsets.all(10),
                         ),
-                        icon: const Icon(Icons.close_rounded, size: 16),
+                        icon: const Icon(Icons.close_rounded, size: 18),
                       ),
                       const Spacer(),
                       Text(
                         _appLocalizations.mainTimerFinishedTitle,
                         style: TextStyle(
-                          color: fg,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
+                          color: AppColors.ink,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                       const Spacer(),
@@ -2630,7 +2615,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
                   const SizedBox(height: 18),
                   SizedBox(
                     width: double.infinity,
-                    height: 40,
+                    height: 52,
                     child: FilledButton.icon(
                       onPressed: () {
                         Navigator.of(
@@ -2639,17 +2624,6 @@ class _MainScreenState extends ConsumerState<MainScreen>
                       },
                       icon: const Icon(Icons.replay_rounded),
                       label: Text(_appLocalizations.mainRepeatSameTimer),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: primary,
-                        foregroundColor: cs.onPrimary,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        textStyle: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
                     ),
                   ),
                   const SizedBox(height: 18),
@@ -2658,10 +2632,10 @@ class _MainScreenState extends ConsumerState<MainScreen>
                     child: Text(
                       _appLocalizations.mainStartPresetTimer,
                       style: TextStyle(
-                        color: variant,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        letterSpacing: 0,
+                        color: AppColors.ink,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.1,
                       ),
                     ),
                   ),
@@ -2672,7 +2646,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
                       gridDelegate:
                           const SliverGridDelegateWithMaxCrossAxisExtent(
                             maxCrossAxisExtent: 180,
-                            mainAxisExtent: 44,
+                            mainAxisExtent: 48,
                             mainAxisSpacing: 10,
                             crossAxisSpacing: 10,
                           ),
@@ -2683,22 +2657,11 @@ class _MainScreenState extends ConsumerState<MainScreen>
                   const SizedBox(height: 10),
                   SizedBox(
                     width: double.infinity,
-                    height: 40,
+                    height: 52,
                     child: OutlinedButton.icon(
                       onPressed: () => Navigator.of(dialogContext).pop(),
                       icon: const Icon(Icons.close_rounded),
                       label: Text(_appLocalizations.mainCloseTimer),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: fg,
-                        side: BorderSide(color: outline),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        textStyle: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
                     ),
                   ),
                 ],
@@ -3071,32 +3034,60 @@ class _MainScreenState extends ConsumerState<MainScreen>
   }
 
   Widget _buildHelpTab() {
-    final cs = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(
-        iconTheme: IconThemeData(color: cs.onSurfaceVariant, size: 18),
-        title: Text(
-          AppLocalizations.of(context)?.helpTitle ?? 'Help / Working',
-          style: TextStyle(
-            color: cs.onSurface,
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: ListView(
+      backgroundColor: AppColors.cream,
+      body: LumenBackdrop(
+        child: SafeArea(
+          child: Column(
             children: [
-              HelpPanel(
-                muteSpeechAfterMidnight: muteSpeechAfterMidnight,
-                nightMuteMode: nightMuteMode,
-                sleepStartLabel: _formatMinutesAsTime(
-                  context,
-                  sleepStartMinutes,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 10, 16, 6),
+                child: Row(
+                  children: [
+                    IconButton(
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      style: IconButton.styleFrom(
+                        backgroundColor: AppColors.warmWhite,
+                        foregroundColor: AppColors.ink,
+                        fixedSize: const Size(40, 40),
+                        shape: const CircleBorder(),
+                        side: const BorderSide(color: AppColors.border),
+                      ),
+                      icon: const Icon(Icons.arrow_back_rounded, size: 19),
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      AppLocalizations.of(context)?.helpTitle ?? 'Help / Working',
+                      style: GoogleFonts.plusJakartaSans(
+                        color: AppColors.ink,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                  ],
                 ),
-                sleepEndLabel: _formatMinutesAsTime(context, sleepEndMinutes),
+              ),
+              Expanded(
+                child: LumenPanel(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                    children: [
+                      HelpPanel(
+                        muteSpeechAfterMidnight: muteSpeechAfterMidnight,
+                        nightMuteMode: nightMuteMode,
+                        sleepStartLabel: _formatMinutesAsTime(
+                          context,
+                          sleepStartMinutes,
+                        ),
+                        sleepEndLabel: _formatMinutesAsTime(
+                          context,
+                          sleepEndMinutes,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
@@ -3307,130 +3298,276 @@ class _MainScreenState extends ConsumerState<MainScreen>
   @override
   void onTimerDialogClosed() => _stopMobileRingtone();
 
+  Widget _buildTopHeader(BuildContext context) {
+    final l10n = _appLocalizations;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 12, 4),
+      child: SizedBox(
+        height: 44,
+        child: Row(
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [AppColors.brand, AppColors.brandPressed],
+                ),
+                borderRadius: BorderRadius.circular(11),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.brand.withValues(alpha: 0.28),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: const Icon(
+                Icons.wb_sunny_rounded,
+                size: 18,
+                color: AppColors.paper,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              'SolasFlow.',
+              style: GoogleFonts.plusJakartaSans(
+                color: AppColors.ink,
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.7,
+              ),
+            ),
+            const Spacer(),
+            Container(
+              height: 38,
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              decoration: BoxDecoration(
+                color: AppColors.white.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: AppColors.white.withValues(alpha: 0.8),
+                  width: 1.1,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.espresso.withValues(alpha: 0.08),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _HeaderIconButton(
+                    icon: Icons.settings_outlined,
+                    tooltip: l10n.settingsTab,
+                    onTap: _openSettings,
+                  ),
+                  _HeaderIconButton(
+                    icon: speechMasterOn
+                        ? Icons.volume_up_rounded
+                        : Icons.volume_off_rounded,
+                    tooltip: speechMasterOn
+                        ? l10n.mainTurnAudioOff
+                        : l10n.mainTurnAudioOn,
+                    onTap: () => unawaited(_setSpeechMaster(!speechMasterOn)),
+                  ),
+                  _HeaderIconButton(
+                    icon: Icons.fullscreen_rounded,
+                    tooltip: l10n.focusMode,
+                    onTap: _openFullscreenFocus,
+                  ),
+                  if (Platform.isLinux)
+                    PopupMenuButton<String>(
+                      tooltip: l10n.mainDesktopControls,
+                      padding: EdgeInsets.zero,
+                      onSelected: (action) =>
+                          unawaited(_handleDesktopAction(action)),
+                      child: const SizedBox(
+                        width: 30,
+                        height: 30,
+                        child: Center(
+                          child: Icon(
+                            Icons.more_horiz_rounded,
+                            size: 18,
+                            color: AppColors.ink,
+                          ),
+                        ),
+                      ),
+                      itemBuilder: (_) => [
+                        PopupMenuItem(
+                          value: 'drive',
+                          child: Text(l10n.mainDriveModeCompact),
+                        ),
+                        PopupMenuItem(
+                          value: 'drive_fullscreen',
+                          child: Text(l10n.mainDriveModeFullscreen),
+                        ),
+                        const PopupMenuDivider(),
+                        CheckedPopupMenuItem(
+                          value: 'background',
+                          checked: _desktopService.backgroundEnabled.value,
+                          child: Text(l10n.mainKeepRunningWhenClosed),
+                        ),
+                        CheckedPopupMenuItem(
+                          value: 'top',
+                          checked: _desktopService.alwaysOnTop.value,
+                          child: Text(l10n.mainAlwaysOnTopDesktopHint),
+                        ),
+                        PopupMenuItem(
+                          value: 'hide',
+                          child: Text(l10n.mainHideToBackground),
+                        ),
+                      ],
+                    ),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 1, right: 1),
+                    child: Tooltip(
+                      message: l10n.exitButton,
+                      child: IconButton(
+                        onPressed: () => unawaited(_exitAppFully()),
+                        style: IconButton.styleFrom(
+                          backgroundColor: AppColors.brand,
+                          foregroundColor: AppColors.paper,
+                          fixedSize: const Size(30, 30),
+                          minimumSize: const Size(30, 30),
+                          maximumSize: const Size(30, 30),
+                          padding: EdgeInsets.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          shape: const CircleBorder(),
+                        ),
+                        icon: const Icon(
+                          Icons.power_settings_new_rounded,
+                          size: 15,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.watch(settingsProvider);
     return OrientationBuilder(
       builder: (context, orientation) {
         return Scaffold(
-          appBar: AppBar(
-            title: Text(_appLocalizations.appTitle),
-            actions: [
-              IconButton(
-                onPressed: _openSettings,
-                tooltip: _appLocalizations.settingsTab,
-                icon: const Icon(Icons.settings_outlined),
-              ),
-              IconButton(
-                onPressed: () => unawaited(_setSpeechMaster(!speechMasterOn)),
-                tooltip: speechMasterOn
-                    ? _appLocalizations.mainTurnAudioOff
-                    : _appLocalizations.mainTurnAudioOn,
-                icon: Icon(
-                  speechMasterOn
-                      ? Icons.volume_up_rounded
-                      : Icons.volume_off_rounded,
-                ),
-              ),
-              IconButton(
-                onPressed: _openFullscreenFocus,
-                tooltip: _appLocalizations.focusMode,
-                icon: const Icon(Icons.fullscreen_rounded),
-              ),
-              if (Platform.isLinux)
-                PopupMenuButton<String>(
-                  tooltip: _appLocalizations.mainDesktopControls,
-                  onSelected: (action) =>
-                      unawaited(_handleDesktopAction(action)),
-                  itemBuilder: (_) => [
-                    PopupMenuItem(
-                      value: 'drive',
-                      child: Text(_appLocalizations.mainDriveModeCompact),
+          body: LumenBackdrop(
+            child: SafeArea(
+              child: Column(
+                children: [
+                  _buildTopHeader(context),
+                  Expanded(
+                    child: LumenPanel(
+                      child: Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 14, 16, 2),
+                            child: ShadcnTabs<int>(
+                              items: [
+                                ShadcnTabItem(
+                                  value: 0,
+                                  label: _appLocalizations.clockTab,
+                                  icon: Icons.watch_later_outlined,
+                                ),
+                                ShadcnTabItem(
+                                  value: 1,
+                                  label: _appLocalizations.timerTab,
+                                  icon: Icons.hourglass_empty_rounded,
+                                ),
+                                ShadcnTabItem(
+                                  value: 2,
+                                  label: _appLocalizations.stopwatchTab,
+                                  icon: Icons.timer_outlined,
+                                ),
+                              ],
+                              selected: currentTabIndex,
+                              onSelected: (index) {
+                                setState(() => currentTabIndex = index);
+                                if (index != 1) {
+                                  _armedPresetTimer?.cancel();
+                                  _armedPresetValue = null;
+                                }
+                              },
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Expanded(
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 160),
+                              switchInCurve: Curves.easeOutCubic,
+                              switchOutCurve: Curves.easeInCubic,
+                              transitionBuilder: (child, animation) {
+                                return FadeTransition(
+                                  opacity: CurvedAnimation(
+                                    parent: animation,
+                                    curve: Curves.easeOutCubic,
+                                  ),
+                                  child: child,
+                                );
+                              },
+                              child: KeyedSubtree(
+                                key: ValueKey<int>(currentTabIndex),
+                                child: currentTabIndex == 0
+                                    ? _buildSpeakClockTab()
+                                    : (currentTabIndex == 1
+                                          ? _buildTimerSetupTab()
+                                          : _buildStopwatchTab()),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    PopupMenuItem(
-                      value: 'drive_fullscreen',
-                      child: Text(_appLocalizations.mainDriveModeFullscreen),
-                    ),
-                    const PopupMenuDivider(),
-                    CheckedPopupMenuItem(
-                      value: 'background',
-                      checked: _desktopService.backgroundEnabled.value,
-                      child: Text(_appLocalizations.mainKeepRunningWhenClosed),
-                    ),
-                    CheckedPopupMenuItem(
-                      value: 'top',
-                      checked: _desktopService.alwaysOnTop.value,
-                      child: Text(_appLocalizations.mainAlwaysOnTopDesktopHint),
-                    ),
-                    PopupMenuItem(
-                      value: 'hide',
-                      child: Text(_appLocalizations.mainHideToBackground),
-                    ),
-                  ],
-                ),
-              IconButton(
-                onPressed: () => unawaited(_exitAppFully()),
-                tooltip: _appLocalizations.exitButton,
-                icon: const Icon(Icons.power_settings_new_rounded),
-              ),
-              const SizedBox(width: 4),
-            ],
-            bottom: PreferredSize(
-              preferredSize: const Size.fromHeight(48),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                child: ShadcnTabs<int>(
-                  items: [
-                    ShadcnTabItem(
-                      value: 0,
-                      label: _appLocalizations.clockTab,
-                    ),
-                    ShadcnTabItem(
-                      value: 1,
-                      label: _appLocalizations.timerTab,
-                    ),
-                    ShadcnTabItem(
-                      value: 2,
-                      label: _appLocalizations.stopwatchTab,
-                    ),
-                  ],
-                  selected: currentTabIndex,
-                  onSelected: (index) {
-                    setState(() => currentTabIndex = index);
-                    if (index != 1) {
-                      _armedPresetTimer?.cancel();
-                      _armedPresetValue = null;
-                    }
-                  },
-                ),
+                  ),
+                ],
               ),
             ),
           ),
-          body: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 150),
-            switchInCurve: Curves.easeOutCubic,
-            switchOutCurve: Curves.easeInCubic,
-            transitionBuilder: (child, animation) {
-              return FadeTransition(
-                opacity: CurvedAnimation(
-                  parent: animation,
-                  curve: Curves.easeOutCubic,
-                ),
-                child: child,
-              );
-            },
-            child: KeyedSubtree(
-              key: ValueKey<int>(currentTabIndex),
-              child: currentTabIndex == 0
-                  ? _buildSpeakClockTab()
-                  : (currentTabIndex == 1
-                        ? _buildTimerSetupTab()
-                        : _buildStopwatchTab()),
-            ),
-          ),
-
         );
       },
+    );
+  }
+}
+
+class _HeaderIconButton extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  const _HeaderIconButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: IconButton(
+        onPressed: onTap,
+        style: IconButton.styleFrom(
+          foregroundColor: AppColors.ink,
+          fixedSize: const Size(30, 30),
+          minimumSize: const Size(30, 30),
+          maximumSize: const Size(30, 30),
+          padding: EdgeInsets.zero,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          shape: const CircleBorder(),
+        ),
+        icon: Icon(icon, size: 18),
+      ),
     );
   }
 }

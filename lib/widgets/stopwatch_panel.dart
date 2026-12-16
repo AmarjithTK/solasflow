@@ -120,7 +120,8 @@ class StopwatchPanel extends StatelessWidget {
                 onTap: onFullscreenPressed,
                 onDoubleTap: onFullscreenImmersivePressed,
                 child: ShadcnCard(
-                  padding: const EdgeInsets.fromLTRB(24, 22, 24, 22),
+                  radius: 22,
+                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -129,49 +130,50 @@ class StopwatchPanel extends StatelessWidget {
                           Expanded(
                             child: Text(
                               l10n.stopwatchPanelElapsed,
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 color: c.textSecondary,
                                 fontSize: 12,
-                                fontWeight: FontWeight.w500,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.2,
                               ),
                             ),
                           ),
                           if (lapCount > 0)
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 7,
-                                vertical: 3,
+                                horizontal: 12,
+                                vertical: 5,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF4F4F5),
-                                borderRadius: BorderRadius.circular(4),
+                                color: c.accentLight,
+                                borderRadius: BorderRadius.circular(999),
                                 border: Border.all(
-                                  color: const Color(0xFFE4E4E7),
+                                  color: c.accentBorder,
                                 ),
                               ),
                               child: Text(
                                 l10n.stopwatchPanelLaps(lapCount),
-                                style: GoogleFonts.inter(
-                                  color: c.textSecondary,
+                                style: GoogleFonts.plusJakartaSans(
+                                  color: c.accent,
                                   fontSize: 11,
-                                  fontWeight: FontWeight.w500,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ),
                         ],
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 12),
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,
                         child: Text(
                           display,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             color: c.textPrimary,
-                            fontSize: 64,
+                            fontSize: 66,
                             height: 0.95,
-                            letterSpacing: -2.4,
-                            fontWeight: FontWeight.w700,
+                            letterSpacing: -2.6,
+                            fontWeight: FontWeight.w800,
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
@@ -219,12 +221,13 @@ class StopwatchPanel extends StatelessWidget {
 
             if (lapTimes.isNotEmpty) ...[
               ShadcnCard(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+                radius: 20,
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.only(top: 4, bottom: 2),
+                      padding: const EdgeInsets.only(top: 2, bottom: 2),
                       child: SectionHeader(label: l10n.stopwatchPanelLapTimes),
                     ),
                     ...List.generate(visibleLapCount, (index) {
@@ -245,34 +248,43 @@ class StopwatchPanel extends StatelessWidget {
                         child: Row(
                           children: [
                             Container(
-                              width: 24,
-                              height: 24,
+                              width: 28,
+                              height: 28,
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
-                                color: c.surfaceSubtle,
-                                borderRadius: BorderRadius.circular(4),
-                                border: Border.all(color: c.surfaceBorder),
+                                color: index == 0
+                                    ? c.accent
+                                    : c.surfaceSubtle,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: index == 0
+                                      ? c.accent
+                                      : c.surfaceBorder,
+                                ),
                               ),
                               child: Text(
                                 '${lapTimes.length - i}',
-                                style: GoogleFonts.inter(
-                                  color: c.textSecondary,
+                                style: GoogleFonts.plusJakartaSans(
+                                  color: index == 0
+                                      ? c.primaryActionOn
+                                      : c.textPrimary,
                                   fontSize: 11,
-                                  fontWeight: FontWeight.w500,
+                                  fontWeight: FontWeight.w700,
                                   fontFeatures: const [
                                     FontFeature.tabularFigures(),
                                   ],
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 10),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: Text(
                                 lapTimes[i],
-                                style: GoogleFonts.inter(
+                                style: GoogleFonts.plusJakartaSans(
                                   color: c.textPrimary,
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 14,
+                                  letterSpacing: -0.2,
                                   fontFeatures: const [
                                     FontFeature.tabularFigures(),
                                   ],
@@ -282,10 +294,10 @@ class StopwatchPanel extends StatelessWidget {
                             if (i < lapTimes.length - 1)
                               Text(
                                 _lapDelta(i),
-                                style: GoogleFonts.inter(
-                                  color: c.textMuted,
+                                style: GoogleFonts.plusJakartaSans(
+                                  color: c.textSecondary,
                                   fontSize: 12,
-                                  fontWeight: FontWeight.w400,
+                                  fontWeight: FontWeight.w600,
                                   fontFeatures: const [
                                     FontFeature.tabularFigures(),
                                   ],
@@ -302,6 +314,7 @@ class StopwatchPanel extends StatelessWidget {
             ],
 
             ShadcnCard(
+              radius: 20,
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Column(
                 children: [

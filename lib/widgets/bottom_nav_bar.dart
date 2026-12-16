@@ -185,7 +185,7 @@ class _NavTabState extends State<_NavTab> {
                           child: Text(
                             widget.destination.label,
                             maxLines: 1,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 11,
                               fontWeight: FontWeight.w500,
                               letterSpacing: 0,

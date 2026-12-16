@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../theme/app_colors.dart';
+
 enum ShadcnButtonVariant { primary, secondary, outline, ghost, destructive }
 
 enum ShadcnButtonSize { sm, md, lg, icon }
@@ -40,25 +42,25 @@ class _ShadcnButtonState extends State<ShadcnButton> {
   bool _focused = false;
 
   double get _height => switch (widget.size) {
-    ShadcnButtonSize.sm => 32,
-    ShadcnButtonSize.md => 36,
-    ShadcnButtonSize.lg => 40,
-    ShadcnButtonSize.icon => 36,
+    ShadcnButtonSize.sm => 40,
+    ShadcnButtonSize.md => 44,
+    ShadcnButtonSize.lg => 48,
+    ShadcnButtonSize.icon => 42,
   };
 
   EdgeInsets get _padding => switch (widget.size) {
-    ShadcnButtonSize.sm => const EdgeInsets.symmetric(horizontal: 10),
-    ShadcnButtonSize.md => const EdgeInsets.symmetric(horizontal: 14),
-    ShadcnButtonSize.lg => const EdgeInsets.symmetric(horizontal: 16),
+    ShadcnButtonSize.sm => const EdgeInsets.symmetric(horizontal: 14),
+    ShadcnButtonSize.md => const EdgeInsets.symmetric(horizontal: 18),
+    ShadcnButtonSize.lg => const EdgeInsets.symmetric(horizontal: 22),
     ShadcnButtonSize.icon => EdgeInsets.zero,
   };
 
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onPressed != null;
-    const ink = Color(0xFF09090B);
-    const paper = Color(0xFFFAFAFA);
-    const muted = Color(0xFFA1A1AA);
+    const ink = AppColors.ink;
+    const paper = AppColors.paper;
+    const muted = AppColors.inkMuted;
 
     late Color bg;
     late Color fg;
@@ -67,23 +69,23 @@ class _ShadcnButtonState extends State<ShadcnButton> {
     if (!enabled) {
       switch (widget.variant) {
         case ShadcnButtonVariant.primary:
-          bg = const Color(0xFFF4F4F5);
+          bg = AppColors.beige;
           fg = muted;
           border = Colors.transparent;
         case ShadcnButtonVariant.secondary:
-          bg = const Color(0xFFF4F4F5);
+          bg = AppColors.beige;
           fg = muted;
           border = Colors.transparent;
         case ShadcnButtonVariant.outline:
-          bg = Colors.white;
+          bg = AppColors.white;
           fg = muted;
-          border = const Color(0xFFE4E4E7);
+          border = AppColors.border;
         case ShadcnButtonVariant.ghost:
           bg = Colors.transparent;
           fg = muted;
           border = Colors.transparent;
         case ShadcnButtonVariant.destructive:
-          bg = const Color(0xFFF4F4F5);
+          bg = AppColors.beige;
           fg = muted;
           border = Colors.transparent;
       }
@@ -91,42 +93,42 @@ class _ShadcnButtonState extends State<ShadcnButton> {
       switch (widget.variant) {
         case ShadcnButtonVariant.primary:
           bg = _pressed
-              ? const Color(0xFF3F3F46)
+              ? AppColors.brandPressed
               : _hovered
-              ? const Color(0xFF27272A)
-              : const Color(0xFF18181B);
+              ? AppColors.brandHover
+              : AppColors.brand;
           fg = paper;
           border = Colors.transparent;
         case ShadcnButtonVariant.secondary:
           bg = _pressed
-              ? const Color(0xFFD4D4D8)
+              ? AppColors.beigeDeep
               : _hovered
-              ? const Color(0xFFE4E4E7)
-              : const Color(0xFFF4F4F5);
+              ? AppColors.border
+              : AppColors.beige;
           fg = ink;
           border = Colors.transparent;
         case ShadcnButtonVariant.outline:
           bg = _pressed
-              ? const Color(0xFFE4E4E7)
+              ? AppColors.border
               : _hovered
-              ? const Color(0xFFF4F4F5)
-              : Colors.white;
+              ? AppColors.beige
+              : AppColors.warmWhite;
           fg = ink;
-          border = const Color(0xFFE4E4E7);
+          border = AppColors.border;
         case ShadcnButtonVariant.ghost:
           bg = _pressed
-              ? const Color(0xFFE4E4E7)
+              ? AppColors.border
               : _hovered
-              ? const Color(0xFFF4F4F5)
+              ? AppColors.beige
               : Colors.transparent;
           fg = ink;
           border = Colors.transparent;
         case ShadcnButtonVariant.destructive:
           bg = _pressed
-              ? const Color(0xFF991B1B)
+              ? AppColors.brandPressed
               : _hovered
-              ? const Color(0xFFB91C1C)
-              : const Color(0xFFDC2626);
+              ? AppColors.destructive
+              : AppColors.destructive;
           fg = paper;
           border = Colors.transparent;
       }
@@ -147,9 +149,9 @@ class _ShadcnButtonState extends State<ShadcnButton> {
               child: Text(
                 widget.label,
                 maxLines: 1,
-                style: GoogleFonts.inter(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: 0,
                   height: 1.2,
                   color: fg,
@@ -215,7 +217,7 @@ class _ShadcnButtonState extends State<ShadcnButton> {
                 duration: const Duration(milliseconds: 120),
                 curve: Curves.easeOut,
                 width: widget.size == ShadcnButtonSize.icon
-                    ? 36
+                    ? 42
                     : widget.expand
                     ? double.infinity
                     : null,
@@ -223,17 +225,23 @@ class _ShadcnButtonState extends State<ShadcnButton> {
                 padding: _padding,
                 decoration: BoxDecoration(
                   color: bg,
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: border, width: 1),
-                  boxShadow: _focused
-                      ? [
-                          BoxShadow(
-                            color: const Color(0x3318181B),
-                            blurRadius: 0,
-                            spreadRadius: 2,
-                          ),
-                        ]
-                      : null,
+                  boxShadow: [
+                    if (enabled &&
+                        widget.variant == ShadcnButtonVariant.primary)
+                      BoxShadow(
+                        color: AppColors.brand.withValues(alpha: 0.2),
+                        blurRadius: 14,
+                        offset: const Offset(0, 5),
+                      ),
+                    if (_focused)
+                      BoxShadow(
+                        color: AppColors.brand.withValues(alpha: 0.3),
+                        blurRadius: 0,
+                        spreadRadius: 3,
+                      ),
+                  ],
                 ),
                 child: content,
               ),
@@ -271,23 +279,23 @@ class _ShadcnToggleState extends State<ShadcnToggle> {
 
   @override
   Widget build(BuildContext context) {
-    const ink = Color(0xFF09090B);
+    const ink = AppColors.ink;
     Color bg;
     Color border;
     if (widget.active) {
       bg = _pressed
-          ? const Color(0xFFD4D4D8)
+          ? AppColors.beigeDeep
           : _hovered
-          ? const Color(0xFFE4E4E7)
-          : const Color(0xFFF4F4F5);
-      border = const Color(0xFFD4D4D8);
+          ? AppColors.border
+          : AppColors.beige;
+      border = AppColors.beigeDeep;
     } else {
       bg = _pressed
-          ? const Color(0xFFE4E4E7)
+          ? AppColors.border
           : _hovered
-          ? const Color(0xFFF4F4F5)
+          ? AppColors.beige
           : Colors.transparent;
-      border = const Color(0xFFE4E4E7);
+      border = AppColors.border;
     }
 
     return Semantics(
@@ -340,7 +348,7 @@ class _ShadcnToggleState extends State<ShadcnToggle> {
                   boxShadow: _focused
                       ? [
                           BoxShadow(
-                            color: const Color(0x3318181B),
+                            color: AppColors.brand.withValues(alpha: 0.28),
                             blurRadius: 0,
                             spreadRadius: 2,
                           ),
@@ -350,14 +358,14 @@ class _ShadcnToggleState extends State<ShadcnToggle> {
                 child: IconTheme.merge(
                   data: IconThemeData(
                     size: 18,
-                    color: widget.active ? ink : const Color(0xFF71717A),
+                    color: widget.active ? ink : AppColors.inkSoft,
                   ),
                   child: DefaultTextStyle.merge(
                     style: TextStyle(
-                      fontFamily: 'Inter',
+                      fontFamily: GoogleFonts.plusJakartaSans().fontFamily,
                       fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: widget.active ? ink : const Color(0xFF71717A),
+                      fontWeight: FontWeight.w600,
+                      color: widget.active ? ink : AppColors.inkSoft,
                     ),
                     child: widget.child,
                   ),
@@ -505,7 +513,7 @@ class _ShadcnSliderState extends State<ShadcnSlider> {
                     ? () => setState(() => _dragging = false)
                     : null,
                 child: SizedBox(
-                  height: 28,
+                  height: 34,
                   child: Stack(
                     clipBehavior: Clip.none,
                     alignment: Alignment.centerLeft,
@@ -514,9 +522,9 @@ class _ShadcnSliderState extends State<ShadcnSlider> {
                         left: 0,
                         right: 0,
                         child: Container(
-                          height: 4,
+                          height: 5,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE4E4E7),
+                            color: AppColors.beigeDeep,
                             borderRadius: BorderRadius.circular(999),
                           ),
                         ),
@@ -525,11 +533,11 @@ class _ShadcnSliderState extends State<ShadcnSlider> {
                         left: 0,
                         width: thumbX,
                         child: Container(
-                          height: 4,
+                          height: 5,
                           decoration: BoxDecoration(
                             color: enabled
-                                ? const Color(0xFF18181B)
-                                : const Color(0xFFA1A1AA),
+                                ? AppColors.brand
+                                : AppColors.inkSoft,
                             borderRadius: BorderRadius.circular(999),
                           ),
                         ),
@@ -539,30 +547,30 @@ class _ShadcnSliderState extends State<ShadcnSlider> {
                             ? Duration.zero
                             : const Duration(milliseconds: 90),
                         curve: Curves.easeOut,
-                        left: thumbX - 9,
-                        top: 5,
+                        left: thumbX - 10,
+                        top: 7,
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 100),
-                          width: 18,
-                          height: 18,
+                          width: 20,
+                          height: 20,
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: AppColors.white,
                             shape: BoxShape.circle,
                             border: Border.all(
                               color: enabled
-                                  ? const Color(0xFF18181B)
-                                  : const Color(0xFFA1A1AA),
-                              width: 1.4,
+                                  ? AppColors.brand
+                                  : AppColors.inkSoft,
+                              width: 2,
                             ),
                             boxShadow: [
                               if (_hovered || _dragging || _focused)
                                 BoxShadow(
-                                  color: const Color(0x2218181B),
+                                  color: AppColors.brand.withValues(alpha: 0.16),
                                   blurRadius: 0,
                                   spreadRadius: _focused ? 4 : 3,
                                 ),
                               BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.12),
+                                color: AppColors.espresso.withValues(alpha: 0.12),
                                 blurRadius: 3,
                                 offset: const Offset(0, 1),
                               ),
@@ -607,7 +615,7 @@ Future<T?> showShadcnSelect<T>({
     context: context,
     barrierDismissible: true,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    barrierColor: Colors.black.withValues(alpha: 0.45),
+    barrierColor: AppColors.espresso.withValues(alpha: 0.45),
     transitionDuration: const Duration(milliseconds: 150),
     pageBuilder: (ctx, animation, secondaryAnimation) {
       return SafeArea(
@@ -620,17 +628,17 @@ Future<T?> showShadcnSelect<T>({
                 width: 380,
                 constraints: const BoxConstraints(maxHeight: 460),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xFFE4E4E7)),
+                  color: AppColors.warmWhite,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: AppColors.border),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.14),
+                      color: AppColors.espresso.withValues(alpha: 0.14),
                       blurRadius: 28,
                       offset: const Offset(0, 12),
                     ),
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.06),
+                      color: AppColors.espresso.withValues(alpha: 0.06),
                       blurRadius: 6,
                       offset: const Offset(0, 2),
                     ),
@@ -706,27 +714,27 @@ class _ShadcnSelectDialogState<T> extends State<_ShadcnSelectDialog<T>> {
                 children: [
                   Text(
                     widget.title,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                       letterSpacing: -0.01,
-                      color: const Color(0xFF09090B),
+                      color: AppColors.ink,
                     ),
                   ),
                   if (widget.description != null) ...[
                     const SizedBox(height: 3),
                     Text(
                       widget.description!,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
-                        color: const Color(0xFF71717A),
+                        color: AppColors.inkSoft,
                       ),
                     ),
                   ],
                 ],
               ),
             ),
-            const Divider(height: 1, color: Color(0xFFE4E4E7)),
+            const Divider(height: 1, color: AppColors.border),
             Flexible(
               child: ListView(
                 shrinkWrap: true,
@@ -781,9 +789,9 @@ class _ShadcnSelectItemState<T> extends State<_ShadcnSelectItem<T>> {
   @override
   Widget build(BuildContext context) {
     final bg = _pressed
-        ? const Color(0xFFE4E4E7)
+        ? AppColors.border
         : widget.hovered
-        ? const Color(0xFFF4F4F5)
+        ? AppColors.beige
         : Colors.transparent;
     return Semantics(
       button: true,
@@ -822,14 +830,14 @@ class _ShadcnSelectItemState<T> extends State<_ShadcnSelectItem<T>> {
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 100),
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 8,
+                  horizontal: 12,
+                  vertical: 10,
                 ),
                 decoration: BoxDecoration(
                   color: bg,
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(12),
                   border: _focused
-                      ? Border.all(color: const Color(0xFFD4D4D8))
+                      ? Border.all(color: AppColors.beigeDeep)
                       : null,
                 ),
                 child: Row(
@@ -843,10 +851,10 @@ class _ShadcnSelectItemState<T> extends State<_ShadcnSelectItem<T>> {
                             widget.option.label,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                              color: const Color(0xFF09090B),
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.ink,
                             ),
                           ),
                           if (widget.option.description != null) ...[
@@ -855,9 +863,9 @@ class _ShadcnSelectItemState<T> extends State<_ShadcnSelectItem<T>> {
                               widget.option.description!,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 12,
-                                color: const Color(0xFF71717A),
+                                color: AppColors.inkSoft,
                               ),
                             ),
                           ],
@@ -868,8 +876,8 @@ class _ShadcnSelectItemState<T> extends State<_ShadcnSelectItem<T>> {
                     if (widget.selected)
                       const Icon(
                         Icons.check_rounded,
-                        size: 16,
-                        color: Color(0xFF09090B),
+                        size: 18,
+                        color: AppColors.brand,
                       ),
                   ],
                 ),
@@ -892,7 +900,7 @@ Future<TimeOfDay?> showShadcnTimePicker({
     context: context,
     barrierDismissible: true,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    barrierColor: Colors.black.withValues(alpha: 0.45),
+    barrierColor: AppColors.espresso.withValues(alpha: 0.45),
     transitionDuration: const Duration(milliseconds: 150),
     pageBuilder: (ctx, animation, secondaryAnimation) {
       return SafeArea(
@@ -904,17 +912,17 @@ Future<TimeOfDay?> showShadcnTimePicker({
               child: Container(
                 width: 340,
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xFFE4E4E7)),
+                  color: AppColors.warmWhite,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: AppColors.border),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.14),
+                      color: AppColors.espresso.withValues(alpha: 0.14),
                       blurRadius: 28,
                       offset: const Offset(0, 12),
                     ),
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.06),
+                      color: AppColors.espresso.withValues(alpha: 0.06),
                       blurRadius: 6,
                       offset: const Offset(0, 2),
                     ),
@@ -1004,11 +1012,11 @@ class _ShadcnTimePickerDialogState extends State<_ShadcnTimePickerDialog> {
                   Expanded(
                     child: Text(
                       widget.title,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                         letterSpacing: -0.01,
-                        color: const Color(0xFF09090B),
+                        color: AppColors.ink,
                       ),
                     ),
                   ),
@@ -1016,17 +1024,17 @@ class _ShadcnTimePickerDialogState extends State<_ShadcnTimePickerDialog> {
                     MaterialLocalizations.of(context).formatTimeOfDay(
                       TimeOfDay(hour: _hour24, minute: _minute),
                     ),
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: const Color(0xFF71717A),
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.inkSoft,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                 ],
               ),
             ),
-            const Divider(height: 1, color: Color(0xFFE4E4E7)),
+            const Divider(height: 1, color: AppColors.border),
             if (!_use24h)
               Padding(
                 padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
@@ -1078,7 +1086,7 @@ class _ShadcnTimePickerDialogState extends State<_ShadcnTimePickerDialog> {
                   const VerticalDivider(
                     width: 1,
                     thickness: 1,
-                    color: Color(0xFFE4E4E7),
+                    color: AppColors.border,
                   ),
                   Expanded(
                     child: _WheelColumn(
@@ -1092,7 +1100,7 @@ class _ShadcnTimePickerDialogState extends State<_ShadcnTimePickerDialog> {
                 ],
               ),
             ),
-            const Divider(height: 1, color: Color(0xFFE4E4E7)),
+            const Divider(height: 1, color: AppColors.border),
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
               child: Row(
@@ -1165,10 +1173,10 @@ class _WheelColumnState extends State<_WheelColumn> {
           padding: const EdgeInsets.only(top: 8, bottom: 4),
           child: Text(
             widget.label,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.plusJakartaSans(
               fontSize: 11,
-              fontWeight: FontWeight.w500,
-              color: const Color(0xFF71717A),
+              fontWeight: FontWeight.w600,
+              color: AppColors.inkSoft,
             ),
           ),
         ),
@@ -1206,22 +1214,22 @@ class _WheelColumnState extends State<_WheelColumn> {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: selected
-                            ? const Color(0xFF18181B)
+                            ? AppColors.brand
                             : hovered
-                            ? const Color(0xFFF4F4F5)
+                            ? AppColors.beige
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
                         widget.labelBuilder(i),
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 13,
                           fontWeight: selected
                               ? FontWeight.w600
                               : FontWeight.w400,
                           color: selected
-                              ? const Color(0xFFFAFAFA)
-                              : const Color(0xFF09090B),
+                              ? AppColors.paper
+                              : AppColors.ink,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
@@ -1237,17 +1245,23 @@ class _WheelColumnState extends State<_WheelColumn> {
   }
 }
 
-/// shadcn/ui Card: white surface, 1px zinc border, 8px radius, shadow-sm.
+/// Lumen Card: warm white surface, soft border, 16px radius, warm shadow.
 class ShadcnCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
   final EdgeInsetsGeometry? margin;
+  final double radius;
+  final Color? color;
+  final Color? borderColor;
 
   const ShadcnCard({
     super.key,
     required this.child,
     this.padding = EdgeInsets.zero,
     this.margin,
+    this.radius = 16,
+    this.color,
+    this.borderColor,
   });
 
   @override
@@ -1256,14 +1270,14 @@ class ShadcnCard extends StatelessWidget {
       margin: margin,
       padding: padding,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFFE4E4E7)),
+        color: color ?? AppColors.warmWhite,
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(color: borderColor ?? AppColors.border),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 2,
-            offset: const Offset(0, 1),
+            color: AppColors.espresso.withValues(alpha: 0.06),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
@@ -1289,7 +1303,7 @@ class ShadcnProgress extends StatelessWidget {
         child: Stack(
           children: [
             const Positioned.fill(
-              child: ColoredBox(color: Color(0xFFF4F4F5)),
+              child: ColoredBox(color: AppColors.beigeDeep),
             ),
             FractionallySizedBox(
               widthFactor: fraction,
@@ -1297,7 +1311,7 @@ class ShadcnProgress extends StatelessWidget {
                 duration: const Duration(milliseconds: 160),
                 curve: Curves.easeOut,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF18181B),
+                  color: AppColors.brand,
                   borderRadius: BorderRadius.circular(999),
                 ),
               ),
@@ -1333,26 +1347,21 @@ class ShadcnTabs<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 36,
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF4F4F5),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        children: [
-          for (var i = 0; i < items.length; i++)
-            Expanded(
-              child: _ShadcnTabTrigger<T>(
-                item: items[i],
-                selected: items[i].value == selected,
-                onTap: () => onSelected(items[i].value),
-              ),
-            ),
-        ],
-      ),
-    );
+    final children = <Widget>[];
+    for (var i = 0; i < items.length; i++) {
+      if (i > 0) children.add(const SizedBox(width: 8));
+      final item = items[i];
+      children.add(
+        Expanded(
+          child: _ShadcnTabTrigger<T>(
+            item: item,
+            selected: item.value == selected,
+            onTap: () => onSelected(item.value),
+          ),
+        ),
+      );
+    }
+    return SizedBox(height: 48, child: Row(children: children));
   }
 }
 
@@ -1373,205 +1382,29 @@ class _ShadcnTabTrigger<T> extends StatefulWidget {
 
 class _ShadcnTabTriggerState<T> extends State<_ShadcnTabTrigger<T>> {
   bool _hovered = false;
-  bool _focused = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final fg = widget.selected
-        ? const Color(0xFF09090B)
-        : _hovered
-        ? const Color(0xFF09090B)
-        : const Color(0xFF71717A);
-    final bg = widget.selected
-        ? Colors.white
-        : _hovered
-        ? Colors.white.withValues(alpha: 0.55)
-        : Colors.transparent;
-
-    return Semantics(
-      button: true,
-      selected: widget.selected,
-      label: widget.item.label,
-      child: FocusableActionDetector(
-        mouseCursor: SystemMouseCursors.click,
-        onShowFocusHighlight: (v) {
-          if (mounted) setState(() => _focused = v);
-        },
-        shortcuts: const {
-          SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
-          SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
-        },
-        actions: {
-          ActivateIntent: CallbackAction<ActivateIntent>(
-            onInvoke: (_) {
-              widget.onTap();
-              return null;
-            },
-          ),
-        },
-        child: MouseRegion(
-          onEnter: (_) {
-            if (mounted) setState(() => _hovered = true);
-          },
-          onExit: (_) {
-            if (mounted) setState(() => _hovered = false);
-          },
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: widget.onTap,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 120),
-              curve: Curves.easeOut,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: bg,
-                borderRadius: BorderRadius.circular(6),
-                border: _focused
-                    ? Border.all(color: const Color(0xFFD4D4D8))
-                    : null,
-                boxShadow: widget.selected
-                    ? [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.08),
-                          blurRadius: 2,
-                          offset: const Offset(0, 1),
-                        ),
-                      ]
-                    : null,
-              ),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (widget.item.icon != null) ...[
-                      Icon(widget.item.icon, size: 15, color: fg),
-                      const SizedBox(width: 5),
-                    ],
-                    Text(
-                      widget.item.label,
-                      maxLines: 1,
-                      style: GoogleFonts.inter(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        color: fg,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class ShadcnToggleItem<T> {
-  final T value;
-  final String label;
-  final IconData? icon;
-
-  const ShadcnToggleItem({
-    required this.value,
-    required this.label,
-    this.icon,
-  });
-}
-
-/// shadcn/ui ToggleGroup (outline, multi-select): hairline segmented group.
-class ShadcnToggleGroup<T> extends StatelessWidget {
-  final List<ShadcnToggleItem<T>> items;
-  final Set<T> selected;
-  final ValueChanged<T> onToggle;
-
-  const ShadcnToggleGroup({
-    super.key,
-    required this.items,
-    required this.selected,
-    required this.onToggle,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final children = <Widget>[];
-    for (var i = 0; i < items.length; i++) {
-      if (i > 0) {
-        children.add(
-          const SizedBox(
-            width: 1,
-            height: 36,
-            child: ColoredBox(color: Color(0xFFE4E4E7)),
-          ),
-        );
-      }
-      final item = items[i];
-      children.add(
-        Expanded(
-          child: _ShadcnToggleGroupItem<T>(
-            item: item,
-            active: selected.contains(item.value),
-            onTap: () => onToggle(item.value),
-          ),
-        ),
-      );
-    }
-    return Container(
-      height: 38,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: const Color(0xFFE4E4E7)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Row(children: children),
-    );
-  }
-}
-
-class _ShadcnToggleGroupItem<T> extends StatefulWidget {
-  final ShadcnToggleItem<T> item;
-  final bool active;
-  final VoidCallback onTap;
-
-  const _ShadcnToggleGroupItem({
-    required this.item,
-    required this.active,
-    required this.onTap,
-  });
-
-  @override
-  State<_ShadcnToggleGroupItem<T>> createState() =>
-      _ShadcnToggleGroupItemState<T>();
-}
-
-class _ShadcnToggleGroupItemState<T>
-    extends State<_ShadcnToggleGroupItem<T>> {
-  bool _hovered = false;
   bool _pressed = false;
   bool _focused = false;
 
   @override
   Widget build(BuildContext context) {
-    final bg = widget.active
+    final selected = widget.selected;
+    final fg = selected ? AppColors.paper : AppColors.ink;
+    final iconColor = selected ? AppColors.paper : AppColors.brand;
+    final bg = selected
         ? (_pressed
-              ? const Color(0xFFE4E4E7)
+              ? AppColors.brandPressed
               : _hovered
-              ? const Color(0xFFE4E4E7)
-              : const Color(0xFFF4F4F5))
+              ? AppColors.brandHover
+              : AppColors.brand)
         : (_pressed
-              ? const Color(0xFFE4E4E7)
+              ? AppColors.beigeDeep
               : _hovered
-              ? const Color(0xFFF4F4F5)
-              : Colors.transparent);
-    final fg = widget.active || _hovered
-        ? const Color(0xFF09090B)
-        : const Color(0xFF71717A);
+              ? AppColors.beige
+              : AppColors.warmWhite);
 
     return Semantics(
       button: true,
-      toggled: widget.active,
+      selected: selected,
       label: widget.item.label,
       child: FocusableActionDetector(
         mouseCursor: SystemMouseCursors.click,
@@ -1610,32 +1443,229 @@ class _ShadcnToggleGroupItemState<T>
               behavior: HitTestBehavior.opaque,
               onTap: widget.onTap,
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 120),
+                duration: const Duration(milliseconds: 150),
                 curve: Curves.easeOut,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: bg,
-                  border: _focused
-                      ? Border.all(color: const Color(0xFFD4D4D8))
-                      : null,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: selected ? Colors.transparent : AppColors.border,
+                  ),
+                  boxShadow: [
+                    if (selected)
+                      BoxShadow(
+                        color: AppColors.brand.withValues(alpha: 0.22),
+                        blurRadius: 14,
+                        offset: const Offset(0, 5),
+                      ),
+                    if (_focused)
+                      BoxShadow(
+                        color: AppColors.brand.withValues(alpha: 0.3),
+                        blurRadius: 0,
+                        spreadRadius: 3,
+                      ),
+                  ],
                 ),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (widget.item.icon != null) ...[
-                          Icon(widget.item.icon, size: 15, color: fg),
-                          const SizedBox(width: 5),
+                          Icon(widget.item.icon, size: 18, color: iconColor),
+                          const SizedBox(width: 7),
                         ],
                         Text(
                           widget.item.label,
                           maxLines: 1,
-                          style: GoogleFonts.inter(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: fg,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class ShadcnToggleItem<T> {
+  final T value;
+  final String label;
+  final IconData? icon;
+
+  const ShadcnToggleItem({
+    required this.value,
+    required this.label,
+    this.icon,
+  });
+}
+
+/// Lumen ToggleGroup: row of independent rounded selectable tiles.
+class ShadcnToggleGroup<T> extends StatelessWidget {
+  final List<ShadcnToggleItem<T>> items;
+  final Set<T> selected;
+  final ValueChanged<T> onToggle;
+
+  const ShadcnToggleGroup({
+    super.key,
+    required this.items,
+    required this.selected,
+    required this.onToggle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final children = <Widget>[];
+    for (var i = 0; i < items.length; i++) {
+      if (i > 0) children.add(const SizedBox(width: 8));
+      final item = items[i];
+      children.add(
+        Expanded(
+          child: _ShadcnToggleGroupItem<T>(
+            item: item,
+            active: selected.contains(item.value),
+            onTap: () => onToggle(item.value),
+          ),
+        ),
+      );
+    }
+    return SizedBox(height: 48, child: Row(children: children));
+  }
+}
+
+class _ShadcnToggleGroupItem<T> extends StatefulWidget {
+  final ShadcnToggleItem<T> item;
+  final bool active;
+  final VoidCallback onTap;
+
+  const _ShadcnToggleGroupItem({
+    required this.item,
+    required this.active,
+    required this.onTap,
+  });
+
+  @override
+  State<_ShadcnToggleGroupItem<T>> createState() =>
+      _ShadcnToggleGroupItemState<T>();
+}
+
+class _ShadcnToggleGroupItemState<T>
+    extends State<_ShadcnToggleGroupItem<T>> {
+  bool _hovered = false;
+  bool _pressed = false;
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final active = widget.active;
+    final bg = active
+        ? (_pressed
+              ? AppColors.brandPressed
+              : _hovered
+              ? AppColors.brandHover
+              : AppColors.brand)
+        : (_pressed
+              ? AppColors.beigeDeep
+              : _hovered
+              ? AppColors.beige
+              : AppColors.warmWhite);
+    final fg = active ? AppColors.paper : AppColors.ink;
+    final iconColor = active ? AppColors.paper : AppColors.brand;
+
+    return Semantics(
+      button: true,
+      toggled: active,
+      label: widget.item.label,
+      child: FocusableActionDetector(
+        mouseCursor: SystemMouseCursors.click,
+        onShowFocusHighlight: (v) {
+          if (mounted) setState(() => _focused = v);
+        },
+        shortcuts: const {
+          SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
+          SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
+        },
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              widget.onTap();
+              return null;
+            },
+          ),
+        },
+        child: MouseRegion(
+          onEnter: (_) {
+            if (mounted) setState(() => _hovered = true);
+          },
+          onExit: (_) {
+            if (mounted) {
+              setState(() {
+                _hovered = false;
+                _pressed = false;
+              });
+            }
+          },
+          child: Listener(
+            onPointerDown: (_) => setState(() => _pressed = true),
+            onPointerUp: (_) => setState(() => _pressed = false),
+            onPointerCancel: (_) => setState(() => _pressed = false),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.onTap,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                curve: Curves.easeOut,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: bg,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: active ? Colors.transparent : AppColors.border,
+                  ),
+                  boxShadow: [
+                    if (active)
+                      BoxShadow(
+                        color: AppColors.brand.withValues(alpha: 0.2),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    if (_focused)
+                      BoxShadow(
+                        color: AppColors.brand.withValues(alpha: 0.3),
+                        blurRadius: 0,
+                        spreadRadius: 3,
+                      ),
+                  ],
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (widget.item.icon != null) ...[
+                          Icon(widget.item.icon, size: 17, color: iconColor),
+                          const SizedBox(width: 6),
+                        ],
+                        Text(
+                          widget.item.label,
+                          maxLines: 1,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
                             color: fg,
                           ),
                         ),

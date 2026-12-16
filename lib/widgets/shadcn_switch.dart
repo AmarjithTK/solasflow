@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// shadcn/ui Switch (light): zinc track, white thumb, black when checked.
-/// Supports hover, press, keyboard (Space/Enter), focus ring and click.
+import '../theme/app_colors.dart';
+
+/// Lumen Switch: orange when on, warm beige track when off, white thumb.
 class ShadcnSwitch extends StatefulWidget {
   final bool value;
   final ValueChanged<bool>? onChanged;
@@ -35,21 +36,19 @@ class _ShadcnSwitchState extends State<ShadcnSwitch> {
     final value = widget.value;
 
     final trackColor = !enabled
-        ? const Color(0xFFE4E4E7).withValues(alpha: 0.55)
+        ? AppColors.beige
         : value
         ? (_pressed
-              ? const Color(0xFF3F3F46)
+              ? AppColors.brandPressed
               : _hovered
-              ? const Color(0xFF27272A)
-              : const Color(0xFF18181B))
+              ? AppColors.brandHover
+              : AppColors.brand)
         : (_pressed
-              ? const Color(0xFFD4D4D8)
+              ? AppColors.beigeDeep
               : _hovered
-              ? const Color(0xFFD4D4D8)
-              : const Color(0xFFE4E4E7));
-    final thumbColor = !enabled
-        ? const Color(0xFFA1A1AA)
-        : Colors.white;
+              ? AppColors.beigeDeep
+              : AppColors.beigeDeep);
+    final thumbColor = !enabled ? AppColors.inkMuted : AppColors.white;
 
     return Semantics(
       button: true,
@@ -100,14 +99,14 @@ class _ShadcnSwitchState extends State<ShadcnSwitch> {
               behavior: HitTestBehavior.opaque,
               onTap: enabled ? _toggle : null,
               child: SizedBox(
-                width: 44,
-                height: 28,
+                width: 52,
+                height: 32,
                 child: Center(
                   child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 120),
+                    duration: const Duration(milliseconds: 150),
                     curve: Curves.easeOut,
-                    width: 36,
-                    height: 20,
+                    width: 44,
+                    height: 24,
                     padding: const EdgeInsets.all(2),
                     decoration: BoxDecoration(
                       color: trackColor,
@@ -115,35 +114,35 @@ class _ShadcnSwitchState extends State<ShadcnSwitch> {
                       border: Border.all(
                         color: value
                             ? Colors.transparent
-                            : const Color(0xFFE4E4E7),
+                            : AppColors.border,
                         width: 1,
                       ),
                       boxShadow: _focused
                           ? [
                               BoxShadow(
-                                color: const Color(0x3318181B),
+                                color: AppColors.brand.withValues(alpha: 0.3),
                                 blurRadius: 0,
-                                spreadRadius: 2,
+                                spreadRadius: 3,
                               ),
                             ]
                           : null,
                     ),
                     child: AnimatedAlign(
-                      duration: const Duration(milliseconds: 120),
+                      duration: const Duration(milliseconds: 150),
                       curve: Curves.easeOut,
                       alignment: value
                           ? Alignment.centerRight
                           : Alignment.centerLeft,
                       child: Container(
-                        width: 16,
-                        height: 16,
+                        width: 20,
+                        height: 20,
                         decoration: BoxDecoration(
                           color: thumbColor,
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.12),
-                              blurRadius: 2,
+                              color: AppColors.espresso.withValues(alpha: 0.12),
+                              blurRadius: 4,
                               offset: const Offset(0, 1),
                             ),
                           ],

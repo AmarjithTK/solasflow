@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../l10n/app_localizations.dart';
 
@@ -159,7 +160,8 @@ class TimerPanel extends StatelessWidget {
                 onTap: onFullscreenPressed,
                 onDoubleTap: onFullscreenImmersivePressed,
                 child: ShadcnCard(
-                  padding: const EdgeInsets.fromLTRB(24, 22, 24, 20),
+                  radius: 22,
+                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -168,113 +170,108 @@ class TimerPanel extends StatelessWidget {
                           Expanded(
                             child: Text(
                               l10n.timerPanelRemaining,
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 color: c.textSecondary,
                                 fontSize: 12,
-                                fontWeight: FontWeight.w500,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.6,
                               ),
                             ),
                           ),
                           if (isRunning && _endLabel(context).isNotEmpty)
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 7,
-                                vertical: 3,
+                                horizontal: 10,
+                                vertical: 5,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF4F4F5),
-                                borderRadius: BorderRadius.circular(4),
-                                border: Border.all(
-                                  color: const Color(0xFFE4E4E7),
-                                ),
+                                color: c.accentLight,
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(color: c.accentBorder),
                               ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    _endLabel(context),
-                                    style: GoogleFonts.inter(
-                                      color: c.textSecondary,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ],
+                              child: Text(
+                                _endLabel(context),
+                                style: GoogleFonts.plusJakartaSans(
+                                  color: c.accent,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.1,
+                                ),
                               ),
                             ),
                         ],
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 6),
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,
                         child: Text(
                           displayTime,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             color: c.textPrimary,
-                            fontSize: 56,
+                            fontSize: 58,
                             height: 0.95,
-                            letterSpacing: -1.8,
-                            fontWeight: FontWeight.w700,
+                            letterSpacing: -2.0,
+                            fontWeight: FontWeight.w800,
                             fontFeatures: const [
                               FontFeature.tabularFigures(),
                             ],
                           ),
                         ),
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 16),
                       ShadcnProgress(value: _progress, height: 6),
                       if (isRunning) ...[
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 14),
                         Row(
                           children: [
-                            ShadcnButton(
+                            _TimerAdjustButton(
                               icon: Icons.remove_rounded,
-                              size: ShadcnButtonSize.icon,
-                              variant: ShadcnButtonVariant.outline,
                               semanticLabel: l10n.timerPanelRemoveMinute,
                               onPressed: () => addTimeToRunningTimer(-60),
                             ),
                             const SizedBox(width: 8),
-                            ShadcnButton(
+                            _TimerAdjustButton(
                               icon: Icons.add_rounded,
-                              size: ShadcnButtonSize.icon,
-                              variant: ShadcnButtonVariant.outline,
                               semanticLabel: l10n.timerPanelAddFiveMinutes,
                               onPressed: () => addTimeToRunningTimer(300),
                             ),
                             if (chainModeOn) ...[
                               const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFF4F4F5),
-                                  borderRadius: BorderRadius.circular(4),
-                                  border: Border.all(
-                                    color: const Color(0xFFE4E4E7),
+                              Flexible(
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 5,
                                   ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.link_rounded,
-                                      size: 12,
-                                      color: c.textSecondary,
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      l10n.timerPanelStep(chainIndex + 1),
-                                      style: GoogleFonts.inter(
-                                        color: c.textSecondary,
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w500,
+                                  decoration: BoxDecoration(
+                                    color: c.accentLight,
+                                    borderRadius: BorderRadius.circular(999),
+                                    border: Border.all(color: c.accentBorder),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.link_rounded,
+                                        size: 13,
+                                        color: c.accent,
                                       ),
-                                    ),
-                                  ],
+                                      const SizedBox(width: 4),
+                                      Flexible(
+                                        child: Text(
+                                          l10n.timerPanelStep(chainIndex + 1),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: GoogleFonts.plusJakartaSans(
+                                            color: c.accent,
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ],
@@ -286,7 +283,7 @@ class TimerPanel extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
 
             // ── Actions ─────────────────────────────────────────
             Row(
@@ -300,7 +297,7 @@ class TimerPanel extends StatelessWidget {
                     onPressed: isRunning ? stopTimer : startTimer,
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 10),
                 Expanded(
                   child: SecondaryButton(
                     label: l10n.timerPanelReset,
@@ -324,7 +321,8 @@ class TimerPanel extends StatelessWidget {
 
             // ── Toggle rows card ────────────────────────────────
             ShadcnCard(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              radius: 20,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               child: Column(
                 children: [
                   SettingsToggleRow(
@@ -381,8 +379,9 @@ class TimerPanel extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               ShadcnCard(
+                radius: 20,
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(20),
                   onTap: onDashboardPressed,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
@@ -391,39 +390,54 @@ class TimerPanel extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        Icon(
-                          Icons.analytics_rounded,
-                          color: c.textSecondary,
-                          size: 16,
+                        Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: c.accentLight,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            Icons.analytics_rounded,
+                            color: c.accent,
+                            size: 19,
+                          ),
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 l10n.timerPanelTimeUtilization,
-                                style: GoogleFonts.inter(
+                                style: GoogleFonts.plusJakartaSans(
                                   color: c.textPrimary,
                                   fontSize: 14,
-                                  fontWeight: FontWeight.w500,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -0.1,
                                 ),
                               ),
-                              if (todaySummary.isNotEmpty)
+                              if (todaySummary.isNotEmpty) ...[
+                                const SizedBox(height: 2),
                                 Text(
                                   todaySummary,
-                                  style: GoogleFonts.inter(
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.plusJakartaSans(
                                     color: c.textSecondary,
                                     fontSize: 12,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
+                              ],
                             ],
                           ),
                         ),
+                        const SizedBox(width: 6),
                         Icon(
                           Icons.chevron_right_rounded,
                           color: c.textMuted,
-                          size: 16,
+                          size: 18,
                         ),
                       ],
                     ),
@@ -435,7 +449,8 @@ class TimerPanel extends StatelessWidget {
 
             // ── Options card ────────────────────────────────────
             ShadcnCard(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              radius: 20,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               child: Column(
                 children: [
                   SettingsToggleRow(
@@ -522,11 +537,21 @@ class TimerPanel extends StatelessWidget {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
+          backgroundColor: c.surface,
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+            side: BorderSide(color: c.surfaceBorder),
+          ),
+          titlePadding: const EdgeInsets.fromLTRB(24, 22, 24, 6),
+          contentPadding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
+          actionsPadding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
           title: Text(
             AppLocalizations.of(context)!.timerPanelCustomTimer,
-            style: GoogleFonts.inter(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.2,
               color: c.textPrimary,
             ),
           ),
@@ -534,7 +559,12 @@ class TimerPanel extends StatelessWidget {
             controller: controller,
             autofocus: true,
             keyboardType: TextInputType.number,
-            style: GoogleFonts.inter(fontSize: 16, color: c.textPrimary),
+            cursorColor: c.accent,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: c.textPrimary,
+            ),
             decoration: InputDecoration(
               labelText: AppLocalizations.of(context)!.timerPanelMinutesLabel,
               hintText: AppLocalizations.of(context)!.timerPanelMinutesHint,
@@ -542,6 +572,34 @@ class TimerPanel extends StatelessWidget {
                 context,
               )!.timerPanelMinuteAbbreviation,
               errorText: inputError,
+              filled: true,
+              fillColor: c.background,
+              labelStyle: GoogleFonts.plusJakartaSans(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: c.textSecondary,
+              ),
+              suffixStyle: GoogleFonts.plusJakartaSans(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: c.textSecondary,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: c.surfaceBorder),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: c.accent, width: 1.5),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: c.destructive),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: c.destructive, width: 1.5),
+              ),
             ),
             onChanged: (_) {
               if (inputError != null) {
@@ -551,10 +609,35 @@ class TimerPanel extends StatelessWidget {
           ),
           actions: [
             TextButton(
+              style: TextButton.styleFrom(
+                foregroundColor: c.textSecondary,
+                textStyle: GoogleFonts.plusJakartaSans(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
               onPressed: () => Navigator.of(ctx).pop(),
               child: Text(AppLocalizations.of(context)!.timerPanelCancel),
             ),
             FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: c.accent,
+                foregroundColor: c.primaryActionOn,
+                textStyle: GoogleFonts.plusJakartaSans(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
               onPressed: () {
                 final parsed = int.tryParse(controller.text.trim());
                 if (parsed != null && parsed >= 1 && parsed <= 720) {
@@ -577,6 +660,110 @@ class TimerPanel extends StatelessWidget {
     if (result != null) {
       choosePreset(result);
     }
+  }
+}
+
+/// Lumen cream-outline step button (+/-) with an orange glyph.
+class _TimerAdjustButton extends StatefulWidget {
+  final IconData icon;
+  final String semanticLabel;
+  final VoidCallback onPressed;
+
+  const _TimerAdjustButton({
+    required this.icon,
+    required this.semanticLabel,
+    required this.onPressed,
+  });
+
+  @override
+  State<_TimerAdjustButton> createState() => _TimerAdjustButtonState();
+}
+
+class _TimerAdjustButtonState extends State<_TimerAdjustButton> {
+  bool _hovered = false;
+  bool _pressed = false;
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    final bg = _pressed
+        ? c.surfaceSubtle
+        : _hovered
+        ? c.accentLight
+        : c.surface;
+    final border = _hovered || _pressed ? c.accentBorder : c.surfaceBorder;
+
+    return Semantics(
+      button: true,
+      label: widget.semanticLabel,
+      child: FocusableActionDetector(
+        mouseCursor: SystemMouseCursors.click,
+        onShowFocusHighlight: (v) {
+          if (mounted) setState(() => _focused = v);
+        },
+        shortcuts: const {
+          SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
+          SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
+        },
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              widget.onPressed();
+              return null;
+            },
+          ),
+        },
+        child: MouseRegion(
+          onEnter: (_) {
+            if (mounted) setState(() => _hovered = true);
+          },
+          onExit: (_) {
+            if (mounted) {
+              setState(() {
+                _hovered = false;
+                _pressed = false;
+              });
+            }
+          },
+          child: Listener(
+            onPointerDown: (_) => setState(() => _pressed = true),
+            onPointerUp: (_) => setState(() => _pressed = false),
+            onPointerCancel: (_) => setState(() => _pressed = false),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.onPressed,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 120),
+                curve: Curves.easeOut,
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: bg,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: border),
+                  boxShadow: [
+                    if (_hovered && !_pressed)
+                      BoxShadow(
+                        color: c.accent.withValues(alpha: 0.12),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
+                      ),
+                    if (_focused)
+                      BoxShadow(
+                        color: c.accent.withValues(alpha: 0.3),
+                        blurRadius: 0,
+                        spreadRadius: 3,
+                      ),
+                  ],
+                ),
+                child: Icon(widget.icon, size: 20, color: c.accent),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 

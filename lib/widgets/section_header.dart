@@ -14,14 +14,14 @@ class SectionHeader extends StatelessWidget {
     final colors = context.appColors;
 
     return Padding(
-      padding: const EdgeInsets.only(top: 2, bottom: 8),
+      padding: const EdgeInsets.only(top: 4, bottom: 10),
       child: Text(
         label,
-        style: GoogleFonts.inter(
-          color: colors.textSecondary,
-          fontSize: 12,
-          fontWeight: FontWeight.w500,
-          letterSpacing: 0,
+        style: GoogleFonts.plusJakartaSans(
+          color: colors.textPrimary,
+          fontSize: 14,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.1,
         ),
       ),
     );

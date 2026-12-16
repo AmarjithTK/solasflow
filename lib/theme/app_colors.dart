@@ -1,40 +1,61 @@
 import 'package:flutter/material.dart';
 
-/// shadcn/ui light ("zinc") palette.
-///
-/// White canvas, near-black foreground and black primary buttons. Both
-/// brightnesses resolve to this sheet so the app always stays light.
+/// Solas Flow "Lumen" design system — warm cream surfaces, deep espresso ink,
+/// and the brand orange (#E5622B) sampled from the app icon.
 class AppColors {
   AppColors._();
+
+  // Brand + surface constants used directly by the shared design widgets.
+  static const Color brand = Color(0xFFE5622B);
+  static const Color brandHover = Color(0xFFD85624);
+  static const Color brandPressed = Color(0xFFC24B1B);
+  static const Color brandSoft = Color(0xFFFCEADF);
+  static const Color brandSoftBorder = Color(0xFFF1B99D);
+  static const Color paper = Color(0xFFFFF9F4);
+  static const Color white = Color(0xFFFFFFFF);
+  static const Color cream = Color(0xFFFCF9F3);
+  static const Color warmWhite = Color(0xFFFFFDF9);
+  static const Color beige = Color(0xFFF5F0E6);
+  static const Color beigeDeep = Color(0xFFEEE5D8);
+  static const Color ink = Color(0xFF2E241E);
+  static const Color inkSoft = Color(0xFF7F7166);
+  static const Color inkMuted = Color(0xFFB3A69B);
+  static const Color border = Color(0xFFECE4D8);
+  static const Color backdropTop = Color(0xFFFFF3D8);
+  static const Color backdropMid = Color(0xFFFAD7AE);
+  static const Color backdropPeach = Color(0xFFF7B787);
+  static const Color backdropOrange = Color(0xFFF1A06A);
+  static const Color espresso = Color(0xFF2B1B13);
+  static const Color destructive = Color(0xFFD24C3C);
 
   static const ColorTokens light = _light;
   static const ColorTokens dark = _light;
 
   static const ColorTokens _light = ColorTokens(
-    background: Color(0xFFFFFFFF),
-    surface: Color(0xFFFFFFFF),
-    surfaceBorder: Color(0xFFE4E4E7),
-    surfaceSubtle: Color(0xFFF4F4F5),
-    textPrimary: Color(0xFF09090B),
-    textSecondary: Color(0xFF71717A),
-    textMuted: Color(0xFFA1A1AA),
-    accent: Color(0xFF18181B),
-    accentLight: Color(0xFFF4F4F5),
-    accentBorder: Color(0xFFD4D4D8),
-    primaryAction: Color(0xFF18181B),
-    primaryActionOn: Color(0xFFFAFAFA),
-    destructive: Color(0xFFEF4444),
-    destructiveOn: Color(0xFFFAFAFA),
-    divider: Color(0xFFE4E4E7),
-    chipBorder: Color(0xFFE4E4E7),
-    navBackground: Color(0xFFFFFFFF),
-    navActive: Color(0xFF09090B),
-    navInactive: Color(0xFF71717A),
-    toggleTrackOff: Color(0xFFE4E4E7),
-    toggleThumbOff: Color(0xFFFFFFFF),
-    toggleTrackOn: Color(0xFF18181B),
-    toggleThumbOn: Color(0xFFFFFFFF),
-    sheetDragHandle: Color(0xFFA1A1AA),
+    background: cream,
+    surface: warmWhite,
+    surfaceBorder: border,
+    surfaceSubtle: beige,
+    textPrimary: ink,
+    textSecondary: inkSoft,
+    textMuted: inkMuted,
+    accent: brand,
+    accentLight: brandSoft,
+    accentBorder: brandSoftBorder,
+    primaryAction: brand,
+    primaryActionOn: paper,
+    destructive: destructive,
+    destructiveOn: paper,
+    divider: Color(0xFFEDE5DA),
+    chipBorder: Color(0xFFE6DDD1),
+    navBackground: Color(0xFFF6F1E8),
+    navActive: brand,
+    navInactive: Color(0xFF8C7E72),
+    toggleTrackOff: Color(0xFFE6DDD1),
+    toggleThumbOff: warmWhite,
+    toggleTrackOn: brand,
+    toggleThumbOn: paper,
+    sheetDragHandle: Color(0xFFCDBFB2),
   );
 }
 

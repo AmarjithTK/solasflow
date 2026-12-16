@@ -31,13 +31,13 @@ class SettingsRow extends StatelessWidget {
       children: [
         InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(12),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 13),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 14),
             child: Row(
               children: [
                 if (icon != null) ...[
-                  Icon(icon, size: 16, color: colors.textSecondary),
+                  Icon(icon, size: 18, color: colors.textSecondary),
                   const SizedBox(width: 10),
                 ],
                 Expanded(
@@ -45,11 +45,11 @@ class SettingsRow extends StatelessWidget {
                     label,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 14,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.w600,
                       color: colors.textPrimary,
-                      letterSpacing: 0,
+                      letterSpacing: -0.1,
                     ),
                   ),
                 ),
@@ -63,9 +63,9 @@ class SettingsRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.end,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 13,
-                        fontWeight: FontWeight.w400,
+                        fontWeight: FontWeight.w600,
                         color: colors.textSecondary,
                       ),
                     ),
@@ -75,7 +75,7 @@ class SettingsRow extends StatelessWidget {
                   const SizedBox(width: 4),
                   Icon(
                     Icons.chevron_right_rounded,
-                    size: 16,
+                    size: 18,
                     color: colors.textMuted,
                   ),
                 ],
@@ -86,8 +86,8 @@ class SettingsRow extends StatelessWidget {
         if (showDivider)
           Divider(
             height: 1,
-            indent: icon != null ? 26 : 2,
-            endIndent: 2,
+            indent: icon != null ? 30 : 4,
+            endIndent: 4,
             color: colors.divider,
           ),
       ],
@@ -120,13 +120,13 @@ class SettingsToggleRow extends StatelessWidget {
       children: [
         InkWell(
           onTap: () => onChanged(!value),
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(12),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
             child: Row(
               children: [
                 if (icon != null) ...[
-                  Icon(icon, size: 16, color: colors.textSecondary),
+                  Icon(icon, size: 18, color: colors.textSecondary),
                   const SizedBox(width: 10),
                 ],
                 Expanded(
@@ -134,11 +134,11 @@ class SettingsToggleRow extends StatelessWidget {
                     label,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 14,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.w600,
                       color: colors.textPrimary,
-                      letterSpacing: 0,
+                      letterSpacing: -0.1,
                     ),
                   ),
                 ),
@@ -157,8 +157,8 @@ class SettingsToggleRow extends StatelessWidget {
         if (showDivider)
           Divider(
             height: 1,
-            indent: icon != null ? 26 : 2,
-            endIndent: 2,
+            indent: icon != null ? 30 : 4,
+            endIndent: 4,
             color: colors.divider,
           ),
       ],

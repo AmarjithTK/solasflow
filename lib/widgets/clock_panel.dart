@@ -109,20 +109,21 @@ class ClockPanel extends StatelessWidget {
                 onTap: onFullscreenPressed,
                 onDoubleTap: onFullscreenImmersivePressed,
                 child: ShadcnCard(
-                  padding: const EdgeInsets.fromLTRB(24, 22, 24, 22),
+                  radius: 22,
+                  padding: const EdgeInsets.all(24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         l10n.clockPanelCurrentTime,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           color: c.textSecondary,
                           fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          letterSpacing: 0.3,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.6,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 6),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
@@ -132,12 +133,12 @@ class ClockPanel extends StatelessWidget {
                               alignment: Alignment.centerLeft,
                               child: Text(
                                 display.time,
-                                style: GoogleFonts.inter(
+                                style: GoogleFonts.plusJakartaSans(
                                   color: c.textPrimary,
-                                  fontSize: 64,
+                                  fontSize: 66,
                                   height: 0.95,
                                   letterSpacing: -2.4,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w800,
                                   fontFeatures: const [
                                     FontFeature.tabularFigures(),
                                   ],
@@ -148,13 +149,14 @@ class ClockPanel extends StatelessWidget {
                           if (display.suffix != null) ...[
                             const SizedBox(width: 8),
                             Padding(
-                              padding: const EdgeInsets.only(bottom: 4),
+                              padding: const EdgeInsets.only(bottom: 5),
                               child: Text(
                                 display.suffix!,
-                                style: GoogleFonts.inter(
+                                style: GoogleFonts.plusJakartaSans(
                                   color: c.textSecondary,
                                   fontSize: 18,
-                                  fontWeight: FontWeight.w500,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -0.2,
                                 ),
                               ),
                             ),
@@ -207,7 +209,8 @@ class ClockPanel extends StatelessWidget {
 
             // ── Volume slider card ──────────────────────────────
             ShadcnCard(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+              radius: 16,
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
               child: _VolumeSlider(
                 value: speakVolume,
                 onChanged: onSpeakVolumeChanged,
@@ -217,7 +220,8 @@ class ClockPanel extends StatelessWidget {
 
             // ── Options card ────────────────────────────────────
             ShadcnCard(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              radius: 20,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               child: Column(
                 children: [
                   SettingsToggleRow(
@@ -377,30 +381,32 @@ class _VolumeSlider extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(Icons.volume_up_rounded, size: 16, color: c.textSecondary),
+            Icon(Icons.volume_up_rounded, size: 18, color: c.accent),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 label,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 14,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.1,
                   color: c.textPrimary,
                 ),
               ),
             ),
+            const SizedBox(width: 8),
             Text(
               '${(options[index] * 100).round()}%',
-              style: GoogleFonts.inter(
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
                 color: c.textSecondary,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
           ],
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: 4),
         ShadcnSlider(
           value: index.toDouble(),
           min: 0,

@@ -1,8 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../l10n/app_localizations.dart';
+import '../theme/app_colors.dart';
+import 'lumen_backdrop.dart';
 import 'shadcn_primitives.dart';
 
 enum DriveMode { clock, timer, stopwatch }
@@ -57,10 +60,6 @@ class DriveModeView extends StatefulWidget {
 }
 
 class _DriveModeViewState extends State<DriveModeView> {
-  static const _background = Color(0xFFFFFFFF);
-  static const _muted = Color(0xFF71717A);
-  static const _foreground = Color(0xFF09090B);
-
   Timer? _ticker;
   late DriveMode _mode;
   String _clockText = '';
@@ -203,36 +202,59 @@ class _DriveModeViewState extends State<DriveModeView> {
         : _paused
         ? l10n.driveModePaused
         : l10n.driveModeReady;
-    return Column(
-      children: [
-        Text(label, style: const TextStyle(color: _muted, fontSize: 14)),
-        const SizedBox(height: 12),
-        Expanded(
-          child: Center(
-            child: Semantics(
-              label: l10n.driveModeDisplaySemantics(label, text),
-              excludeSemantics: true,
-              child: FittedBox(
-                fit: BoxFit.contain,
-                child: Text(
-                  text,
-                  maxLines: 1,
-                  style: const TextStyle(
-                    color: _foreground,
-                    fontSize: 112,
-                    fontFamily: 'monospace',
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: -2,
-                    fontFeatures: [FontFeature.tabularFigures()],
+    return SizedBox(
+      width: double.infinity,
+      child: ShadcnCard(
+        radius: 20,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Column(
+          children: [
+            Text(
+              label,
+              style: GoogleFonts.plusJakartaSans(
+                color: AppColors.inkSoft,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.2,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Expanded(
+              child: Center(
+                child: Semantics(
+                  label: l10n.driveModeDisplaySemantics(label, text),
+                  excludeSemantics: true,
+                  child: FittedBox(
+                    fit: BoxFit.contain,
+                    child: Text(
+                      text,
+                      maxLines: 1,
+                      style: GoogleFonts.plusJakartaSans(
+                        color: AppColors.ink,
+                        fontSize: 112,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -4,
+                        height: 1,
+                      ).copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
+            const SizedBox(height: 8),
+            Text(
+              status,
+              style: GoogleFonts.plusJakartaSans(
+                color: _running ? AppColors.brand : AppColors.inkSoft,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 12),
-        Text(status, style: const TextStyle(color: _muted, fontSize: 13)),
-      ],
+      ),
     );
   }
 
@@ -316,76 +338,79 @@ class _DriveModeViewState extends State<DriveModeView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Material(
-      color: _background,
-      child: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final landscape =
-                constraints.maxWidth >= 600 &&
-                constraints.maxWidth > constraints.maxHeight;
-            final minHeight = landscape ? 340.0 : 560.0;
-            final contentHeight = constraints.maxHeight < minHeight
-                ? minHeight
-                : constraints.maxHeight;
-            final content = Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: landscape
-                            ? _modeSelector(l10n)
-                            : Text(
-                                l10n.driveModeTitle,
-                                style: const TextStyle(
-                                  color: _foreground,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  letterSpacing: -0.01,
+      color: AppColors.cream,
+      child: LumenBackdrop(
+        child: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final landscape =
+                  constraints.maxWidth >= 600 &&
+                  constraints.maxWidth > constraints.maxHeight;
+              final minHeight = landscape ? 340.0 : 560.0;
+              final contentHeight = constraints.maxHeight < minHeight
+                  ? minHeight
+                  : constraints.maxHeight;
+              final content = LumenPanel(
+                margin: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: landscape
+                              ? _modeSelector(l10n)
+                              : Text(
+                                  l10n.driveModeTitle,
+                                  style: GoogleFonts.plusJakartaSans(
+                                    color: AppColors.ink,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: -0.3,
+                                  ),
                                 ),
-                              ),
-                      ),
-                      const SizedBox(width: 12),
-                      _button(
-                        label: l10n.driveModeClose,
-                        icon: Icons.close_rounded,
-                        onPressed: widget.onClose,
-                      ),
+                        ),
+                        const SizedBox(width: 12),
+                        _button(
+                          label: l10n.driveModeClose,
+                          icon: Icons.close_rounded,
+                          onPressed: widget.onClose,
+                        ),
+                      ],
+                    ),
+                    if (!landscape) ...[
+                      const SizedBox(height: 12),
+                      _modeSelector(l10n),
                     ],
-                  ),
-                  if (!landscape) ...[
-                    const SizedBox(height: 12),
-                    _modeSelector(l10n),
+                    const SizedBox(height: 20),
+                    Expanded(
+                      child: landscape
+                          ? Row(
+                              children: [
+                                Expanded(flex: 3, child: _display(l10n)),
+                                const SizedBox(width: 24),
+                                Expanded(flex: 2, child: _controls(l10n)),
+                              ],
+                            )
+                          : Column(
+                              children: [
+                                Expanded(child: _display(l10n)),
+                                const SizedBox(height: 24),
+                                _controls(l10n),
+                              ],
+                            ),
+                    ),
                   ],
-                  const SizedBox(height: 20),
-                  Expanded(
-                    child: landscape
-                        ? Row(
-                            children: [
-                              Expanded(flex: 3, child: _display(l10n)),
-                              const SizedBox(width: 24),
-                              Expanded(flex: 2, child: _controls(l10n)),
-                            ],
-                          )
-                        : Column(
-                            children: [
-                              Expanded(child: _display(l10n)),
-                              const SizedBox(height: 24),
-                              _controls(l10n),
-                            ],
-                          ),
-                  ),
-                ],
-              ),
-            );
-            return constraints.maxHeight < minHeight
-                ? SingleChildScrollView(
-                    child: SizedBox(height: contentHeight, child: content),
-                  )
-                : content;
-          },
+                ),
+              );
+              return constraints.maxHeight < minHeight
+                  ? SingleChildScrollView(
+                      child: SizedBox(height: contentHeight, child: content),
+                    )
+                  : content;
+            },
+          ),
         ),
       ),
     );
