@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../l10n/app_localizations.dart';
-import '../theme/app_colors.dart';
 import 'section_header.dart';
+import 'shadcn_primitives.dart';
 
 /// Unified preset duration grid — single flat list, no primary/secondary split.
 ///
@@ -29,11 +28,6 @@ class PresetGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brightness = Theme.of(context).brightness;
-    final colors = brightness == Brightness.light
-        ? AppColors.light
-        : AppColors.dark;
-
     // Total items including optional Custom button
     final itemCount = presets.length + (showCustomButton ? 1 : 0);
 
@@ -76,7 +70,6 @@ class PresetGrid extends StatelessWidget {
                             label: _formatLabel(presets[i]),
                             selected: presets[i] == selectedValue,
                             armed: presets[i] == armedValue,
-                            colors: colors,
                             onTap: () => onTap(presets[i]),
                           ),
                         ),
@@ -92,7 +85,6 @@ class PresetGrid extends StatelessWidget {
                             label: '',
                             selected: false,
                             armed: false,
-                            colors: colors,
                             onTap: onCustomTap ?? () {},
                             iconOnly: true,
                           ),
@@ -135,7 +127,6 @@ class _PresetChip extends StatelessWidget {
   final String label;
   final bool selected;
   final bool armed;
-  final ColorTokens colors;
   final VoidCallback onTap;
   final bool iconOnly;
 
@@ -143,31 +134,12 @@ class _PresetChip extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.armed,
-    required this.colors,
     required this.onTap,
     this.iconOnly = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    Color bgColor;
-    Color borderColor;
-    Color textColor;
-
-    if (armed) {
-      bgColor = colors.surfaceSubtle;
-      borderColor = colors.accentBorder;
-      textColor = colors.textPrimary;
-    } else if (selected) {
-      bgColor = colors.primaryAction;
-      borderColor = colors.primaryAction;
-      textColor = colors.primaryActionOn;
-    } else {
-      bgColor = Colors.transparent;
-      borderColor = colors.chipBorder;
-      textColor = colors.textPrimary;
-    }
-
     final semanticLabel = iconOnly
         ? AppLocalizations.of(context)!.timerPanelCustomTimer
         : label;
@@ -178,43 +150,20 @@ class _PresetChip extends StatelessWidget {
       label: semanticLabel,
       child: Tooltip(
         message: semanticLabel,
-        child: GestureDetector(
-          onTap: onTap,
-          behavior: HitTestBehavior.opaque,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44),
-            child: Center(
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 120),
-                height: 36,
-                decoration: BoxDecoration(
-                  color: bgColor,
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: borderColor, width: 1),
-                ),
-            child: iconOnly
-                ? Center(
-                    child: Icon(Icons.edit_rounded, size: 15, color: textColor),
-                  )
-                : Center(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          label,
-                          maxLines: 1,
-                          style: GoogleFonts.inter(
-                            color: textColor,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                            letterSpacing: 0,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-              ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Center(
+            child: ShadcnButton(
+              label: iconOnly ? '' : label,
+              icon: iconOnly ? Icons.edit_rounded : null,
+              expand: true,
+              size: ShadcnButtonSize.sm,
+              variant: selected
+                  ? ShadcnButtonVariant.primary
+                  : armed
+                  ? ShadcnButtonVariant.secondary
+                  : ShadcnButtonVariant.outline,
+              onPressed: onTap,
             ),
           ),
         ),

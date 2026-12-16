@@ -34,16 +34,16 @@ class DaySummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final studyColor = const Color(0xFFFAFAFA);
-    final nonStudyColor = const Color(0xFFA1A1AA);
+    final studyColor = cs.onSurface;
+    final nonStudyColor = cs.onSurfaceVariant;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
-        color: const Color(0xFF09090B),
+        color: cs.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8),
-          side: const BorderSide(color: Color(0xFF27272A)),
+          side: BorderSide(color: cs.outlineVariant),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -127,9 +127,9 @@ class _SummaryRow extends StatelessWidget {
           width: 24,
           height: 24,
           decoration: BoxDecoration(
-            color: const Color(0xFF18181B),
+            color: cs.surfaceContainerHigh,
             borderRadius: BorderRadius.circular(4),
-            border: Border.all(color: const Color(0xFF27272A)),
+            border: Border.all(color: cs.outlineVariant),
           ),
           child: Icon(icon, size: 13, color: color),
         ),

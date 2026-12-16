@@ -13,6 +13,7 @@ import '../services/desktop_autostart_service.dart';
 
 import '../l10n/app_localizations.dart';
 import 'shadcn_switch.dart';
+import 'shadcn_primitives.dart';
 
 class SettingsPanel extends ConsumerStatefulWidget {
   // ── Side-effect callbacks only (audio, TTS, foreground service) ──
@@ -207,8 +208,8 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(8),
+        color: cs.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: cs.outlineVariant),
       ),
       child: Column(
@@ -233,25 +234,22 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              FilledButton.tonalIcon(
+              ShadcnButton(
                 onPressed: _desktopAutostartBusy || status?.enabled == true
                     ? null
                     : () => _setDesktopAutostart(true),
-                icon: _desktopAutostartBusy
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.power_settings_new),
-                label: Text(l10n.settingsPanelEnable),
+                icon: Icons.power_settings_new,
+                label: l10n.settingsPanelEnable,
+                size: ShadcnButtonSize.sm,
               ),
-              OutlinedButton.icon(
+              ShadcnButton(
                 onPressed: _desktopAutostartBusy || status?.installed != true
                     ? null
                     : () => _setDesktopAutostart(false),
-                icon: const Icon(Icons.delete_outline),
-                label: Text(l10n.settingsPanelRemove),
+                icon: Icons.delete_outline,
+                label: l10n.settingsPanelRemove,
+                variant: ShadcnButtonVariant.outline,
+                size: ShadcnButtonSize.sm,
               ),
               IconButton(
                 tooltip: l10n.settingsPanelRefreshStatus,
@@ -311,8 +309,8 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(8),
+        color: Theme.of(context).colorScheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
@@ -342,20 +340,23 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              FilledButton.icon(
+              ShadcnButton(
                 onPressed: _modelOperationBusy
                     ? null
                     : () => _changeDesktopModel(clear: false),
-                icon: const Icon(Icons.folder_open),
-                label: Text(l10n.settingsPanelImportFolder),
+                icon: Icons.folder_open,
+                label: l10n.settingsPanelImportFolder,
+                size: ShadcnButtonSize.sm,
               ),
-              OutlinedButton(
+              ShadcnButton(
                 onPressed: _modelOperationBusy
                     ? null
                     : () => _changeDesktopModel(clear: true),
-                child: Text(l10n.settingsPanelUseBuiltinVoice),
+                label: l10n.settingsPanelUseBuiltinVoice,
+                variant: ShadcnButtonVariant.outline,
+                size: ShadcnButtonSize.sm,
               ),
-              OutlinedButton.icon(
+              ShadcnButton(
                 onPressed: _modelOperationBusy
                     ? null
                     : () {
@@ -366,14 +367,14 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
                         );
                         widget.onTestSpeech();
                       },
-                icon: const Icon(Icons.volume_up_outlined),
-                label: Text(
-                  l10n.settingsPanelTestLanguage(
-                    _previewLanguage == 'ml'
-                        ? l10n.settingsPanelMalayalam
-                        : l10n.settingsPanelEnglish,
-                  ),
+                icon: Icons.volume_up_outlined,
+                label: l10n.settingsPanelTestLanguage(
+                  _previewLanguage == 'ml'
+                      ? l10n.settingsPanelMalayalam
+                      : l10n.settingsPanelEnglish,
                 ),
+                variant: ShadcnButtonVariant.outline,
+                size: ShadcnButtonSize.sm,
               ),
             ],
           ),
@@ -445,8 +446,8 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(8),
+        color: cs.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: cs.outlineVariant),
       ),
       child: Column(
@@ -486,23 +487,23 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: canStart
-                  ? FilledButton.tonalIcon(
+                  ? ShadcnButton(
                       onPressed: widget.onDownloadEnglishVoice,
-                      icon: Icon(
-                        status.canRetry
-                            ? Icons.refresh_rounded
-                            : Icons.download_rounded,
-                      ),
-                      label: Text(
-                        status.canRetry
-                            ? l10n.settingsPanelRetry
-                            : l10n.settingsPanelDownload,
-                      ),
+                      icon: status.canRetry
+                          ? Icons.refresh_rounded
+                          : Icons.download_rounded,
+                      label: status.canRetry
+                          ? l10n.settingsPanelRetry
+                          : l10n.settingsPanelDownload,
+                      variant: ShadcnButtonVariant.secondary,
+                      size: ShadcnButtonSize.sm,
                     )
-                  : TextButton.icon(
+                  : ShadcnButton(
                       onPressed: widget.onCancelEnglishVoiceDownload,
-                      icon: const Icon(Icons.close_rounded),
-                      label: Text(l10n.settingsPanelCancel),
+                      icon: Icons.close_rounded,
+                      label: l10n.settingsPanelCancel,
+                      variant: ShadcnButtonVariant.ghost,
+                      size: ShadcnButtonSize.sm,
                     ),
             ),
         ],
@@ -740,8 +741,12 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
       backgroundColor: cs.surfaceContainerLowest,
       appBar: AppBar(title: Text(l10n.settingsTab), centerTitle: false),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
+          ShadcnCard(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Column(
+              children: [
           _settingsSwitch(
             context,
             icon: Icons.dark_mode_rounded,
@@ -990,15 +995,17 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
               ],
             ),
           ),
-          Slider(
-            value: s.appFontSizeMultiplier,
-            min: 0.8,
-            max: 1.5,
-            divisions: 7,
-            label: '${s.appFontSizeMultiplier.toStringAsFixed(1)}x',
-            onChanged: (val) {
-              widget.onAppFontSizeMultiplierChanged(val);
-            },
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: ShadcnSlider(
+              value: s.appFontSizeMultiplier,
+              min: 0.8,
+              max: 1.5,
+              divisions: 7,
+              onChanged: (val) {
+                widget.onAppFontSizeMultiplierChanged(val);
+              },
+            ),
           ),
           _settingsDivider(context),
           _settingsSwitch(
@@ -1034,13 +1041,11 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
                       ).colorScheme.onSurface.withAlpha(150),
                     ),
                     Expanded(
-                      child: Slider(
+                      child: ShadcnSlider(
                         value: s.fullscreenDimBrightnessLevel,
                         min: 0.01,
                         max: 0.5,
                         divisions: 49,
-                        label:
-                            '${(s.fullscreenDimBrightnessLevel * 100).round()}%',
                         onChanged: (val) {
                           widget.onFullscreenDimBrightnessLevelChanged(val);
                         },
@@ -1104,20 +1109,23 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
                 ],
               ),
             ),
-            Slider(
-              value: s.fullscreenClockScale
-                  .clamp(
-                    AppSettings.fullscreenClockScaleOptions.first,
-                    AppSettings.fullscreenClockScaleOptions.last,
-                  )
-                  .toDouble(),
-              min: AppSettings.fullscreenClockScaleOptions.first,
-              max: AppSettings.fullscreenClockScaleOptions.last,
-              divisions: AppSettings.fullscreenClockScaleOptions.length - 1,
-              label: '${s.fullscreenClockScale.toStringAsFixed(1)}x',
-              onChanged: (val) {
-                widget.onFullscreenClockScaleChanged?.call(val);
-              },
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: ShadcnSlider(
+                value: s.fullscreenClockScale
+                    .clamp(
+                      AppSettings.fullscreenClockScaleOptions.first,
+                      AppSettings.fullscreenClockScaleOptions.last,
+                    )
+                    .toDouble(),
+                min: AppSettings.fullscreenClockScaleOptions.first,
+                max: AppSettings.fullscreenClockScaleOptions.last,
+                divisions:
+                    AppSettings.fullscreenClockScaleOptions.length - 1,
+                onChanged: (val) {
+                  widget.onFullscreenClockScaleChanged?.call(val);
+                },
+              ),
             ),
           ],
           _settingsDivider(context),
@@ -1263,6 +1271,9 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
               final url = Uri.parse('https://atherpulse.in');
               await launchUrl(url, mode: LaunchMode.externalApplication);
             },
+          ),
+              ],
+            ),
           ),
         ],
       ),
@@ -1426,76 +1437,20 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
     required List<(String, String, String?)> options,
     required ValueChanged<String?> onChanged,
   }) async {
-    final cs = Theme.of(context).colorScheme;
-    await showModalBottomSheet<void>(
+    final picked = await showShadcnSelect<String>(
       context: context,
-      showDragHandle: true,
-      backgroundColor: cs.surfaceContainerLow,
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 18),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: TextStyle(
-                  color: cs.onSurface,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Flexible(
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: options.length,
-                  itemBuilder: (listCtx, i) {
-                    final o = options[i];
-                    final selected = o.$1 == currentValue;
-                    return ListTile(
-                      selected: selected,
-                      selectedTileColor: cs.surfaceContainerHigh,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      leading: Icon(
-                        selected
-                            ? Icons.radio_button_checked_rounded
-                            : Icons.radio_button_unchecked_rounded,
-                        color: selected ? cs.onSurface : cs.onSurfaceVariant,
-                      ),
-                      title: Text(
-                        o.$2,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: o.$3 != null
-                          ? Text(
-                              o.$3!,
-                              style: const TextStyle(fontSize: 12),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            )
-                          : null,
-                      onTap: () {
-                        onChanged(o.$1);
-                        Navigator.of(ctx).pop();
-                      },
-                    );
-                  },
-                ),
-              ),
-            ],
+      title: title,
+      currentValue: currentValue,
+      options: [
+        for (final option in options)
+          ShadcnOption(
+            value: option.$1,
+            label: option.$2,
+            description: option.$3,
           ),
-        ),
-      ),
+      ],
     );
+    if (picked != null) onChanged(picked);
   }
 
   Future<void> _showDoublePicker(
@@ -1504,68 +1459,19 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
     required double currentValue,
     required ValueChanged<double?> onChanged,
   }) async {
-    final cs = Theme.of(context).colorScheme;
-    await showModalBottomSheet<void>(
+    final picked = await showShadcnSelect<double>(
       context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      backgroundColor: cs.surfaceContainerLow,
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 18),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: TextStyle(
-                  color: cs.onSurface,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Flexible(
-                child: ListView(
-                  shrinkWrap: true,
-                  children: widget.volumeLists.map((volume) {
-                    final selected = volume == currentValue;
-                    return ListTile(
-                      selected: selected,
-                      selectedTileColor: cs.surfaceContainerHigh,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      leading: Icon(
-                        selected
-                            ? Icons.radio_button_checked_rounded
-                            : Icons.radio_button_unchecked_rounded,
-                        color: selected ? cs.onSurface : cs.onSurfaceVariant,
-                      ),
-                      title: Text(
-                        _getVolTitle(context, volume),
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: Text(
-                        '${(volume * 100).round()}%',
-                        style: const TextStyle(fontSize: 12),
-                      ),
-                      onTap: () {
-                        onChanged(volume);
-                        Navigator.of(ctx).pop();
-                      },
-                    );
-                  }).toList(),
-                ),
-              ),
-            ],
+      title: title,
+      currentValue: currentValue,
+      options: [
+        for (final volume in widget.volumeLists)
+          ShadcnOption(
+            value: volume,
+            label: _getVolTitle(context, volume),
+            description: '${(volume * 100).round()}%',
           ),
-        ),
-      ),
+      ],
     );
+    if (picked != null) onChanged(picked);
   }
 }

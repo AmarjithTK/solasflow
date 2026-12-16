@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
+import 'shadcn_primitives.dart';
 
 enum DriveMode { clock, timer, stopwatch }
 
@@ -56,13 +57,9 @@ class DriveModeView extends StatefulWidget {
 }
 
 class _DriveModeViewState extends State<DriveModeView> {
-  static const _background = Color(0xFF000000);
-  static const _surface = Color(0xFF18181B);
-  static const _accent = Color(0xFFFAFAFA);
-  static const _muted = Color(0xFFA1A1AA);
-  static const _border = Color(0xFF27272A);
-  static const _foreground = Color(0xFFFAFAFA);
-  static const _mutedForeground = Color(0xFF71717A);
+  static const _background = Color(0xFFFFFFFF);
+  static const _muted = Color(0xFF71717A);
+  static const _foreground = Color(0xFF09090B);
 
   Timer? _ticker;
   late DriveMode _mode;
@@ -165,70 +162,31 @@ class _DriveModeViewState extends State<DriveModeView> {
     _refresh();
   }
 
-  ButtonStyle _buttonStyle({bool highlighted = false}) =>
-      FilledButton.styleFrom(
-        backgroundColor: highlighted ? _accent : _surface,
-        foregroundColor: highlighted ? _background : _foreground,
-        disabledBackgroundColor: _surface,
-        disabledForegroundColor: _mutedForeground,
-        minimumSize: const Size(64, 44),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        elevation: 0,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        textStyle: const TextStyle(
-          fontFamily: 'Inter',
-          fontSize: 13,
-          fontWeight: FontWeight.w500,
-        ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(6),
-          side: BorderSide(color: highlighted ? Colors.transparent : _border),
-        ),
-      );
-
   Widget _button({
     required String label,
     required VoidCallback? onPressed,
     bool highlighted = false,
     IconData? icon,
   }) {
-    final content = FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[Icon(icon, size: 16), const SizedBox(width: 6)],
-          Text(label),
-        ],
-      ),
-    );
-    return FilledButton(
-      style: _buttonStyle(highlighted: highlighted),
+    return ShadcnButton(
+      label: label,
+      icon: icon,
       onPressed: onPressed,
-      child: content,
+      variant: highlighted
+          ? ShadcnButtonVariant.primary
+          : ShadcnButtonVariant.outline,
+      size: ShadcnButtonSize.lg,
     );
   }
 
-  Widget _modeSelector(AppLocalizations l10n) => Row(
-    children: [
-      for (final mode in DriveMode.values) ...[
-        if (mode != DriveMode.clock) const SizedBox(width: 8),
-        Expanded(
-          child: Semantics(
-            selected: _mode == mode,
-            child: _button(
-              label: switch (mode) {
-                DriveMode.clock => l10n.driveModeClock,
-                DriveMode.timer => l10n.driveModeTimer,
-                DriveMode.stopwatch => l10n.driveModeStopwatch,
-              },
-              highlighted: _mode == mode,
-              onPressed: () => _selectMode(mode),
-            ),
-          ),
-        ),
-      ],
+  Widget _modeSelector(AppLocalizations l10n) => ShadcnTabs<DriveMode>(
+    items: [
+      ShadcnTabItem(value: DriveMode.clock, label: l10n.driveModeClock),
+      ShadcnTabItem(value: DriveMode.timer, label: l10n.driveModeTimer),
+      ShadcnTabItem(value: DriveMode.stopwatch, label: l10n.driveModeStopwatch),
     ],
+    selected: _mode,
+    onSelected: _selectMode,
   );
 
   Widget _display(AppLocalizations l10n) {

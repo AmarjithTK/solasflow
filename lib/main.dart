@@ -100,12 +100,12 @@ import 'widgets/drive_mode_view.dart';
 import 'widgets/stopwatch_panel.dart';
 import 'widgets/settings_panel.dart';
 import 'widgets/help_panel.dart';
-import 'widgets/bottom_nav_bar.dart';
 import 'services/voice_session_manager.dart';
 import 'services/speech_language_service.dart';
 import 'services/session_log_service.dart';
 import 'widgets/dashboard_screen.dart';
 import 'widgets/kokoro_download_consent_dialog.dart';
+import 'widgets/shadcn_primitives.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -856,9 +856,10 @@ class _MainScreenState extends ConsumerState<MainScreen>
       hour: sleepStartMinutes ~/ 60,
       minute: sleepStartMinutes % 60,
     );
-    final selected = await showTimePicker(
+    final selected = await showShadcnTimePicker(
       context: context,
       initialTime: initial,
+      title: _appLocalizations.sleepStartLabel,
     );
     if (!mounted || selected == null) return;
 
@@ -874,9 +875,10 @@ class _MainScreenState extends ConsumerState<MainScreen>
       hour: sleepEndMinutes ~/ 60,
       minute: sleepEndMinutes % 60,
     );
-    final selected = await showTimePicker(
+    final selected = await showShadcnTimePicker(
       context: context,
       initialTime: initial,
+      title: _appLocalizations.sleepEndLabel,
     );
     if (!mounted || selected == null) return;
 
@@ -3308,24 +3310,17 @@ class _MainScreenState extends ConsumerState<MainScreen>
   @override
   Widget build(BuildContext context) {
     ref.watch(settingsProvider);
-    final appTitle = currentTabIndex == 0
-        ? _appLocalizations.clockTab
-        : currentTabIndex == 1
-        ? _appLocalizations.timerTab
-        : _appLocalizations.stopwatchTab;
-
     return OrientationBuilder(
       builder: (context, orientation) {
         return Scaffold(
           appBar: AppBar(
-            centerTitle: false,
-            title: Text(appTitle),
-            leading: IconButton(
-              icon: const Icon(Icons.menu_rounded),
-              tooltip: _appLocalizations.settingsTab,
-              onPressed: _openSettings,
-            ),
+            title: Text(_appLocalizations.appTitle),
             actions: [
+              IconButton(
+                onPressed: _openSettings,
+                tooltip: _appLocalizations.settingsTab,
+                icon: const Icon(Icons.settings_outlined),
+              ),
               IconButton(
                 onPressed: () => unawaited(_setSpeechMaster(!speechMasterOn)),
                 tooltip: speechMasterOn
@@ -3380,9 +3375,39 @@ class _MainScreenState extends ConsumerState<MainScreen>
               ),
               const SizedBox(width: 4),
             ],
+            bottom: PreferredSize(
+              preferredSize: const Size.fromHeight(48),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: ShadcnTabs<int>(
+                  items: [
+                    ShadcnTabItem(
+                      value: 0,
+                      label: _appLocalizations.clockTab,
+                    ),
+                    ShadcnTabItem(
+                      value: 1,
+                      label: _appLocalizations.timerTab,
+                    ),
+                    ShadcnTabItem(
+                      value: 2,
+                      label: _appLocalizations.stopwatchTab,
+                    ),
+                  ],
+                  selected: currentTabIndex,
+                  onSelected: (index) {
+                    setState(() => currentTabIndex = index);
+                    if (index != 1) {
+                      _armedPresetTimer?.cancel();
+                      _armedPresetValue = null;
+                    }
+                  },
+                ),
+              ),
+            ),
           ),
           body: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 280),
+            duration: const Duration(milliseconds: 150),
             switchInCurve: Curves.easeOutCubic,
             switchOutCurve: Curves.easeInCubic,
             transitionBuilder: (child, animation) {
@@ -3403,32 +3428,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
                         : _buildStopwatchTab()),
             ),
           ),
-          bottomNavigationBar: BottomNavBar(
-            selectedIndex: currentTabIndex,
-            onDestinationSelected: (index) {
-              setState(() {
-                currentTabIndex = index;
-              });
-              if (index != 1) {
-                _armedPresetTimer?.cancel();
-                _armedPresetValue = null;
-              }
-            },
-            destinations: [
-              NavDestination(
-                icon: Icons.watch_later_outlined,
-                label: _appLocalizations.clockTab,
-              ),
-              NavDestination(
-                icon: Icons.hourglass_empty_rounded,
-                label: _appLocalizations.timerTab,
-              ),
-              NavDestination(
-                icon: Icons.timer_outlined,
-                label: _appLocalizations.stopwatchTab,
-              ),
-            ],
-          ),
+
         );
       },
     );

@@ -7,7 +7,7 @@ import 'primary_button.dart';
 import 'secondary_button.dart';
 import 'preset_grid.dart';
 import 'settings_row.dart';
-import 'timer_ring.dart';
+import 'shadcn_primitives.dart';
 
 /// Redesigned Timer panel — the strongest interaction screen.
 ///
@@ -135,6 +135,7 @@ class TimerPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
+    final l10n = AppLocalizations.of(context)!;
     final timerParts = _splitTimer(timerValue);
     final minutes = timerParts.$1;
     final seconds = timerParts.$2;
@@ -147,262 +148,169 @@ class TimerPanel extends StatelessWidget {
       child: ColoredBox(
         color: c.background,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
           children: [
-            const SizedBox(height: 8),
-
-            // ── Timer display area (subtle surface, not heavy card) ──
+            // ── Timer card ──────────────────────────────────────
             Semantics(
               button: true,
-              label: AppLocalizations.of(context)!.timerPanelDisplay,
-              hint: AppLocalizations.of(context)!.timerPanelFullscreenHint,
+              label: l10n.timerPanelDisplay,
+              hint: l10n.timerPanelFullscreenHint,
               child: GestureDetector(
                 onTap: onFullscreenPressed,
                 onDoubleTap: onFullscreenImmersivePressed,
-                child: Center(
-                  child: Container(
-                    width: double.infinity,
-                    constraints: const BoxConstraints(minHeight: 240),
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 28,
-                      horizontal: 20,
-                    ),
-                    decoration: BoxDecoration(
-                      color: c.surface,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: c.surfaceBorder),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Timer ring — always rendered (stable layout, no resize)
-                        SizedBox(
-                          width: 280,
-                          height: 200,
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              if (_progress > 0)
-                                TimerRing(
-                                  progress: _progress,
-                                  primary: c.primaryAction,
-                                  trackColor: c.surfaceBorder,
-                                  size: 200,
+                child: ShadcnCard(
+                  padding: const EdgeInsets.fromLTRB(24, 22, 24, 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              l10n.timerPanelRemaining,
+                              style: GoogleFonts.inter(
+                                color: c.textSecondary,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                          if (isRunning && _endLabel(context).isNotEmpty)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 7,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF4F4F5),
+                                borderRadius: BorderRadius.circular(4),
+                                border: Border.all(
+                                  color: const Color(0xFFE4E4E7),
                                 ),
-                              Padding(
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    _endLabel(context),
+                                    style: GoogleFonts.inter(
+                                      color: c.textSecondary,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          displayTime,
+                          style: GoogleFonts.inter(
+                            color: c.textPrimary,
+                            fontSize: 56,
+                            height: 0.95,
+                            letterSpacing: -1.8,
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: const [
+                              FontFeature.tabularFigures(),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      ShadcnProgress(value: _progress, height: 6),
+                      if (isRunning) ...[
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            ShadcnButton(
+                              icon: Icons.remove_rounded,
+                              size: ShadcnButtonSize.icon,
+                              variant: ShadcnButtonVariant.outline,
+                              semanticLabel: l10n.timerPanelRemoveMinute,
+                              onPressed: () => addTimeToRunningTimer(-60),
+                            ),
+                            const SizedBox(width: 8),
+                            ShadcnButton(
+                              icon: Icons.add_rounded,
+                              size: ShadcnButtonSize.icon,
+                              variant: ShadcnButtonVariant.outline,
+                              semanticLabel: l10n.timerPanelAddFiveMinutes,
+                              onPressed: () => addTimeToRunningTimer(300),
+                            ),
+                            if (chainModeOn) ...[
+                              const SizedBox(width: 8),
+                              Container(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 48,
+                                  horizontal: 8,
+                                  vertical: 4,
                                 ),
-                                child: Column(
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF4F4F5),
+                                  borderRadius: BorderRadius.circular(4),
+                                  border: Border.all(
+                                    color: const Color(0xFFE4E4E7),
+                                  ),
+                                ),
+                                child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
+                                    Icon(
+                                      Icons.link_rounded,
+                                      size: 12,
+                                      color: c.textSecondary,
+                                    ),
+                                    const SizedBox(width: 4),
                                     Text(
-                                      AppLocalizations.of(
-                                        context,
-                                      )!.timerPanelRemaining,
+                                      l10n.timerPanelStep(chainIndex + 1),
                                       style: GoogleFonts.inter(
                                         color: c.textSecondary,
-                                        fontSize: 12,
+                                        fontSize: 11,
                                         fontWeight: FontWeight.w500,
-                                        letterSpacing: 0.4,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      child: Text(
-                                        displayTime,
-                                        textAlign: TextAlign.center,
-                                        style: GoogleFonts.inter(
-                                          color: c.textPrimary,
-                                          fontSize: 56,
-                                          height: 0.95,
-                                          letterSpacing: -1.8,
-                                          fontWeight: FontWeight.w700,
-                                          fontFeatures: const [
-                                            FontFeature.tabularFigures(),
-                                          ],
-                                        ),
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
-                              // −1 button (left, vertically centered)
-                              if (isRunning)
-                                Positioned(
-                                  left: 0,
-                                  top: 0,
-                                  bottom: 0,
-                                  child: IconButton(
-                                    tooltip: AppLocalizations.of(
-                                      context,
-                                    )!.timerPanelRemoveMinute,
-                                    constraints: const BoxConstraints.tightFor(
-                                      width: 48,
-                                      height: 48,
-                                    ),
-                                    padding: EdgeInsets.zero,
-                                    onPressed: () => addTimeToRunningTimer(-60),
-                                    icon: Container(
-                                      width: 32,
-                                      height: 32,
-                                      decoration: BoxDecoration(
-                                        color: Colors.transparent,
-                                        borderRadius: BorderRadius.circular(6),
-                                        border: Border.all(
-                                          color: c.surfaceBorder,
-                                        ),
-                                      ),
-                                      child: Icon(
-                                        Icons.remove_rounded,
-                                        size: 16,
-                                        color: c.textSecondary,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              // +5 button (right, vertically centered)
-                              if (isRunning)
-                                Positioned(
-                                  right: 0,
-                                  top: 0,
-                                  bottom: 0,
-                                  child: IconButton(
-                                    tooltip: AppLocalizations.of(
-                                      context,
-                                    )!.timerPanelAddFiveMinutes,
-                                    constraints: const BoxConstraints.tightFor(
-                                      width: 48,
-                                      height: 48,
-                                    ),
-                                    padding: EdgeInsets.zero,
-                                    onPressed: () => addTimeToRunningTimer(300),
-                                    icon: Container(
-                                      width: 32,
-                                      height: 32,
-                                      decoration: BoxDecoration(
-                                        color: Colors.transparent,
-                                        borderRadius: BorderRadius.circular(6),
-                                        border: Border.all(
-                                          color: c.surfaceBorder,
-                                        ),
-                                      ),
-                                      child: Icon(
-                                        Icons.add_rounded,
-                                        size: 16,
-                                        color: c.textSecondary,
-                                      ),
-                                    ),
-                                  ),
-                                ),
                             ],
-                          ),
+                          ],
                         ),
-
-                        // End time badge (when running)
-                        if (isRunning && _endLabel(context).isNotEmpty) ...[
-                          const SizedBox(height: 14),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: c.surfaceSubtle,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.schedule_rounded,
-                                  size: 12,
-                                  color: c.textSecondary,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  _endLabel(context),
-                                  style: GoogleFonts.inter(
-                                    color: c.textSecondary,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-
-                        // Chain progress
-                        if (isRunning && chainModeOn) ...[
-                          const SizedBox(height: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: c.surfaceSubtle,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.link_rounded,
-                                  size: 12,
-                                  color: c.textSecondary,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  AppLocalizations.of(
-                                    context,
-                                  )!.timerPanelStep(chainIndex + 1),
-                                  style: GoogleFonts.inter(
-                                    color: c.textSecondary,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
                       ],
-                    ),
+                    ],
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 12),
 
-            // ── Row 1: Start/Pause + Reset (always visible, same size) ──
+            // ── Actions ─────────────────────────────────────────
             Row(
               children: [
                 Expanded(
                   child: PrimaryButton(
-                    label: isRunning
-                        ? AppLocalizations.of(context)!.timerPanelPause
-                        : AppLocalizations.of(context)!.timerPanelStart,
+                    label: isRunning ? l10n.timerPanelPause : l10n.timerPanelStart,
                     icon: isRunning
                         ? Icons.pause_rounded
                         : Icons.play_arrow_rounded,
                     onPressed: isRunning ? stopTimer : startTimer,
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
                 Expanded(
                   child: SecondaryButton(
-                    label: AppLocalizations.of(context)!.timerPanelReset,
+                    label: l10n.timerPanelReset,
                     icon: Icons.refresh_rounded,
                     onPressed: resetTimer,
                   ),
                 ),
               ],
             ),
-
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
 
             PresetGrid(
               presets: presetValues,
@@ -412,158 +320,157 @@ class TimerPanel extends StatelessWidget {
               showCustomButton: true,
               onCustomTap: () => _showCustomTimeDialog(context),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
 
-            // ── Sound / Speech toggle row (like clock panel) ───
-            Row(
-              children: [
-                _FeatureToggle(
-                  icon: Icons.record_voice_over_rounded,
-                  label: AppLocalizations.of(context)!.timerPanelSpeech,
-                  active: timerSpeakOn,
-                  onTap: () => onTimerSpeakOnChanged(!timerSpeakOn),
-                ),
-                const SizedBox(width: 10),
-                _FeatureToggle(
-                  icon: Icons.music_note_rounded,
-                  label: AppLocalizations.of(context)!.timerPanelNoise,
-                  active: timerNoiseOn,
-                  onTap: () => onTimerNoiseOnChanged(!timerNoiseOn),
-                ),
-                const SizedBox(width: 10),
-                _FeatureToggle(
-                  icon: Icons.link_rounded,
-                  label: AppLocalizations.of(context)!.timerPanelChain,
-                  active: chainModeOn,
-                  onTap: () => onChainModeChanged(!chainModeOn),
-                ),
-                const SizedBox(width: 10),
-                _FeatureToggle(
-                  icon: Icons.access_time_rounded,
-                  label: AppLocalizations.of(context)!.timerPanelClock,
-                  active: fullscreenShowClock,
-                  onTap: () =>
-                      onFullscreenShowClockChanged(!fullscreenShowClock),
-                ),
-              ],
-            ),
-
-            // ── Tagging toggle + Study/Non-Study selector ──────
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                _FeatureToggle(
-                  icon: Icons.label_rounded,
-                  label: AppLocalizations.of(context)!.timerPanelTagging,
-                  active: taggingOn,
-                  onTap: () => onTaggingOnChanged(!taggingOn),
-                ),
-              ],
-            ),
-            if (taggingOn) ...[
-              const SizedBox(height: 12),
-              Row(
+            // ── Toggle rows card ────────────────────────────────
+            ShadcnCard(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Column(
                 children: [
-                  _FeatureToggle(
-                    icon: Icons.menu_book_rounded,
-                    label: AppLocalizations.of(context)!.timerPanelStudy,
-                    active: sessionTag == 'study',
-                    onTap: () => onSessionTagChanged('study'),
+                  SettingsToggleRow(
+                    icon: Icons.record_voice_over_rounded,
+                    label: l10n.timerPanelSpeech,
+                    value: timerSpeakOn,
+                    onChanged: (val) => onTimerSpeakOnChanged(val),
                   ),
-                  const SizedBox(width: 10),
-                  _FeatureToggle(
-                    icon: Icons.hourglass_top_rounded,
-                    label: AppLocalizations.of(context)!.timerPanelNonStudy,
-                    active: sessionTag == 'non-study',
-                    onTap: () => onSessionTagChanged('non-study'),
+                  SettingsToggleRow(
+                    icon: Icons.music_note_rounded,
+                    label: l10n.timerPanelNoise,
+                    value: timerNoiseOn,
+                    onChanged: (val) => onTimerNoiseOnChanged(val),
+                  ),
+                  SettingsToggleRow(
+                    icon: Icons.link_rounded,
+                    label: l10n.timerPanelChain,
+                    value: chainModeOn,
+                    onChanged: (val) => onChainModeChanged(val),
+                  ),
+                  SettingsToggleRow(
+                    icon: Icons.access_time_rounded,
+                    label: l10n.timerPanelClock,
+                    value: fullscreenShowClock,
+                    onChanged: (val) => onFullscreenShowClockChanged(val),
+                  ),
+                  SettingsToggleRow(
+                    icon: Icons.label_rounded,
+                    label: l10n.timerPanelTagging,
+                    value: taggingOn,
+                    onChanged: onTaggingOnChanged,
+                    showDivider: false,
                   ),
                 ],
               ),
+            ),
+            if (taggingOn) ...[
               const SizedBox(height: 12),
-              // Time Utilization dashboard entry
-              GestureDetector(
-                onTap: onDashboardPressed,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 14,
+              ShadcnTabs<String>(
+                items: [
+                  ShadcnTabItem(
+                    value: 'study',
+                    label: l10n.timerPanelStudy,
+                    icon: Icons.menu_book_rounded,
                   ),
-                  decoration: BoxDecoration(
-                    color: c.surface,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: c.surfaceBorder),
+                  ShadcnTabItem(
+                    value: 'non-study',
+                    label: l10n.timerPanelNonStudy,
+                    icon: Icons.hourglass_top_rounded,
                   ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.analytics_rounded, color: c.textSecondary, size: 18),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              AppLocalizations.of(
-                                context,
-                              )!.timerPanelTimeUtilization,
-                              style: GoogleFonts.inter(
-                                color: c.textPrimary,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            if (todaySummary.isNotEmpty)
+                ],
+                selected: sessionTag == 'study' ? 'study' : 'non-study',
+                onSelected: onSessionTagChanged,
+              ),
+              const SizedBox(height: 12),
+              ShadcnCard(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: onDashboardPressed,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.analytics_rounded,
+                          color: c.textSecondary,
+                          size: 16,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
                               Text(
-                                todaySummary,
+                                l10n.timerPanelTimeUtilization,
                                 style: GoogleFonts.inter(
-                                  color: c.textSecondary,
-                                  fontSize: 12,
+                                  color: c.textPrimary,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
                                 ),
                               ),
-                          ],
+                              if (todaySummary.isNotEmpty)
+                                Text(
+                                  todaySummary,
+                                  style: GoogleFonts.inter(
+                                    color: c.textSecondary,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
-                      ),
-                      Icon(
-                        Icons.chevron_right_rounded,
-                        color: c.textMuted,
-                        size: 16,
-                      ),
-                    ],
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          color: c.textMuted,
+                          size: 16,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ],
-            const SizedBox(height: 24),
+            const SizedBox(height: 12),
 
-            SettingsToggleRow(
-              icon: Icons.timer_outlined,
-              label: AppLocalizations.of(context)!.timerPanelShowMilliseconds,
-              value: timerShowMilliseconds,
-              onChanged: onTimerShowMillisecondsChanged,
-            ),
-            SettingsRow(
-              icon: Icons.timer_outlined,
-              label: AppLocalizations.of(context)!.timerPanelAnnounceEvery,
-              value: AppLocalizations.of(
-                context,
-              )!.timerPanelMinutes(timerAnnounceEvery),
-              onTap: () => _showAnnounceSheet(context),
-            ),
-            SettingsRow(
-              icon: Icons.link_rounded,
-              label: AppLocalizations.of(context)!.timerPanelChainMode,
-              value: chainModeOn
-                  ? AppLocalizations.of(context)!.timerPanelOn
-                  : AppLocalizations.of(context)!.timerPanelOff,
-              onTap: () => onChainModeChanged(!chainModeOn),
-            ),
-            if (chainModeOn)
-              SettingsRow(
-                icon: Icons.list_alt_rounded,
-                label: AppLocalizations.of(context)!.timerPanelPresetSequence,
-                value: _chainPresetLabel(context, chainPresetKey),
-                onTap: () => _showChainSheet(context),
-                showDivider: false,
+            // ── Options card ────────────────────────────────────
+            ShadcnCard(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Column(
+                children: [
+                  SettingsToggleRow(
+                    icon: Icons.timer_outlined,
+                    label: l10n.timerPanelShowMilliseconds,
+                    value: timerShowMilliseconds,
+                    onChanged: (val) =>
+                        onTimerShowMillisecondsChanged(val),
+                  ),
+                  SettingsRow(
+                    icon: Icons.timer_outlined,
+                    label: l10n.timerPanelAnnounceEvery,
+                    value: l10n.timerPanelMinutes(timerAnnounceEvery),
+                    onTap: () => _showAnnounceSheet(context),
+                  ),
+                  SettingsRow(
+                    icon: Icons.link_rounded,
+                    label: l10n.timerPanelChainMode,
+                    value: chainModeOn
+                        ? l10n.timerPanelOn
+                        : l10n.timerPanelOff,
+                    onTap: () => onChainModeChanged(!chainModeOn),
+                    showDivider: chainModeOn,
+                  ),
+                  if (chainModeOn)
+                    SettingsRow(
+                      icon: Icons.list_alt_rounded,
+                      label: l10n.timerPanelPresetSequence,
+                      value: _chainPresetLabel(context, chainPresetKey),
+                      onTap: () => _showChainSheet(context),
+                      showDivider: false,
+                    ),
+                ],
               ),
+            ),
           ],
         ),
       ),
@@ -571,140 +478,40 @@ class TimerPanel extends StatelessWidget {
   }
 
   Future<void> _showAnnounceSheet(BuildContext context) async {
-    final c = context.appColors;
-    await showModalBottomSheet<void>(
+    final picked = await showShadcnSelect<int>(
       context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                AppLocalizations.of(context)!.timerPanelAnnouncementInterval,
-                style: GoogleFonts.inter(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: c.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Flexible(
-                child: ListView(
-                  shrinkWrap: true,
-                  children: timerAnnounceOptions.map((mins) {
-                    final selected = mins == timerAnnounceEvery;
-                    return ListTile(
-                      selected: selected,
-                      selectedTileColor: c.surfaceSubtle,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      leading: Icon(
-                        selected
-                            ? Icons.radio_button_checked_rounded
-                            : Icons.radio_button_unchecked_rounded,
-                        color: selected ? c.textPrimary : c.textMuted,
-                        size: 18,
-                      ),
-                      title: Text(
-                        AppLocalizations.of(
-                          context,
-                        )!.timerPanelAnnounceEveryMinutes(mins),
-                        style: GoogleFonts.inter(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                          color: c.textPrimary,
-                        ),
-                      ),
-                      onTap: () {
-                        onTimerAnnounceEveryChanged(mins);
-                        Navigator.of(context).pop();
-                      },
-                    );
-                  }).toList(),
-                ),
-              ),
-            ],
+      title: AppLocalizations.of(context)!.timerPanelAnnouncementInterval,
+      currentValue: timerAnnounceEvery,
+      options: [
+        for (final mins in timerAnnounceOptions)
+          ShadcnOption(
+            value: mins,
+            label: AppLocalizations.of(
+              context,
+            )!.timerPanelAnnounceEveryMinutes(mins),
           ),
-        ),
-      ),
+      ],
     );
+    if (picked != null) onTimerAnnounceEveryChanged(picked);
   }
 
   Future<void> _showChainSheet(BuildContext context) async {
-    final c = context.appColors;
-    await showModalBottomSheet<void>(
+    final picked = await showShadcnSelect<String>(
       context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                AppLocalizations.of(context)!.timerPanelChainPreset,
-                style: GoogleFonts.inter(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: c.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Flexible(
-                child: ListView(
-                  shrinkWrap: true,
-                  children: chainPresets.entries.map((entry) {
-                    final selected = entry.key == chainPresetKey;
-                    return ListTile(
-                      selected: selected,
-                      selectedTileColor: c.surfaceSubtle,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      leading: Icon(
-                        selected
-                            ? Icons.radio_button_checked_rounded
-                            : Icons.radio_button_unchecked_rounded,
-                        color: selected ? c.textPrimary : c.textMuted,
-                        size: 18,
-                      ),
-                      title: Text(
-                        _chainPresetLabel(context, entry.key),
-                        style: GoogleFonts.inter(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                          color: c.textPrimary,
-                        ),
-                      ),
-                      subtitle: Text(
-                        AppLocalizations.of(
-                          context,
-                        )!.timerPanelSequenceMinutes(entry.value.join(' / ')),
-                        style: GoogleFonts.inter(
-                          fontSize: 12,
-                          color: c.textSecondary,
-                        ),
-                      ),
-                      onTap: () {
-                        onChainPresetChanged(entry.key);
-                        Navigator.of(context).pop();
-                      },
-                    );
-                  }).toList(),
-                ),
-              ),
-            ],
+      title: AppLocalizations.of(context)!.timerPanelChainPreset,
+      currentValue: chainPresetKey,
+      options: [
+        for (final entry in chainPresets.entries)
+          ShadcnOption(
+            value: entry.key,
+            label: _chainPresetLabel(context, entry.key),
+            description: AppLocalizations.of(
+              context,
+            )!.timerPanelSequenceMinutes(entry.value.join(' / ')),
           ),
-        ),
-      ),
+      ],
     );
+    if (picked != null) onChainPresetChanged(picked);
   }
 
   Future<void> _showCustomTimeDialog(BuildContext context) async {
@@ -773,71 +580,3 @@ class TimerPanel extends StatelessWidget {
   }
 }
 
-/// Feature toggle card — icon + label + active state (same as clock panel).
-class _FeatureToggle extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
-
-  const _FeatureToggle({
-    required this.icon,
-    required this.label,
-    required this.active,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.appColors;
-    return Expanded(
-      child: Semantics(
-        button: true,
-        toggled: active,
-        label: label,
-        child: GestureDetector(
-          onTap: onTap,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 120),
-            height: 62,
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-            decoration: BoxDecoration(
-              color: active ? c.surfaceSubtle : Colors.transparent,
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(
-                color: active ? c.accentBorder : c.surfaceBorder,
-                width: 1,
-              ),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  icon,
-                  color: active ? c.textPrimary : c.textSecondary,
-                  size: 18,
-                ),
-                const SizedBox(height: 6),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 2),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      style: GoogleFonts.inter(
-                        color: active ? c.textPrimary : c.textSecondary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}

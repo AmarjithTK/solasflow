@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../theme/palette.dart' show AppColorAccess;
@@ -47,18 +48,11 @@ class BottomNavBar extends StatelessWidget {
               final dest = destinations[index];
               final selected = index == selectedIndex;
               return Expanded(
-                child: Semantics(
-                  button: true,
+                child: _NavTab(
+                  destination: dest,
                   selected: selected,
-                  label: dest.label,
-                  child: InkWell(
-                    onTap: () => onDestinationSelected(index),
-                    child: _NavTab(
-                      destination: dest,
-                      selected: selected,
-                      colors: colors,
-                    ),
-                  ),
+                  colors: colors,
+                  onTap: () => onDestinationSelected(index),
                 ),
               );
             }),
@@ -69,59 +63,145 @@ class BottomNavBar extends StatelessWidget {
   }
 }
 
-class _NavTab extends StatelessWidget {
+class _NavTab extends StatefulWidget {
   final NavDestination destination;
   final bool selected;
   final ColorTokens colors;
+  final VoidCallback onTap;
 
   const _NavTab({
     required this.destination,
     required this.selected,
     required this.colors,
+    required this.onTap,
   });
 
   @override
+  State<_NavTab> createState() => _NavTabState();
+}
+
+class _NavTabState extends State<_NavTab> {
+  bool _hovered = false;
+  bool _pressed = false;
+  bool _focused = false;
+
+  @override
   Widget build(BuildContext context) {
+    final colors = widget.colors;
+    final selected = widget.selected;
     final activeColor = colors.navActive;
     final inactiveColor = colors.navInactive;
+    final fg = selected
+        ? activeColor
+        : _hovered
+        ? colors.textPrimary
+        : inactiveColor;
+    final bg = _pressed
+        ? colors.surfaceSubtle
+        : _hovered
+        ? colors.surfaceSubtle.withValues(alpha: 0.65)
+        : Colors.transparent;
 
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          curve: Curves.easeOut,
-          width: selected ? 18 : 0,
-          height: 2,
-          margin: const EdgeInsets.only(bottom: 6),
-          decoration: BoxDecoration(
-            color: activeColor,
-            borderRadius: BorderRadius.circular(999),
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: widget.destination.label,
+      child: FocusableActionDetector(
+        mouseCursor: SystemMouseCursors.click,
+        onShowFocusHighlight: (v) {
+          if (mounted) setState(() => _focused = v);
+        },
+        shortcuts: const {
+          SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
+          SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
+        },
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              widget.onTap();
+              return null;
+            },
           ),
-        ),
-        Icon(
-          destination.icon,
-          size: 18,
-          color: selected ? activeColor : inactiveColor,
-        ),
-        const SizedBox(height: 3),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              destination.label,
-              maxLines: 1,
-              style: GoogleFonts.inter(
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
-                letterSpacing: 0,
-                color: selected ? activeColor : inactiveColor,
+        },
+        child: MouseRegion(
+          onEnter: (_) {
+            if (mounted) setState(() => _hovered = true);
+          },
+          onExit: (_) {
+            if (mounted) {
+              setState(() {
+                _hovered = false;
+                _pressed = false;
+              });
+            }
+          },
+          child: Listener(
+            onPointerDown: (_) => setState(() => _pressed = true),
+            onPointerUp: (_) => setState(() => _pressed = false),
+            onPointerCancel: (_) => setState(() => _pressed = false),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.onTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 120),
+                  curve: Curves.easeOut,
+                  decoration: BoxDecoration(
+                    color: bg,
+                    borderRadius: BorderRadius.circular(6),
+                    border: _focused
+                        ? Border.all(color: colors.accentBorder)
+                        : null,
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 150),
+                        curve: Curves.easeOut,
+                        width: selected ? 18 : 0,
+                        height: 2,
+                        margin: const EdgeInsets.only(bottom: 5),
+                        decoration: BoxDecoration(
+                          color: activeColor,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                      ),
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 120),
+                        child: Icon(
+                          widget.destination.icon,
+                          key: ValueKey<bool>(selected),
+                          size: 18,
+                          color: fg,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            widget.destination.label,
+                            maxLines: 1,
+                            style: GoogleFonts.inter(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w500,
+                              letterSpacing: 0,
+                              color: fg,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 }

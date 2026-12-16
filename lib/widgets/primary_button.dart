@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// Primary action button — shadcn default Button (solid white on black).
+import 'shadcn_primitives.dart';
+
+/// Primary action button — shadcn default Button (solid black on white).
 class PrimaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
@@ -17,17 +19,13 @@ class PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: compact ? 32 : 36,
-      child: FilledButton.icon(
-        onPressed: onPressed,
-        icon: icon != null ? Icon(icon, size: 16) : null,
-        label: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(label),
-        ),
-      ),
+    return ShadcnButton(
+      label: label,
+      icon: icon,
+      onPressed: onPressed,
+      expand: true,
+      size: compact ? ShadcnButtonSize.sm : ShadcnButtonSize.md,
+      variant: ShadcnButtonVariant.primary,
     );
   }
 }

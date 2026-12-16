@@ -1,40 +1,40 @@
 import 'package:flutter/material.dart';
 
-/// shadcn/ui "zinc" black palette.
+/// shadcn/ui light ("zinc") palette.
 ///
-/// Both brightnesses resolve to the dark monochrome scheme so the app stays
-/// black regardless of the saved theme toggle.
+/// White canvas, near-black foreground and black primary buttons. Both
+/// brightnesses resolve to this sheet so the app always stays light.
 class AppColors {
   AppColors._();
 
-  static const ColorTokens light = _black;
-  static const ColorTokens dark = _black;
+  static const ColorTokens light = _light;
+  static const ColorTokens dark = _light;
 
-  static const ColorTokens _black = ColorTokens(
-    background: Color(0xFF000000),
-    surface: Color(0xFF09090B),
-    surfaceBorder: Color(0xFF27272A),
-    surfaceSubtle: Color(0xFF18181B),
-    textPrimary: Color(0xFFFAFAFA),
-    textSecondary: Color(0xFFA1A1AA),
-    textMuted: Color(0xFF71717A),
-    accent: Color(0xFFFAFAFA),
-    accentLight: Color(0xFF27272A),
-    accentBorder: Color(0xFF3F3F46),
-    primaryAction: Color(0xFFFAFAFA),
-    primaryActionOn: Color(0xFF09090B),
+  static const ColorTokens _light = ColorTokens(
+    background: Color(0xFFFFFFFF),
+    surface: Color(0xFFFFFFFF),
+    surfaceBorder: Color(0xFFE4E4E7),
+    surfaceSubtle: Color(0xFFF4F4F5),
+    textPrimary: Color(0xFF09090B),
+    textSecondary: Color(0xFF71717A),
+    textMuted: Color(0xFFA1A1AA),
+    accent: Color(0xFF18181B),
+    accentLight: Color(0xFFF4F4F5),
+    accentBorder: Color(0xFFD4D4D8),
+    primaryAction: Color(0xFF18181B),
+    primaryActionOn: Color(0xFFFAFAFA),
     destructive: Color(0xFFEF4444),
     destructiveOn: Color(0xFFFAFAFA),
-    divider: Color(0xFF27272A),
-    chipBorder: Color(0xFF27272A),
-    navBackground: Color(0xFF000000),
-    navActive: Color(0xFFFAFAFA),
+    divider: Color(0xFFE4E4E7),
+    chipBorder: Color(0xFFE4E4E7),
+    navBackground: Color(0xFFFFFFFF),
+    navActive: Color(0xFF09090B),
     navInactive: Color(0xFF71717A),
-    toggleTrackOff: Color(0xFF27272A),
-    toggleThumbOff: Color(0xFFA1A1AA),
-    toggleTrackOn: Color(0xFFFAFAFA),
-    toggleThumbOn: Color(0xFF09090B),
-    sheetDragHandle: Color(0xFF3F3F46),
+    toggleTrackOff: Color(0xFFE4E4E7),
+    toggleThumbOff: Color(0xFFFFFFFF),
+    toggleTrackOn: Color(0xFF18181B),
+    toggleThumbOn: Color(0xFFFFFFFF),
+    sheetDragHandle: Color(0xFFA1A1AA),
   );
 }
 

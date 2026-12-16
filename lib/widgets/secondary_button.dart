@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// Secondary/outline button — shadcn outline Button (hairline zinc border).
+import 'shadcn_primitives.dart';
+
+/// Secondary/outline button — shadcn outline Button with hairline border.
 class SecondaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
@@ -17,17 +19,13 @@ class SecondaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: compact ? 32 : 36,
-      child: OutlinedButton.icon(
-        onPressed: onPressed,
-        icon: icon != null ? Icon(icon, size: 16) : null,
-        label: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(label),
-        ),
-      ),
+    return ShadcnButton(
+      label: label,
+      icon: icon,
+      onPressed: onPressed,
+      expand: true,
+      size: compact ? ShadcnButtonSize.sm : ShadcnButtonSize.md,
+      variant: ShadcnButtonVariant.outline,
     );
   }
 }

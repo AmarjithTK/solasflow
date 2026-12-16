@@ -13,9 +13,9 @@ class AppTheme {
   static const _radiusLg = 8.0;
   static const _radiusXl = 12.0;
 
-  static ThemeData light() => _build(AppColors.light, Brightness.dark);
+  static ThemeData light() => _build(AppColors.light, Brightness.light);
 
-  static ThemeData dark() => _build(AppColors.dark, Brightness.dark);
+  static ThemeData dark() => _build(AppColors.light, Brightness.light);
 
   static ThemeData _build(ColorTokens c, Brightness brightness) {
     final colorScheme = ColorScheme(
@@ -34,7 +34,7 @@ class AppTheme {
       onTertiaryContainer: c.textPrimary,
       error: c.destructive,
       onError: c.destructiveOn,
-      errorContainer: const Color(0xFF2D1515),
+      errorContainer: const Color(0xFFFEF2F2),
       onErrorContainer: c.destructive,
       surface: c.surface,
       onSurface: c.textPrimary,
@@ -166,8 +166,8 @@ class AppTheme {
       overlayColor: stateColor(
         enabled: Colors.transparent,
         disabled: Colors.transparent,
-        pressed: const Color(0x1F000000),
-        hovered: const Color(0x0F000000),
+        pressed: const Color(0x2EFFFFFF),
+        hovered: const Color(0x17FFFFFF),
       ),
       surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
       elevation: const WidgetStatePropertyAll(0),
@@ -201,8 +201,8 @@ class AppTheme {
       overlayColor: stateColor(
         enabled: Colors.transparent,
         disabled: Colors.transparent,
-        pressed: const Color(0x1AFFFFFF),
-        hovered: const Color(0x0DFFFFFF),
+        pressed: const Color(0x1F000000),
+        hovered: const Color(0x0D000000),
       ),
       surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
       elevation: const WidgetStatePropertyAll(0),
@@ -244,8 +244,8 @@ class AppTheme {
       overlayColor: stateColor(
         enabled: Colors.transparent,
         disabled: Colors.transparent,
-        pressed: const Color(0x1AFFFFFF),
-        hovered: const Color(0x0DFFFFFF),
+        pressed: const Color(0x1F000000),
+        hovered: const Color(0x0D000000),
       ),
       surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
       elevation: const WidgetStatePropertyAll(0),
@@ -278,8 +278,8 @@ class AppTheme {
       overlayColor: stateColor(
         enabled: Colors.transparent,
         disabled: Colors.transparent,
-        pressed: const Color(0x1AFFFFFF),
-        hovered: const Color(0x0DFFFFFF),
+        pressed: const Color(0x1F000000),
+        hovered: const Color(0x0D000000),
       ),
       backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
       surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
@@ -302,7 +302,10 @@ class AppTheme {
       canvasColor: c.background,
       cardColor: c.surface,
       dividerColor: c.divider,
-      splashFactory: InkRipple.splashFactory,
+      splashFactory: NoSplash.splashFactory,
+      splashColor: Colors.transparent,
+      highlightColor: Colors.transparent,
+      hoverColor: const Color(0x0A000000),
       fontFamily: GoogleFonts.inter().fontFamily,
       fontFamilyFallback: const ['Arial', 'sans-serif'],
       textTheme: textTheme,
@@ -324,7 +327,7 @@ class AppTheme {
           letterSpacing: -0.01,
         ),
         shape: const Border(
-          bottom: BorderSide(color: Color(0xFF27272A), width: 1),
+          bottom: BorderSide(color: Color(0xFFE4E4E7), width: 1),
         ),
       ),
       dividerTheme: DividerThemeData(
@@ -381,17 +384,25 @@ class AppTheme {
         inactiveTrackColor: c.surfaceBorder,
         disabledActiveTrackColor: c.textMuted,
         disabledInactiveTrackColor: c.surfaceBorder,
-        thumbColor: c.textPrimary,
-        disabledThumbColor: c.textMuted,
-        overlayColor: c.textPrimary.withValues(alpha: 0.1),
+        thumbColor: c.surface,
+        disabledThumbColor: c.surface,
+        overlayColor: c.textPrimary.withValues(alpha: 0.08),
         trackHeight: 4,
-        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+        thumbShape: const RoundSliderThumbShape(
+          enabledThumbRadius: 8,
+          elevation: 1,
+          pressedElevation: 1,
+          disabledThumbRadius: 8,
+        ),
         overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
         showValueIndicator: ShowValueIndicator.never,
         trackShape: const RoundedRectSliderTrackShape(),
         tickMarkShape: SliderTickMarkShape.noTickMark,
         rangeThumbShape: const RoundRangeSliderThumbShape(
-          enabledThumbRadius: 7,
+          enabledThumbRadius: 8,
+          elevation: 1,
+          pressedElevation: 1,
+          disabledThumbRadius: 8,
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(style: filledButtonStyle),
@@ -413,8 +424,8 @@ class AppTheme {
       popupMenuTheme: PopupMenuThemeData(
         color: c.surface,
         surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        shadowColor: Colors.transparent,
+        elevation: 8,
+        shadowColor: Colors.black.withValues(alpha: 0.16),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(_radiusMd),
           side: BorderSide(color: c.surfaceBorder),
@@ -451,8 +462,9 @@ class AppTheme {
       dialogTheme: DialogThemeData(
         backgroundColor: c.surface,
         surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        barrierColor: Colors.black.withValues(alpha: 0.7),
+        elevation: 10,
+        shadowColor: Colors.black.withValues(alpha: 0.18),
+        barrierColor: Colors.black.withValues(alpha: 0.45),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(_radiusLg),
           side: BorderSide(color: c.surfaceBorder),
@@ -603,3 +615,5 @@ class AppTheme {
     );
   }
 }
+
+
