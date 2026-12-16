@@ -7,6 +7,8 @@
 
 #include "flutter/generated_plugin_registrant.h"
 
+#include <libappindicator/app-indicator.h>
+
 // Canonical Linux window size, shared with Thoughts Flow. Keep these values and
 // update README.md's "LOCKED LINUX WINDOW SIZE" section when changing them.
 #define SOLASFLOW_WINDOW_WIDTH 400
@@ -25,6 +27,7 @@ struct _MyApplication {
   FlMethodChannel* desktop_channel;
   GCancellable* quit_cancellable;
   GtkStatusIcon* status_icon;
+  AppIndicator* app_indicator;
   GtkWidget* tray_menu;
   gboolean background_enabled;
   gboolean always_on_top;
@@ -32,12 +35,19 @@ struct _MyApplication {
   gboolean initial_size_pending;
   gboolean quit_requested;
   gboolean quitting;
+  gboolean daemon_mode;
+  gboolean start_hidden;
+  gboolean hide_after_first_frame;
+  gboolean window_needs_size;
+  gint frame_inset_width;
+  gint frame_inset_height;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 
 static void quit_application(MyApplication* self);
 static void request_quit(MyApplication* self);
+static void initial_window_size(GtkWindow* window, gboolean include_frame);
 
 static gboolean window_hidden(MyApplication* self) {
   return self->window != nullptr &&
@@ -48,22 +58,63 @@ static void show_window(MyApplication* self) {
   if (self->window == nullptr || self->quitting) {
     return;
   }
+  if (self->hide_after_first_frame) {
+    // Opened while the initial hidden daemon frame is still pending.
+    self->hide_after_first_frame = FALSE;
+    self->start_hidden = FALSE;
+    gtk_widget_set_opacity(GTK_WIDGET(self->window), 1.0);
+    gtk_window_set_skip_taskbar_hint(self->window, FALSE);
+    gtk_window_set_skip_pager_hint(self->window, FALSE);
+    initial_window_size(self->window, FALSE);
+    self->initial_size_pending = TRUE;
+  } else if (self->window_needs_size) {
+    self->window_needs_size = FALSE;
+    initial_window_size(self->window, FALSE);
+    gtk_window_resize(self->window, SOLASFLOW_WINDOW_WIDTH,
+                      SOLASFLOW_WINDOW_HEIGHT);
+    self->initial_size_pending = FALSE;
+  }
   g_message("[UI] Presenting desktop window");
   gtk_widget_show(GTK_WIDGET(self->window));
   gtk_window_deiconify(self->window);
   gtk_window_present(self->window);
 }
 
-// Legacy GTK trays are optional: some Wayland/GNOME desktops do not embed them.
+// The StatusNotifierItem (AppIndicator) path works on KDE Wayland; the legacy
+// GTK tray icon remains as an X11 fallback when no StatusNotifierWatcher runs.
 // Application activation remains a recovery path when there is no tray host.
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+static gboolean tray_visible(MyApplication* self) {
+  return !self->quitting &&
+         (self->daemon_mode || self->background_enabled || window_hidden(self));
+}
+
 static void update_tray_visibility(MyApplication* self) {
-  if (self->status_icon != nullptr) {
-    gtk_status_icon_set_visible(
-        self->status_icon,
-        !self->quitting && (self->background_enabled || window_hidden(self)));
+  const gboolean visible = tray_visible(self);
+  if (self->app_indicator != nullptr) {
+    app_indicator_set_status(
+        self->app_indicator,
+        visible ? APP_INDICATOR_STATUS_ACTIVE : APP_INDICATOR_STATUS_PASSIVE);
   }
+  if (self->status_icon != nullptr) {
+    gtk_status_icon_set_visible(self->status_icon, visible);
+  }
+}
+
+static gboolean has_status_notifier_watcher() {
+  g_autoptr(GDBusConnection) connection =
+      g_bus_get_sync(G_BUS_TYPE_SESSION, nullptr, nullptr);
+  if (connection == nullptr) return FALSE;
+  g_autoptr(GVariant) reply = g_dbus_connection_call_sync(
+      connection, "org.freedesktop.DBus", "/org/freedesktop/DBus",
+      "org.freedesktop.DBus", "NameHasOwner",
+      g_variant_new("(s)", "org.kde.StatusNotifierWatcher"),
+      G_VARIANT_TYPE("(b)"), G_DBUS_CALL_FLAGS_NONE, 500, nullptr, nullptr);
+  if (reply == nullptr) return FALSE;
+  gboolean has_owner = FALSE;
+  g_variant_get(reply, "(b)", &has_owner);
+  return has_owner;
 }
 
 static void tray_open_cb(GtkMenuItem* item, MyApplication* self) {
@@ -87,25 +138,10 @@ static void tray_popup_cb(GtkStatusIcon* icon,
 }
 
 static void create_tray(MyApplication* self) {
-#ifdef GDK_WINDOWING_X11
-  if (!GDK_IS_X11_DISPLAY(gdk_display_get_default())) {
-    return;
-  }
-#else
-  return;
-#endif
   const gchar* icon_name =
       gtk_icon_theme_has_icon(gtk_icon_theme_get_default(), "solasflow")
           ? "solasflow"
           : "appointment-soon";
-  self->status_icon = gtk_status_icon_new_from_icon_name(icon_name);
-  gtk_status_icon_set_title(self->status_icon, "Solas Flow");
-  gtk_status_icon_set_tooltip_text(self->status_icon, "Solas Flow");
-  gtk_status_icon_set_visible(self->status_icon, FALSE);
-  g_signal_connect(self->status_icon, "activate", G_CALLBACK(tray_activate_cb),
-                   self);
-  g_signal_connect(self->status_icon, "popup-menu", G_CALLBACK(tray_popup_cb),
-                   self);
 
   self->tray_menu = gtk_menu_new();
   g_object_ref_sink(self->tray_menu);
@@ -116,9 +152,46 @@ static void create_tray(MyApplication* self) {
   g_signal_connect(open_item, "activate", G_CALLBACK(tray_open_cb), self);
   g_signal_connect(quit_item, "activate", G_CALLBACK(tray_quit_cb), self);
   gtk_widget_show_all(self->tray_menu);
+
+  if (has_status_notifier_watcher()) {
+    self->app_indicator =
+        app_indicator_new(APPLICATION_ID, icon_name,
+                          APP_INDICATOR_CATEGORY_APPLICATION_STATUS);
+    if (self->app_indicator != nullptr) {
+      app_indicator_set_title(self->app_indicator, "Solas Flow");
+      app_indicator_set_menu(self->app_indicator,
+                             GTK_MENU(self->tray_menu));
+      app_indicator_set_status(self->app_indicator,
+                               APP_INDICATOR_STATUS_PASSIVE);
+      g_message("[STATE] Desktop tray using StatusNotifierItem");
+      return;
+    }
+  }
+
+#ifdef GDK_WINDOWING_X11
+  if (!GDK_IS_X11_DISPLAY(gdk_display_get_default())) {
+    return;
+  }
+#else
+  return;
+#endif
+  self->status_icon = gtk_status_icon_new_from_icon_name(icon_name);
+  gtk_status_icon_set_title(self->status_icon, "Solas Flow");
+  gtk_status_icon_set_tooltip_text(self->status_icon, "Solas Flow");
+  gtk_status_icon_set_visible(self->status_icon, FALSE);
+  g_signal_connect(self->status_icon, "activate", G_CALLBACK(tray_activate_cb),
+                   self);
+  g_signal_connect(self->status_icon, "popup-menu", G_CALLBACK(tray_popup_cb),
+                   self);
+  g_message("[STATE] Desktop tray using legacy X11 status icon");
 }
 
 static void clear_tray(MyApplication* self) {
+  if (self->app_indicator != nullptr) {
+    app_indicator_set_status(self->app_indicator,
+                             APP_INDICATOR_STATUS_PASSIVE);
+    g_clear_object(&self->app_indicator);
+  }
   if (self->status_icon != nullptr) {
     gtk_status_icon_set_visible(self->status_icon, FALSE);
     g_clear_object(&self->status_icon);
@@ -221,9 +294,10 @@ static void request_quit(MyApplication* self) {
 static gboolean window_delete_cb(GtkWidget* window,
                                  GdkEvent* event,
                                  MyApplication* self) {
-  g_message("[UI] Desktop close background=%s",
-            self->background_enabled ? "true" : "false");
-  if (self->background_enabled && !self->quitting) {
+  g_message("[UI] Desktop close background=%s daemon=%s",
+            self->background_enabled ? "true" : "false",
+            self->daemon_mode ? "true" : "false");
+  if ((self->background_enabled || self->daemon_mode) && !self->quitting) {
     gtk_widget_hide(window);
   } else {
     request_quit(self);
@@ -388,7 +462,7 @@ static void desktop_method_call_cb(FlMethodChannel* channel,
                 self->always_on_top ? "true" : "false");
       // This is a window-manager hint, not a guarantee on Wayland.
       gtk_window_set_keep_above(self->window, self->always_on_top);
-      if (!self->background_enabled &&
+      if (!self->background_enabled && !self->daemon_mode &&
           !gtk_widget_get_visible(GTK_WIDGET(self->window))) {
         show_window(self);
       }
@@ -464,9 +538,45 @@ static void open_action_cb(GSimpleAction* action,
   g_application_activate(G_APPLICATION(self));
 }
 
+static gboolean restore_daemon_window_idle(gpointer user_data) {
+  MyApplication* self = MY_APPLICATION(user_data);
+  if (self->quitting || self->window == nullptr ||
+      !self->hide_after_first_frame) {
+    return G_SOURCE_REMOVE;
+  }
+  self->hide_after_first_frame = FALSE;
+  self->start_hidden = FALSE;
+  self->window_needs_size = TRUE;
+  gint current_width = 0;
+  gint current_height = 0;
+  gtk_window_get_size(self->window, &current_width, &current_height);
+  GdkWindow* surface = gtk_widget_get_window(GTK_WIDGET(self->window));
+  if (surface != nullptr) {
+    GdkRectangle frame = {};
+    gdk_window_get_frame_extents(surface, &frame);
+    self->frame_inset_width = MAX(0, frame.width - current_width);
+    self->frame_inset_height = MAX(0, frame.height - current_height);
+  }
+  gtk_widget_hide(GTK_WIDGET(self->window));
+  gtk_widget_set_opacity(GTK_WIDGET(self->window), 1.0);
+  gtk_window_set_skip_taskbar_hint(self->window, FALSE);
+  gtk_window_set_skip_pager_hint(self->window, FALSE);
+  initial_window_size(self->window, FALSE);
+  gtk_window_resize(self->window, SOLASFLOW_WINDOW_WIDTH,
+                    SOLASFLOW_WINDOW_HEIGHT);
+  self->initial_size_pending = FALSE;
+  self->window_needs_size = FALSE;
+  g_message("[STATE] Daemon window hidden to tray");
+  return G_SOURCE_REMOVE;
+}
+
 // Called when first Flutter frame received.
 static void first_frame_cb(MyApplication* self, FlView* view) {
   g_message("[APP] First desktop frame rendered");
+  if (self->hide_after_first_frame) {
+    g_idle_add_full(G_PRIORITY_DEFAULT_IDLE, restore_daemon_window_idle,
+                    g_object_ref(self), (GDestroyNotify)g_object_unref);
+  }
 }
 
 // Implements GApplication::activate.
@@ -482,7 +592,11 @@ static void my_application_activate(GApplication* application) {
   GtkWindow* window =
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
   self->window = window;
-  self->initial_size_pending = TRUE;
+  self->initial_size_pending = !self->start_hidden;
+  if (self->start_hidden) {
+    self->daemon_mode = TRUE;
+    self->hide_after_first_frame = TRUE;
+  }
   g_signal_connect(window, "delete-event", G_CALLBACK(window_delete_cb), self);
   g_signal_connect(window, "destroy", G_CALLBACK(window_destroy_cb), self);
   g_signal_connect(window, "show", G_CALLBACK(visibility_changed_cb), self);
@@ -522,7 +636,16 @@ static void my_application_activate(GApplication* application) {
   }
   gtk_window_set_icon_name(window, "solasflow");
 
-  initial_window_size(window, FALSE);
+  if (self->start_hidden) {
+    // Map one transparent tiny frame so Flutter starts and runs Dart/timers,
+    // then hide the window right after the first frame instead of showing UI.
+    gtk_window_set_default_size(window, 1, 1);
+    gtk_window_set_skip_taskbar_hint(window, TRUE);
+    gtk_window_set_skip_pager_hint(window, TRUE);
+    gtk_widget_set_opacity(GTK_WIDGET(window), 0.0);
+  } else {
+    initial_window_size(window, FALSE);
+  }
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(
@@ -562,9 +685,26 @@ static gboolean my_application_local_command_line(GApplication* application,
                                                   gchar*** arguments,
                                                   int* exit_status) {
   MyApplication* self = MY_APPLICATION(application);
-  // Strip out the first argument as it is the binary name.
+  gboolean daemon_requested = FALSE;
+  // Strip out the first argument as it is the binary name and keep app flags
+  // out of the Flutter entrypoint arguments.
   g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
-  self->dart_entrypoint_arguments = g_strdupv(*arguments + 1);
+  GPtrArray* dart_args = g_ptr_array_new();
+  for (gint i = 1; (*arguments)[i] != nullptr; ++i) {
+    const gchar* argument = (*arguments)[i];
+    if (g_strcmp0(argument, "--daemon") == 0) {
+      daemon_requested = TRUE;
+      continue;
+    }
+    g_ptr_array_add(dart_args, g_strdup(argument));
+  }
+  g_ptr_array_add(dart_args, nullptr);
+  self->dart_entrypoint_arguments =
+      reinterpret_cast<gchar**>(g_ptr_array_free(dart_args, FALSE));
+  if (daemon_requested) {
+    self->daemon_mode = TRUE;
+    self->start_hidden = TRUE;
+  }
 
   g_autoptr(GError) error = nullptr;
   if (!g_application_register(application, nullptr, &error)) {

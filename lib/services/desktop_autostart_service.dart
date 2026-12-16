@@ -63,7 +63,7 @@ PartOf=graphical-session.target
 
 [Service]
 Type=simple
-ExecStart="$executable"
+ExecStart="$executable" --daemon
 
 [Install]
 WantedBy=graphical-session.target

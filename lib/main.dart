@@ -1770,6 +1770,9 @@ class _MainScreenState extends ConsumerState<MainScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if (Platform.isLinux) {
+      _desktopService.hidden.addListener(_onDesktopHiddenChanged);
+    }
     PersistenceErrorReporter.latest.addListener(_onPersistenceFailure);
     _onPersistenceFailure();
     unawaited(SystemChrome.setPreferredOrientations([]));
@@ -1794,6 +1797,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
 
     displayTick = Timer.periodic(const Duration(milliseconds: 250), (_) {
       if (!mounted) return;
+      if (Platform.isLinux && desktopHidden) return;
 
       final now = DateTime.now();
       final display = _formatCurrentTime(now);
@@ -2253,6 +2257,14 @@ class _MainScreenState extends ConsumerState<MainScreen>
     timerRunId: timerRunId,
     timerRevision: timerRevision,
   );
+  void _onDesktopHiddenChanged() {
+    if (!mounted || desktopHidden) return;
+    final now = DateTime.now();
+    _todaySummaryDate = DateTime(now.year, now.month, now.day);
+    setState(() => currentTimeDisplay = _formatCurrentTime(now));
+    unawaited(_refreshTodaySummary());
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _handleNightUsageStateChange(state);
@@ -3090,6 +3102,9 @@ class _MainScreenState extends ConsumerState<MainScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    if (Platform.isLinux) {
+      _desktopService.hidden.removeListener(_onDesktopHiddenChanged);
+    }
     PersistenceErrorReporter.latest.removeListener(_onPersistenceFailure);
     _foregroundNotificationController.dispose();
     _armedPresetTimer?.cancel();
