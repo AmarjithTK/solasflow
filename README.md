@@ -4,7 +4,7 @@
 
 > ## LINUX WINDOW — 400 × 711 MINIMUM ONLY
 >
-> **The Linux window starts at `400 × 711` and that is its minimum size (lower limit).** There are no maximum-size limits, no locked aspect ratio, and no forced centering; the window can grow and scale freely, with placement left to the user/compositor. Updated 2026-12-17 at the user's explicit request (supersedes the earlier locked-size contract).
+> **The Linux window starts at `400 × 711` and that is its minimum size (lower limit), with the 400:711 ratio at that lower-bound point.** There are no maximum-size limits and no forced centering; the window can grow and scale freely. A global aspect-ratio lock was intentionally not applied because GTK cannot scope it to the lower bound only. Updated 2026-12-17 at the user's explicit request (supersedes the earlier locked-size contract).
 
 ## What it does
 

@@ -43,8 +43,10 @@ static gboolean window_hidden(MyApplication* self) {
          (!gtk_widget_get_visible(GTK_WIDGET(self->window)) || self->iconified);
 }
 
-// Minimum size only (400x711 lower limit). No maximum, aspect, or gravity
-// hints so the window can grow and be placed freely.
+// Minimum size only (400x711 lower limit, i.e. the 400:711 aspect at the
+// minimum point). GDK_HINT_ASPECT would constrain every resize, not just the
+// lower bound, so aspect locking is intentionally ignored; no maximum or
+// gravity hints are set and the window can grow and be placed freely.
 static void apply_minimum_window_size(GtkWindow* window) {
   GdkGeometry hints = {};
   hints.min_width = 400;
