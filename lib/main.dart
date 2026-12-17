@@ -575,11 +575,6 @@ class _MainScreenState extends ConsumerState<MainScreen>
     (settings) => settings.copyWith(fullscreenClockScale: value),
   );
   @override
-  bool get backgroundPersistenceOn => _settings.backgroundPersistenceOn;
-  set backgroundPersistenceOn(bool value) => _updateSettings(
-    (settings) => settings.copyWith(backgroundPersistenceOn: value),
-  );
-  @override
   bool get taggingOn => _settings.taggingOn;
   set taggingOn(bool value) {
     _timerRuntimeController.taggingChanged(
@@ -815,7 +810,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
   @override
   bool get foregroundClockRunning => clockOn;
   @override
-  bool get foregroundBackgroundPersistence => backgroundPersistenceOn;
+  bool get foregroundBackgroundPersistence => true;
   @override
   bool get foregroundTimerFinished =>
       _timerRuntime.status == TimerRuntimeStatus.finished;
@@ -2735,14 +2730,6 @@ class _MainScreenState extends ConsumerState<MainScreen>
               motivationDelaySeconds = val;
               _lsSave();
             });
-          },
-          backgroundPersistenceOn: backgroundPersistenceOn,
-          onBackgroundPersistenceChanged: (val) {
-            setState(() {
-              backgroundPersistenceOn = val ?? false;
-              _lsSave();
-            });
-            unawaited(_reconcileForeground(force: true));
           },
         ),
       ),

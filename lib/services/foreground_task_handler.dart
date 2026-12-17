@@ -208,10 +208,7 @@ class SolasFlowTaskHandler extends TaskHandler {
         'snapshot': runtime.toJson(),
         'stopwatch': stopwatch.toJson(),
       });
-      if (id == 'btn_exit' ||
-          (!settings.backgroundPersistenceOn &&
-              !stopwatch.isRunning &&
-              !settings.clockOn)) {
+      if (id == 'btn_exit') {
         final result = await FlutterForegroundTask.stopService();
         if (result is ServiceRequestFailure) {
           debugPrint('Background service stop failed: ${result.error}');

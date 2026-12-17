@@ -24,7 +24,6 @@ abstract interface class TimerRuntimeControllerHost {
   bool get stopwatchSpeakOn;
   int get stopwatchSpeakDelaySeconds;
   bool get stopwatchShowMilliseconds;
-  bool get backgroundPersistenceOn;
   bool get audioMuted;
   bool get chainModeOn;
   String get chainPresetKey;

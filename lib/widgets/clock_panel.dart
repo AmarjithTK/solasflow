@@ -24,7 +24,6 @@ class ClockPanel extends StatelessWidget {
   final bool motivationOn;
   final String motivationCategory;
   final int motivationDelaySeconds;
-  final bool backgroundPersistenceOn;
   final List<int> clockIntervalOptions;
   final List<int> clockSpeakRepeatOptions;
   final List<String> motivationCategories;
@@ -37,7 +36,6 @@ class ClockPanel extends StatelessWidget {
   final ValueChanged<bool?> onMotivationChanged;
   final ValueChanged<String?> onMotivationCategoryChanged;
   final ValueChanged<int?> onMotivationDelayChanged;
-  final ValueChanged<bool?> onBackgroundPersistenceChanged;
 
   const ClockPanel({
     super.key,
@@ -65,8 +63,6 @@ class ClockPanel extends StatelessWidget {
     required this.onMotivationChanged,
     required this.onMotivationCategoryChanged,
     required this.onMotivationDelayChanged,
-    required this.backgroundPersistenceOn,
-    required this.onBackgroundPersistenceChanged,
   });
 
   ({String time, String? suffix}) _splitClockDisplay(String value) {
@@ -138,12 +134,6 @@ class ClockPanel extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               child: Column(
                 children: [
-                  SettingsToggleRow(
-                    icon: Icons.phonelink_lock_rounded,
-                    label: l10n.clockPanelBackground,
-                    value: backgroundPersistenceOn,
-                    onChanged: (val) => onBackgroundPersistenceChanged(val),
-                  ),
                   SettingsRow(
                     icon: Icons.timer_outlined,
                     label: l10n.clockPanelAnnounceInterval,
