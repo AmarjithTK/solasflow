@@ -126,8 +126,12 @@ static void launch_ui_process(MyApplication* self) {
   } else {
     g_message("[UI] Launching Solas Flow UI process");
   }
+  // g_environ_unsetenv mutates in place and returns the same array when the
+  // variable exists; free each distinct environment allocation exactly once.
   g_strfreev(clean_env);
-  g_strfreev(inherited_env);
+  if (clean_env != inherited_env) {
+    g_strfreev(inherited_env);
+  }
 }
 
 // The StatusNotifierItem (AppIndicator) path works on KDE Wayland; the legacy
