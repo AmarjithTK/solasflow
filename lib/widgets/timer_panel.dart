@@ -161,13 +161,15 @@ class TimerPanel extends StatelessWidget {
               onTap: onFullscreenPressed,
               onDoubleTap: onFullscreenImmersivePressed,
             ),
-            const SizedBox(height: 12),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: ShadcnProgress(value: _progress, height: 6),
-            ),
+            if (_progress > 0) ...[
+              const SizedBox(height: 12),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: ShadcnProgress(value: _progress, height: 6),
+              ),
+            ],
             if (isRunning) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               Wrap(
                 alignment: WrapAlignment.center,
                 crossAxisAlignment: WrapCrossAlignment.center,

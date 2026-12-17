@@ -226,7 +226,7 @@
   },
   "timerPanelDisplay": "Timer display",
   "timerPanelFullscreenHint": "Tap to open fullscreen. Double-tap for immersive fullscreen.",
-  "timerPanelRemaining": "Remaining",
+  "timerPanelRemaining": "REMAINING",
   "timerPanelRemoveMinute": "Remove one minute",
   "timerPanelAddFiveMinutes": "Add five minutes",
   "timerPanelStep": "Step {step}",

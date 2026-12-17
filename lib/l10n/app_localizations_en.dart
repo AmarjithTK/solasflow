@@ -409,7 +409,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap to open fullscreen. Double-tap for immersive fullscreen.';
 
   @override
-  String get timerPanelRemaining => 'Remaining';
+  String get timerPanelRemaining => 'REMAINING';
 
   @override
   String get timerPanelRemoveMinute => 'Remove one minute';
