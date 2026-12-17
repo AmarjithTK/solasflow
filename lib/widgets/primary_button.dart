@@ -4,19 +4,16 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../theme/app_colors.dart';
 
-/// Lumen primary CTA — brand-orange rounded button with a label on the left
-/// and a soft rounded icon tile on the right, matching the sign-in button.
+/// Lumen primary button — brand-orange rounded button with centered label.
 class PrimaryButton extends StatefulWidget {
   final String label;
   final VoidCallback? onPressed;
-  final IconData? icon;
   final bool compact;
 
   const PrimaryButton({
     super.key,
     required this.label,
     required this.onPressed,
-    this.icon,
     this.compact = false,
   });
 
@@ -41,7 +38,6 @@ class _PrimaryButtonState extends State<PrimaryButton> {
         ? AppColors.brandHover
         : AppColors.brand;
     final fg = enabled ? AppColors.paper : AppColors.inkMuted;
-    final tileSize = widget.compact ? 30.0 : 34.0;
 
     return Semantics(
       button: true,
@@ -95,7 +91,7 @@ class _PrimaryButtonState extends State<PrimaryButton> {
                 curve: Curves.easeOut,
                 width: double.infinity,
                 height: height,
-                padding: EdgeInsets.fromLTRB(18, 6, 8, 6),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
                 decoration: BoxDecoration(
                   color: bg,
                   borderRadius: BorderRadius.circular(16),
@@ -114,38 +110,21 @@ class _PrimaryButtonState extends State<PrimaryButton> {
                       ),
                   ],
                 ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        widget.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.plusJakartaSans(
-                          color: fg,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.1,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      width: tileSize,
-                      height: tileSize,
-                      decoration: BoxDecoration(
-                        color: enabled
-                            ? AppColors.paper.withValues(alpha: 0.18)
-                            : AppColors.beigeDeep,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Icon(
-                        widget.icon ?? Icons.arrow_forward_rounded,
-                        size: 18,
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      widget.label,
+                      maxLines: 1,
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.plusJakartaSans(
                         color: fg,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.1,
                       ),
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),

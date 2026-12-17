@@ -100,7 +100,6 @@ import 'features/motivation/services/quote_rotation_service.dart';
 import 'widgets/clock_panel.dart';
 import 'widgets/fullscreen_focus_view.dart';
 import 'widgets/timer_panel.dart';
-import 'widgets/drive_mode_view.dart';
 import 'widgets/stopwatch_panel.dart';
 import 'widgets/settings_panel.dart';
 import 'widgets/help_panel.dart';
@@ -234,7 +233,13 @@ class _MainScreenState extends ConsumerState<MainScreen>
   Future<void> updateSpeechMaster(bool enabled) async {
     await ref
         .read(settingsProvider.notifier)
-        .update((settings) => settings.copyWith(speechMasterOn: enabled));
+        .update(
+          (settings) => settings.copyWith(
+            speechMasterOn: enabled,
+            clockOn: enabled ? true : settings.clockOn,
+            clockSpeakTime: true,
+          ),
+        );
   }
 
   @override
@@ -344,7 +349,6 @@ class _MainScreenState extends ConsumerState<MainScreen>
       );
   bool _exiting = false;
   bool _daemonExecutorActive = false;
-  bool _driveModeOpen = false;
   bool _dismissFocusAfterFinishedDialog = false;
 
   /// Today's summary display string for the timer panel
@@ -494,9 +498,6 @@ class _MainScreenState extends ConsumerState<MainScreen>
   bool get clockShowSeconds => _settings.clockShowSeconds;
   set clockShowSeconds(bool value) =>
       _updateSettings((settings) => settings.copyWith(clockShowSeconds: value));
-  bool get clockSpeakTime => _settings.clockSpeakTime;
-  set clockSpeakTime(bool value) =>
-      _updateSettings((settings) => settings.copyWith(clockSpeakTime: value));
   int get clockSpeakRepeatCount => _settings.clockSpeakRepeatCount;
   set clockSpeakRepeatCount(int value) => _updateSettings(
     (settings) => settings.copyWith(clockSpeakRepeatCount: value),
@@ -1413,125 +1414,6 @@ class _MainScreenState extends ConsumerState<MainScreen>
     await _reconcileForeground(force: true);
   }
 
-  Future<void> _openDriveMode({bool fullscreen = false}) async {
-    if (_driveModeOpen || _fullscreenFocusOpen) return;
-    _driveModeOpen = true;
-    debugPrint('[UI] Opening Drive Mode fullscreen=$fullscreen');
-    try {
-      if (Platform.isLinux && fullscreen) {
-        await _desktopService.setFullscreen(true);
-      }
-      if (!mounted) return;
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (driveContext) => DriveModeView(
-            initialMode: DriveMode.values[currentTabIndex],
-            clockTextBuilder: () => currentTimeDisplay,
-            timerTextBuilder: () => timerDisplayValue,
-            stopwatchTextBuilder: () => stopwatchElapsedValue,
-            isTimerRunningBuilder: () => timerInterval != null,
-            isStopwatchRunningBuilder: () => stopwatchInterval != null,
-            isTimerPausedBuilder: () =>
-                _timerRuntime.status == TimerRuntimeStatus.paused,
-            isStopwatchPausedBuilder: () =>
-                !_stopwatchRuntime.isRunning &&
-                _stopwatchRuntime.accumulatedMs > 0,
-            audioEnabledBuilder: () => speechMasterOn,
-            onTimerStart: () {
-              final paused = _timerRuntime.status == TimerRuntimeStatus.paused;
-              startTimer();
-              speak(
-                paused ? 'Timer resumed' : 'Timer started',
-                languageOverride: 'en',
-              );
-            },
-            onTimerPause: () {
-              stopTimer();
-              speak('Timer paused', languageOverride: 'en');
-            },
-            onStopwatchStart: () {
-              final paused = _stopwatchRuntime.accumulatedMs > 0;
-              startStopwatch();
-              speak(
-                paused ? 'Stopwatch resumed' : 'Stopwatch started',
-                languageOverride: 'en',
-              );
-            },
-            onStopwatchPause: () {
-              stopStopwatch();
-              speak('Stopwatch paused', languageOverride: 'en');
-            },
-            onAudioEnabledChanged: (enabled) =>
-                unawaited(_setSpeechMaster(enabled)),
-            onModeChanged: (mode) =>
-                setState(() => currentTabIndex = mode.index),
-            onTimerPresetSelected: (minutes) {
-              _startTimerFromMinutes(minutes);
-              speak('$minutes minute timer started', languageOverride: 'en');
-            },
-            onSpeakNow: (mode) {
-              switch (mode) {
-                case DriveMode.clock:
-                  speak(timeToWords(), languageOverride: 'en');
-                case DriveMode.timer:
-                  speak('$seconds seconds remaining', languageOverride: 'en');
-                case DriveMode.stopwatch:
-                  speakStopwatchElapsedNow();
-              }
-            },
-            onClose: () => Navigator.of(driveContext).pop(),
-          ),
-        ),
-      );
-    } finally {
-      _driveModeOpen = false;
-      if (Platform.isLinux && fullscreen) {
-        await _desktopService.setFullscreen(false);
-      }
-    }
-  }
-
-  Future<void> _handleDesktopAction(String action) async {
-    try {
-      switch (action) {
-        case 'drive':
-          await _openDriveMode();
-        case 'drive_fullscreen':
-          await _openDriveMode(fullscreen: true);
-        case 'background':
-          await _desktopService.setBackgroundEnabled(
-            !_desktopService.backgroundEnabled.value,
-          );
-        case 'top':
-          await _desktopService.setAlwaysOnTop(
-            !_desktopService.alwaysOnTop.value,
-          );
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(_appLocalizations.mainDesktopAlwaysOnTopNote),
-              ),
-            );
-          }
-        case 'hide':
-          await _desktopService.setBackgroundEnabled(true);
-          await _desktopService.hide();
-      }
-      if (mounted) setState(() {});
-    } catch (error, stackTrace) {
-      debugPrint('[ERROR] Desktop action $action failed: $error\n$stackTrace');
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              _appLocalizations.mainDesktopActionFailed(error.toString()),
-            ),
-          ),
-        );
-      }
-    }
-  }
-
   Future<void> _openFullscreenFocus({
     FullscreenFocusMode? specificMode,
     bool forceHorizontal = false,
@@ -1763,6 +1645,18 @@ class _MainScreenState extends ConsumerState<MainScreen>
   Future<void> _setSpeechMaster(bool enabled) async {
     if (!mounted) return;
     await _speechAnnouncementController.setSpeechMaster(enabled);
+    if (!_daemonExecutorActive) {
+      if (!enabled) {
+        if (_speechAnnouncementController.clockTimer != null) stopClock();
+      } else if (!clockOn ||
+          _speechAnnouncementController.clockTimer == null) {
+        if (!clockOn) {
+          setState(() => clockOn = true);
+          _lsSave();
+        }
+        startClock();
+      }
+    }
     await _settingsService.acknowledgeSpeechMasterOverride(enabled);
     await _writeWidgetState();
     await _reconcileForeground(force: true);
@@ -2764,7 +2658,6 @@ class _MainScreenState extends ConsumerState<MainScreen>
           currentTimeDisplay: currentTimeDisplay,
           clockIntervalMins: clockIntervalMins,
           clockShowMilliseconds: clockShowMilliseconds,
-          clockSpeakTime: clockSpeakTime,
           speakVolume: speakVolume,
           clockSpeakRepeatCount: clockSpeakRepeatCount,
           clockNoiseOn: clockNoiseOn,
@@ -2801,23 +2694,6 @@ class _MainScreenState extends ConsumerState<MainScreen>
               currentTimeDisplay = _formatCurrentTime(DateTime.now());
               _lsSave();
             });
-          },
-          onClockSpeakTimeChanged: (val) {
-            final nowOn = val ?? true;
-            final needsStart = nowOn && !clockOn;
-            setState(() {
-              clockSpeakTime = nowOn;
-              if (needsStart) clockOn = true;
-              _lsSave();
-            });
-            if (!nowOn && !_daemonExecutorActive) {
-              _speechAnnouncementController.removeClockTimeAnnouncements();
-            }
-            if (needsStart) {
-              startClock();
-            } else if (nowOn) {
-              speakClock(timeToWords());
-            }
           },
           onSpeakVolumeChanged: (val) {
             if (val == null) return;
@@ -3380,7 +3256,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
             ),
             const Spacer(),
             Container(
-              height: 38,
+              height: 44,
               padding: const EdgeInsets.symmetric(horizontal: 3),
               decoration: BoxDecoration(
                 color: AppColors.white.withValues(alpha: 0.5),
@@ -3405,63 +3281,62 @@ class _MainScreenState extends ConsumerState<MainScreen>
                     tooltip: l10n.settingsTab,
                     onTap: _openSettings,
                   ),
-                  _HeaderIconButton(
-                    icon: speechMasterOn
-                        ? Icons.volume_up_rounded
-                        : Icons.volume_off_rounded,
-                    tooltip: speechMasterOn
-                        ? l10n.mainTurnAudioOff
-                        : l10n.mainTurnAudioOn,
-                    onTap: () => unawaited(_setSpeechMaster(!speechMasterOn)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: Tooltip(
+                      message: speechMasterOn
+                          ? l10n.mainTurnAudioOff
+                          : l10n.mainTurnAudioOn,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          boxShadow: speechMasterOn
+                              ? [
+                                  BoxShadow(
+                                    color: AppColors.brand.withValues(
+                                      alpha: 0.32,
+                                    ),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 3),
+                                  ),
+                                ]
+                              : null,
+                        ),
+                        child: IconButton(
+                          onPressed: () =>
+                              unawaited(_setSpeechMaster(!speechMasterOn)),
+                          style: IconButton.styleFrom(
+                            backgroundColor: speechMasterOn
+                                ? AppColors.brand
+                                : AppColors.beige,
+                            foregroundColor: speechMasterOn
+                                ? AppColors.paper
+                                : AppColors.inkSoft,
+                            fixedSize: const Size(38, 38),
+                            minimumSize: const Size(38, 38),
+                            maximumSize: const Size(38, 38),
+                            padding: EdgeInsets.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            shape: const CircleBorder(),
+                            side: speechMasterOn
+                                ? BorderSide.none
+                                : const BorderSide(color: AppColors.border),
+                          ),
+                          icon: Icon(
+                            speechMasterOn
+                                ? Icons.volume_up_rounded
+                                : Icons.volume_off_rounded,
+                            size: 21,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                   _HeaderIconButton(
                     icon: Icons.fullscreen_rounded,
                     tooltip: l10n.focusMode,
                     onTap: _openFullscreenFocus,
                   ),
-                  if (Platform.isLinux)
-                    PopupMenuButton<String>(
-                      tooltip: l10n.mainDesktopControls,
-                      padding: EdgeInsets.zero,
-                      onSelected: (action) =>
-                          unawaited(_handleDesktopAction(action)),
-                      child: const SizedBox(
-                        width: 30,
-                        height: 30,
-                        child: Center(
-                          child: Icon(
-                            Icons.more_horiz_rounded,
-                            size: 18,
-                            color: AppColors.ink,
-                          ),
-                        ),
-                      ),
-                      itemBuilder: (_) => [
-                        PopupMenuItem(
-                          value: 'drive',
-                          child: Text(l10n.mainDriveModeCompact),
-                        ),
-                        PopupMenuItem(
-                          value: 'drive_fullscreen',
-                          child: Text(l10n.mainDriveModeFullscreen),
-                        ),
-                        const PopupMenuDivider(),
-                        CheckedPopupMenuItem(
-                          value: 'background',
-                          checked: _desktopService.backgroundEnabled.value,
-                          child: Text(l10n.mainKeepRunningWhenClosed),
-                        ),
-                        CheckedPopupMenuItem(
-                          value: 'top',
-                          checked: _desktopService.alwaysOnTop.value,
-                          child: Text(l10n.mainAlwaysOnTopDesktopHint),
-                        ),
-                        PopupMenuItem(
-                          value: 'hide',
-                          child: Text(l10n.mainHideToBackground),
-                        ),
-                      ],
-                    ),
                   Padding(
                     padding: const EdgeInsets.only(left: 1, right: 1),
                     child: Tooltip(
@@ -3469,18 +3344,18 @@ class _MainScreenState extends ConsumerState<MainScreen>
                       child: IconButton(
                         onPressed: () => unawaited(_exitAppFully()),
                         style: IconButton.styleFrom(
-                          backgroundColor: AppColors.brand,
-                          foregroundColor: AppColors.paper,
-                          fixedSize: const Size(30, 30),
-                          minimumSize: const Size(30, 30),
-                          maximumSize: const Size(30, 30),
+                          backgroundColor: Colors.transparent,
+                          foregroundColor: AppColors.inkSoft,
+                          fixedSize: const Size(32, 32),
+                          minimumSize: const Size(32, 32),
+                          maximumSize: const Size(32, 32),
                           padding: EdgeInsets.zero,
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           shape: const CircleBorder(),
                         ),
                         icon: const Icon(
                           Icons.power_settings_new_rounded,
-                          size: 15,
+                          size: 18,
                         ),
                       ),
                     ),

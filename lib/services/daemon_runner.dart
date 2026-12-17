@@ -215,7 +215,6 @@ class _SolasFlowDaemon {
     debugPrint(
       '[DAEMON] Ready executorActive=$_executorActive '
       'clockOn=${initialSettings.clockOn} '
-      'sound=${initialSettings.clockSpeakTime} '
       'master=${initialSettings.speechMasterOn}',
     );
   }
@@ -261,12 +260,11 @@ class _SolasFlowDaemon {
   }
 
   bool _isExecutorActive(AppSettings s) =>
-      s.clockOn && s.speechMasterOn && s.clockSpeakTime;
+      s.clockOn && s.speechMasterOn;
 
   String _signature(AppSettings s) => [
     s.clockOn,
     s.speechMasterOn,
-    s.clockSpeakTime,
     s.clockIntervalMins,
     s.clockSpeakRepeatCount,
     s.motivationOn,
@@ -402,7 +400,7 @@ class _SolasFlowDaemon {
       await _applyAudioSettings();
       debugPrint(
         '[DAEMON] Idle (clockOn=${next.clockOn} '
-        'sound=${next.clockSpeakTime} master=${next.speechMasterOn})',
+        'master=${next.speechMasterOn})',
       );
       return;
     }
@@ -416,7 +414,7 @@ class _SolasFlowDaemon {
       unawaited(_warmSpeech());
       debugPrint(
         '[DAEMON] Rescheduled clock every ${next.clockIntervalMins}m '
-        '(speak=${next.clockSpeakTime} quotes=${next.motivationOn})',
+        '(quotes=${next.motivationOn})',
       );
     }
     await _applyAudioSettings();

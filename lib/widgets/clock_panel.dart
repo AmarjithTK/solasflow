@@ -7,6 +7,7 @@ import '../models/app_settings.dart';
 import '../theme/palette.dart' show AppColorAccess;
 import 'settings_row.dart';
 import 'shadcn_primitives.dart';
+import 'lumen_metric_card.dart';
 
 /// Clock panel — all options inline, no bottom sheet.
 ///
@@ -20,7 +21,6 @@ class ClockPanel extends StatelessWidget {
   final int clockIntervalMins;
   final bool clockShowMilliseconds;
   final bool clockShowSeconds;
-  final bool clockSpeakTime;
   final double speakVolume;
   final int clockSpeakRepeatCount;
   final bool clockNoiseOn;
@@ -35,7 +35,6 @@ class ClockPanel extends StatelessWidget {
   final ValueChanged<int?> onClockIntervalChanged;
   final ValueChanged<bool?> onClockShowMillisecondsChanged;
   final ValueChanged<bool?> onClockShowSecondsChanged;
-  final ValueChanged<bool?> onClockSpeakTimeChanged;
   final ValueChanged<double?> onSpeakVolumeChanged;
   final ValueChanged<int?> onClockSpeakRepeatCountChanged;
   final ValueChanged<bool?> onClockNoiseOnChanged;
@@ -53,7 +52,6 @@ class ClockPanel extends StatelessWidget {
     required this.clockIntervalMins,
     required this.clockShowMilliseconds,
     required this.clockShowSeconds,
-    required this.clockSpeakTime,
     required this.speakVolume,
     required this.clockSpeakRepeatCount,
     required this.clockNoiseOn,
@@ -67,7 +65,6 @@ class ClockPanel extends StatelessWidget {
     required this.onClockIntervalChanged,
     required this.onClockShowMillisecondsChanged,
     required this.onClockShowSecondsChanged,
-    required this.onClockSpeakTimeChanged,
     required this.onSpeakVolumeChanged,
     required this.onClockSpeakRepeatCountChanged,
     required this.onClockNoiseOnChanged,
@@ -101,83 +98,20 @@ class ClockPanel extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
           children: [
             // ── Clock display card ───────────────────────────────
-            Semantics(
-              button: true,
+            LumenMetricCard(
               label: l10n.clockPanelCurrentTime,
+              value: display.time,
+              suffix: display.suffix,
+              semanticLabel: l10n.clockPanelCurrentTime,
               hint: l10n.timerPanelFullscreenHint,
-              child: GestureDetector(
-                onTap: onFullscreenPressed,
-                onDoubleTap: onFullscreenImmersivePressed,
-                child: ShadcnCard(
-                  radius: 22,
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.clockPanelCurrentTime,
-                        style: GoogleFonts.plusJakartaSans(
-                          color: c.textSecondary,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.6,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Flexible(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                display.time,
-                                style: GoogleFonts.plusJakartaSans(
-                                  color: c.textPrimary,
-                                  fontSize: 66,
-                                  height: 0.95,
-                                  letterSpacing: -2.4,
-                                  fontWeight: FontWeight.w800,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                          if (display.suffix != null) ...[
-                            const SizedBox(width: 8),
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 5),
-                              child: Text(
-                                display.suffix!,
-                                style: GoogleFonts.plusJakartaSans(
-                                  color: c.textSecondary,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: -0.2,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              onTap: onFullscreenPressed,
+              onDoubleTap: onFullscreenImmersivePressed,
             ),
             const SizedBox(height: 16),
 
-            // ── ToggleGroup: Sound / Noise / Quotes ─────────────
+            // ── ToggleGroup: Noise / Quotes (Sound lives in the top bar) ──
             ShadcnToggleGroup<String>(
               items: [
-                ShadcnToggleItem(
-                  value: 'sound',
-                  label: l10n.clockPanelSound,
-                  icon: Icons.volume_up_rounded,
-                ),
                 ShadcnToggleItem(
                   value: 'noise',
                   label: l10n.clockPanelNoise,
@@ -190,14 +124,11 @@ class ClockPanel extends StatelessWidget {
                 ),
               ],
               selected: {
-                if (clockSpeakTime) 'sound',
                 if (clockNoiseOn) 'noise',
                 if (motivationOn) 'quotes',
               },
               onToggle: (value) {
                 switch (value) {
-                  case 'sound':
-                    onClockSpeakTimeChanged(!clockSpeakTime);
                   case 'noise':
                     onClockNoiseOnChanged(!clockNoiseOn);
                   case 'quotes':

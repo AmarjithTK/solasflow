@@ -9,6 +9,7 @@ import 'secondary_button.dart';
 import 'preset_grid.dart';
 import 'settings_row.dart';
 import 'shadcn_primitives.dart';
+import 'lumen_metric_card.dart';
 
 /// Redesigned Timer panel — the strongest interaction screen.
 ///
@@ -152,148 +153,104 @@ class TimerPanel extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
           children: [
             // ── Timer card ──────────────────────────────────────
-            Semantics(
-              button: true,
-              label: l10n.timerPanelDisplay,
+            LumenMetricCard(
+              label: l10n.timerPanelRemaining,
+              value: displayTime,
+              semanticLabel: l10n.timerPanelDisplay,
               hint: l10n.timerPanelFullscreenHint,
-              child: GestureDetector(
-                onTap: onFullscreenPressed,
-                onDoubleTap: onFullscreenImmersivePressed,
-                child: ShadcnCard(
-                  radius: 22,
-                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
+              onTap: onFullscreenPressed,
+              onDoubleTap: onFullscreenImmersivePressed,
+            ),
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: ShadcnProgress(value: _progress, height: 6),
+            ),
+            if (isRunning) ...[
+              const SizedBox(height: 10),
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  if (_endLabel(context).isNotEmpty)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: c.accentLight,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: c.accentBorder),
+                      ),
+                      child: Text(
+                        _endLabel(context),
+                        style: GoogleFonts.plusJakartaSans(
+                          color: c.accent,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.1,
+                        ),
+                      ),
+                    ),
+                  if (chainModeOn)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: c.accentLight,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: c.accentBorder),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Expanded(
-                            child: Text(
-                              l10n.timerPanelRemaining,
-                              style: GoogleFonts.plusJakartaSans(
-                                color: c.textSecondary,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.6,
-                              ),
+                          Icon(
+                            Icons.link_rounded,
+                            size: 13,
+                            color: c.accent,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            l10n.timerPanelStep(chainIndex + 1),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.plusJakartaSans(
+                              color: c.accent,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
-                          if (isRunning && _endLabel(context).isNotEmpty)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: c.accentLight,
-                                borderRadius: BorderRadius.circular(999),
-                                border: Border.all(color: c.accentBorder),
-                              ),
-                              child: Text(
-                                _endLabel(context),
-                                style: GoogleFonts.plusJakartaSans(
-                                  color: c.accent,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.1,
-                                ),
-                              ),
-                            ),
                         ],
                       ),
-                      const SizedBox(height: 6),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          displayTime,
-                          style: GoogleFonts.plusJakartaSans(
-                            color: c.textPrimary,
-                            fontSize: 58,
-                            height: 0.95,
-                            letterSpacing: -2.0,
-                            fontWeight: FontWeight.w800,
-                            fontFeatures: const [
-                              FontFeature.tabularFigures(),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      ShadcnProgress(value: _progress, height: 6),
-                      if (isRunning) ...[
-                        const SizedBox(height: 14),
-                        Row(
-                          children: [
-                            _TimerAdjustButton(
-                              icon: Icons.remove_rounded,
-                              semanticLabel: l10n.timerPanelRemoveMinute,
-                              onPressed: () => addTimeToRunningTimer(-60),
-                            ),
-                            const SizedBox(width: 8),
-                            _TimerAdjustButton(
-                              icon: Icons.add_rounded,
-                              semanticLabel: l10n.timerPanelAddFiveMinutes,
-                              onPressed: () => addTimeToRunningTimer(300),
-                            ),
-                            if (chainModeOn) ...[
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 5,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: c.accentLight,
-                                    borderRadius: BorderRadius.circular(999),
-                                    border: Border.all(color: c.accentBorder),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        Icons.link_rounded,
-                                        size: 13,
-                                        color: c.accent,
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Flexible(
-                                        child: Text(
-                                          l10n.timerPanelStep(chainIndex + 1),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: GoogleFonts.plusJakartaSans(
-                                            color: c.accent,
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ],
-                    ],
+                    ),
+                  _TimerAdjustButton(
+                    icon: Icons.remove_rounded,
+                    semanticLabel: l10n.timerPanelRemoveMinute,
+                    onPressed: () => addTimeToRunningTimer(-60),
                   ),
-                ),
+                  _TimerAdjustButton(
+                    icon: Icons.add_rounded,
+                    semanticLabel: l10n.timerPanelAddFiveMinutes,
+                    onPressed: () => addTimeToRunningTimer(300),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(height: 16),
+            ],
+            const SizedBox(height: 12),
 
             // ── Actions ─────────────────────────────────────────
             Row(
               children: [
                 Expanded(
                   child: PrimaryButton(
-                    label: isRunning ? l10n.timerPanelPause : l10n.timerPanelStart,
-                    icon: isRunning
-                        ? Icons.pause_rounded
-                        : Icons.play_arrow_rounded,
+                    label: isRunning
+                        ? l10n.timerPanelPause
+                        : l10n.timerPanelStart,
                     onPressed: isRunning ? stopTimer : startTimer,
                   ),
                 ),
@@ -301,7 +258,6 @@ class TimerPanel extends StatelessWidget {
                 Expanded(
                   child: SecondaryButton(
                     label: l10n.timerPanelReset,
-                    icon: Icons.refresh_rounded,
                     onPressed: resetTimer,
                   ),
                 ),

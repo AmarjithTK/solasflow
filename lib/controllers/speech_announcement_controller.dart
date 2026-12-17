@@ -96,7 +96,9 @@ class SpeechAnnouncementController {
   AppSettings get _settings => _host.settings;
   bool get speechMasterOn => _settings.speechMasterOn;
   bool get clockOn => _settings.clockOn;
-  bool get clockSpeakTime => _settings.clockSpeakTime;
+  // Clock sound is now controlled by the global top-bar audio toggle
+  // (speechMasterOn); the old per-panel Sound toggle was removed.
+  bool get clockSpeakTime => true;
   bool get motivationOn => _settings.motivationOn;
   bool get timerSpeakOn => _settings.timerSpeakOn;
   bool get stopwatchSpeakOn => _settings.stopwatchSpeakOn;

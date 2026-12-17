@@ -10,6 +10,7 @@ import 'secondary_button.dart';
 import 'settings_row.dart';
 import 'section_header.dart';
 import 'shadcn_primitives.dart';
+import 'lumen_metric_card.dart';
 
 /// Redesigned Stopwatch panel — clean, minimal, time-first.
 class StopwatchPanel extends StatelessWidget {
@@ -112,77 +113,38 @@ class StopwatchPanel extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
           children: [
-            Semantics(
-              button: true,
+            LumenMetricCard(
               label: l10n.stopwatchPanelElapsed,
+              value: display,
+              semanticLabel: l10n.stopwatchPanelElapsed,
               hint: l10n.timerPanelFullscreenHint,
-              child: GestureDetector(
-                onTap: onFullscreenPressed,
-                onDoubleTap: onFullscreenImmersivePressed,
-                child: ShadcnCard(
-                  radius: 22,
-                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              l10n.stopwatchPanelElapsed,
-                              style: GoogleFonts.plusJakartaSans(
-                                color: c.textSecondary,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.2,
-                              ),
-                            ),
-                          ),
-                          if (lapCount > 0)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: c.accentLight,
-                                borderRadius: BorderRadius.circular(999),
-                                border: Border.all(
-                                  color: c.accentBorder,
-                                ),
-                              ),
-                              child: Text(
-                                l10n.stopwatchPanelLaps(lapCount),
-                                style: GoogleFonts.plusJakartaSans(
-                                  color: c.accent,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          display,
-                          style: GoogleFonts.plusJakartaSans(
-                            color: c.textPrimary,
-                            fontSize: 66,
-                            height: 0.95,
-                            letterSpacing: -2.6,
-                            fontWeight: FontWeight.w800,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ),
-                    ],
+              onTap: onFullscreenPressed,
+              onDoubleTap: onFullscreenImmersivePressed,
+            ),
+            if (lapCount > 0) ...[
+              const SizedBox(height: 10),
+              Center(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: c.accentLight,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: c.accentBorder),
+                  ),
+                  child: Text(
+                    l10n.stopwatchPanelLaps(lapCount),
+                    style: GoogleFonts.plusJakartaSans(
+                      color: c.accent,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
-            ),
+            ],
             const SizedBox(height: 12),
 
             // ── Actions ─────────────────────────────────────────
@@ -193,9 +155,6 @@ class StopwatchPanel extends StatelessWidget {
                     label: isRunning
                         ? l10n.stopwatchPanelPause
                         : l10n.stopwatchPanelStart,
-                    icon: isRunning
-                        ? Icons.pause_rounded
-                        : Icons.play_arrow_rounded,
                     onPressed: isRunning ? stopStopwatch : startStopwatch,
                   ),
                 ),
@@ -203,7 +162,6 @@ class StopwatchPanel extends StatelessWidget {
                 Expanded(
                   child: SecondaryButton(
                     label: l10n.stopwatchPanelLap,
-                    icon: Icons.flag_rounded,
                     onPressed: isRunning ? onLap : null,
                   ),
                 ),
@@ -211,7 +169,6 @@ class StopwatchPanel extends StatelessWidget {
                 Expanded(
                   child: SecondaryButton(
                     label: l10n.stopwatchPanelReset,
-                    icon: Icons.refresh_rounded,
                     onPressed: resetStopwatch,
                   ),
                 ),
