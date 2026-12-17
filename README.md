@@ -4,7 +4,7 @@
 
 > ## LINUX WINDOW — 400 × 711 MINIMUM ONLY
 >
-> **The Linux window starts at `400 × 711` and that is its minimum size (lower limit), with the 400:711 ratio at that lower-bound point.** There are no maximum-size limits and no forced centering; the window can grow and scale freely. A global aspect-ratio lock was intentionally not applied because GTK cannot scope it to the lower bound only. Updated 2026-12-17 at the user's explicit request (supersedes the earlier locked-size contract).
+> **The Linux window starts at `400 × 711` logical pixels and that is its minimum size (lower limit), with the 400:711 ratio at that lower-bound point.** There are no maximum-size limits and no forced centering; the window can grow and scale freely. A global aspect-ratio lock was intentionally not applied because GTK cannot scope it to the lower bound only. Updated 2026-12-17 at the user's explicit request (supersedes the earlier locked-size contract).
 
 ## What it does
 
@@ -106,7 +106,7 @@
 - `lib/services/settings_service.dart` — settings persistence
 - `lib/models/app_settings.dart` — settings model
 - `lib/core/pref_keys.dart` — preference keys
-- `linux/runner/my_application.cc` — Linux window sizing (**locked 400×711**, see top of README)
+- `linux/runner/my_application.cc` — Linux window sizing (**minimum 400×711 logical pixels**, see top of README)
 - `assets/audio/` — bundled local audio files
 
 ## Getting started

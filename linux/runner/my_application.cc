@@ -11,7 +11,8 @@
 
 #include <libappindicator/app-indicator.h>
 
-// The window starts at 400x711 and cannot shrink below that lower limit.
+// The window starts at 400x711 logical pixels and cannot shrink below that
+// lower limit (GTK geometry hints use DPI-independent logical pixels).
 // There is no maximum size, aspect-ratio lock, or manual positioning: the
 // window grows/resizes freely and placement is left to the compositor/user.
 
@@ -47,8 +48,8 @@ static gboolean window_hidden(MyApplication* self) {
          (!gtk_widget_get_visible(GTK_WIDGET(self->window)) || self->iconified);
 }
 
-// Minimum size only (400x711 lower limit, i.e. the 400:711 aspect at the
-// minimum point). GDK_HINT_ASPECT would constrain every resize, not just the
+// Minimum size only (400x711 logical pixel lower limit, i.e. the 400:711
+// aspect at the minimum point). GDK_HINT_ASPECT would constrain every resize, not just the
 // lower bound, so aspect locking is intentionally ignored; no maximum or
 // gravity hints are set and the window can grow and be placed freely.
 static void apply_minimum_window_size(GtkWindow* window) {
