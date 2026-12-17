@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/palette.dart' show AppColorAccess;
 
 /// Lumen secondary/outline button with centered label.
 class SecondaryButton extends StatefulWidget {
@@ -28,16 +28,17 @@ class _SecondaryButtonState extends State<SecondaryButton> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     final enabled = widget.onPressed != null;
     final height = widget.compact ? 44.0 : 52.0;
     final bg = !enabled
-        ? AppColors.beige
+        ? c.surfaceSubtle
         : _pressed
-        ? AppColors.beigeDeep
+        ? c.surfaceStrong
         : _hovered
-        ? AppColors.beige
-        : AppColors.warmWhite;
-    final fg = enabled ? AppColors.ink : AppColors.inkMuted;
+        ? c.surfaceSubtle
+        : c.surface;
+    final fg = enabled ? c.textPrimary : c.textMuted;
 
     return Semantics(
       button: true,
@@ -95,11 +96,11 @@ class _SecondaryButtonState extends State<SecondaryButton> {
                 decoration: BoxDecoration(
                   color: bg,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: c.surfaceBorder),
                   boxShadow: _focused
                       ? [
                           BoxShadow(
-                            color: AppColors.brand.withValues(alpha: 0.3),
+                            color: c.accent.withValues(alpha: 0.3),
                             blurRadius: 0,
                             spreadRadius: 3,
                           ),

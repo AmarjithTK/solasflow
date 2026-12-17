@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/palette.dart' show AppColorAccess;
 
 enum ShadcnButtonVariant { primary, secondary, outline, ghost, destructive }
 
@@ -57,10 +58,11 @@ class _ShadcnButtonState extends State<ShadcnButton> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     final enabled = widget.onPressed != null;
-    const ink = AppColors.ink;
-    const paper = AppColors.paper;
-    const muted = AppColors.inkMuted;
+    final ink = c.textPrimary;
+    final paper = c.primaryActionOn;
+    final muted = c.textMuted;
 
     late Color bg;
     late Color fg;
@@ -69,23 +71,23 @@ class _ShadcnButtonState extends State<ShadcnButton> {
     if (!enabled) {
       switch (widget.variant) {
         case ShadcnButtonVariant.primary:
-          bg = AppColors.beige;
+          bg = c.surfaceSubtle;
           fg = muted;
           border = Colors.transparent;
         case ShadcnButtonVariant.secondary:
-          bg = AppColors.beige;
+          bg = c.surfaceSubtle;
           fg = muted;
           border = Colors.transparent;
         case ShadcnButtonVariant.outline:
-          bg = AppColors.white;
+          bg = c.surface;
           fg = muted;
-          border = AppColors.border;
+          border = c.surfaceBorder;
         case ShadcnButtonVariant.ghost:
           bg = Colors.transparent;
           fg = muted;
           border = Colors.transparent;
         case ShadcnButtonVariant.destructive:
-          bg = AppColors.beige;
+          bg = c.surfaceSubtle;
           fg = muted;
           border = Colors.transparent;
       }
@@ -96,30 +98,30 @@ class _ShadcnButtonState extends State<ShadcnButton> {
               ? AppColors.brandPressed
               : _hovered
               ? AppColors.brandHover
-              : AppColors.brand;
+              : c.accent;
           fg = paper;
           border = Colors.transparent;
         case ShadcnButtonVariant.secondary:
           bg = _pressed
-              ? AppColors.beigeDeep
+              ? c.surfaceStrong
               : _hovered
-              ? AppColors.border
-              : AppColors.beige;
+              ? c.surfaceBorder
+              : c.surfaceSubtle;
           fg = ink;
           border = Colors.transparent;
         case ShadcnButtonVariant.outline:
           bg = _pressed
-              ? AppColors.border
+              ? c.surfaceBorder
               : _hovered
-              ? AppColors.beige
-              : AppColors.warmWhite;
+              ? c.surfaceSubtle
+              : c.surface;
           fg = ink;
-          border = AppColors.border;
+          border = c.surfaceBorder;
         case ShadcnButtonVariant.ghost:
           bg = _pressed
-              ? AppColors.border
+              ? c.surfaceBorder
               : _hovered
-              ? AppColors.beige
+              ? c.surfaceSubtle
               : Colors.transparent;
           fg = ink;
           border = Colors.transparent;
@@ -127,8 +129,8 @@ class _ShadcnButtonState extends State<ShadcnButton> {
           bg = _pressed
               ? AppColors.brandPressed
               : _hovered
-              ? AppColors.destructive
-              : AppColors.destructive;
+              ? c.destructive
+              : c.destructive;
           fg = paper;
           border = Colors.transparent;
       }
@@ -231,13 +233,13 @@ class _ShadcnButtonState extends State<ShadcnButton> {
                     if (enabled &&
                         widget.variant == ShadcnButtonVariant.primary)
                       BoxShadow(
-                        color: AppColors.brand.withValues(alpha: 0.2),
+                        color: c.accent.withValues(alpha: 0.2),
                         blurRadius: 14,
                         offset: const Offset(0, 5),
                       ),
                     if (_focused)
                       BoxShadow(
-                        color: AppColors.brand.withValues(alpha: 0.3),
+                        color: c.accent.withValues(alpha: 0.3),
                         blurRadius: 0,
                         spreadRadius: 3,
                       ),
@@ -279,23 +281,24 @@ class _ShadcnToggleState extends State<ShadcnToggle> {
 
   @override
   Widget build(BuildContext context) {
-    const ink = AppColors.ink;
+    final c = context.appColors;
+    final ink = c.textPrimary;
     Color bg;
     Color border;
     if (widget.active) {
       bg = _pressed
-          ? AppColors.beigeDeep
+          ? c.surfaceStrong
           : _hovered
-          ? AppColors.border
-          : AppColors.beige;
-      border = AppColors.beigeDeep;
+          ? c.surfaceBorder
+          : c.surfaceSubtle;
+      border = c.surfaceStrong;
     } else {
       bg = _pressed
-          ? AppColors.border
+          ? c.surfaceBorder
           : _hovered
-          ? AppColors.beige
+          ? c.surfaceSubtle
           : Colors.transparent;
-      border = AppColors.border;
+      border = c.surfaceBorder;
     }
 
     return Semantics(
@@ -348,7 +351,7 @@ class _ShadcnToggleState extends State<ShadcnToggle> {
                   boxShadow: _focused
                       ? [
                           BoxShadow(
-                            color: AppColors.brand.withValues(alpha: 0.28),
+                            color: c.accent.withValues(alpha: 0.28),
                             blurRadius: 0,
                             spreadRadius: 2,
                           ),
@@ -358,14 +361,14 @@ class _ShadcnToggleState extends State<ShadcnToggle> {
                 child: IconTheme.merge(
                   data: IconThemeData(
                     size: 18,
-                    color: widget.active ? ink : AppColors.inkSoft,
+                    color: widget.active ? ink : c.textSecondary,
                   ),
                   child: DefaultTextStyle.merge(
                     style: TextStyle(
                       fontFamily: GoogleFonts.plusJakartaSans().fontFamily,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: widget.active ? ink : AppColors.inkSoft,
+                      color: widget.active ? ink : c.textSecondary,
                     ),
                     child: widget.child,
                   ),
@@ -439,6 +442,7 @@ class _ShadcnSliderState extends State<ShadcnSlider> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     final enabled = widget.onChanged != null;
     final percent = (_fraction * 100).round();
 
@@ -524,7 +528,7 @@ class _ShadcnSliderState extends State<ShadcnSlider> {
                         child: Container(
                           height: 5,
                           decoration: BoxDecoration(
-                            color: AppColors.beigeDeep,
+                            color: c.surfaceStrong,
                             borderRadius: BorderRadius.circular(999),
                           ),
                         ),
@@ -536,8 +540,8 @@ class _ShadcnSliderState extends State<ShadcnSlider> {
                           height: 5,
                           decoration: BoxDecoration(
                             color: enabled
-                                ? AppColors.brand
-                                : AppColors.inkSoft,
+                                ? c.accent
+                                : c.textSecondary,
                             borderRadius: BorderRadius.circular(999),
                           ),
                         ),
@@ -554,23 +558,23 @@ class _ShadcnSliderState extends State<ShadcnSlider> {
                           width: 20,
                           height: 20,
                           decoration: BoxDecoration(
-                            color: AppColors.white,
+                            color: c.toggleThumbOn,
                             shape: BoxShape.circle,
                             border: Border.all(
                               color: enabled
-                                  ? AppColors.brand
-                                  : AppColors.inkSoft,
+                                  ? c.accent
+                                  : c.textSecondary,
                               width: 2,
                             ),
                             boxShadow: [
                               if (_hovered || _dragging || _focused)
                                 BoxShadow(
-                                  color: AppColors.brand.withValues(alpha: 0.16),
+                                  color: c.accent.withValues(alpha: 0.16),
                                   blurRadius: 0,
                                   spreadRadius: _focused ? 4 : 3,
                                 ),
                               BoxShadow(
-                                color: AppColors.espresso.withValues(alpha: 0.12),
+                                color: c.shadow.withValues(alpha: 0.12),
                                 blurRadius: 3,
                                 offset: const Offset(0, 1),
                               ),
@@ -611,11 +615,12 @@ Future<T?> showShadcnSelect<T>({
   required List<ShadcnOption<T>> options,
   String? description,
 }) {
+  final c = context.appColors;
   return showGeneralDialog<T>(
     context: context,
     barrierDismissible: true,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    barrierColor: AppColors.espresso.withValues(alpha: 0.45),
+    barrierColor: c.shadow.withValues(alpha: 0.45),
     transitionDuration: const Duration(milliseconds: 150),
     pageBuilder: (ctx, animation, secondaryAnimation) {
       return SafeArea(
@@ -628,17 +633,17 @@ Future<T?> showShadcnSelect<T>({
                 width: 380,
                 constraints: const BoxConstraints(maxHeight: 460),
                 decoration: BoxDecoration(
-                  color: AppColors.warmWhite,
+                  color: c.surface,
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: c.surfaceBorder),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.espresso.withValues(alpha: 0.14),
+                      color: c.shadow.withValues(alpha: 0.14),
                       blurRadius: 28,
                       offset: const Offset(0, 12),
                     ),
                     BoxShadow(
-                      color: AppColors.espresso.withValues(alpha: 0.06),
+                      color: c.shadow.withValues(alpha: 0.06),
                       blurRadius: 6,
                       offset: const Offset(0, 2),
                     ),
@@ -695,6 +700,7 @@ class _ShadcnSelectDialogState<T> extends State<_ShadcnSelectDialog<T>> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.escape): () {
@@ -718,7 +724,7 @@ class _ShadcnSelectDialogState<T> extends State<_ShadcnSelectDialog<T>> {
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                       letterSpacing: -0.01,
-                      color: AppColors.ink,
+                      color: c.textPrimary,
                     ),
                   ),
                   if (widget.description != null) ...[
@@ -727,14 +733,14 @@ class _ShadcnSelectDialogState<T> extends State<_ShadcnSelectDialog<T>> {
                       widget.description!,
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
-                        color: AppColors.inkSoft,
+                        color: c.textSecondary,
                       ),
                     ),
                   ],
                 ],
               ),
             ),
-            const Divider(height: 1, color: AppColors.border),
+            Divider(height: 1, color: c.surfaceBorder),
             Flexible(
               child: ListView(
                 shrinkWrap: true,
@@ -788,10 +794,11 @@ class _ShadcnSelectItemState<T> extends State<_ShadcnSelectItem<T>> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     final bg = _pressed
-        ? AppColors.border
+        ? c.surfaceBorder
         : widget.hovered
-        ? AppColors.beige
+        ? c.surfaceSubtle
         : Colors.transparent;
     return Semantics(
       button: true,
@@ -837,7 +844,7 @@ class _ShadcnSelectItemState<T> extends State<_ShadcnSelectItem<T>> {
                   color: bg,
                   borderRadius: BorderRadius.circular(12),
                   border: _focused
-                      ? Border.all(color: AppColors.beigeDeep)
+                      ? Border.all(color: c.surfaceStrong)
                       : null,
                 ),
                 child: Row(
@@ -854,7 +861,7 @@ class _ShadcnSelectItemState<T> extends State<_ShadcnSelectItem<T>> {
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.ink,
+                              color: c.textPrimary,
                             ),
                           ),
                           if (widget.option.description != null) ...[
@@ -865,7 +872,7 @@ class _ShadcnSelectItemState<T> extends State<_ShadcnSelectItem<T>> {
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 12,
-                                color: AppColors.inkSoft,
+                                color: c.textSecondary,
                               ),
                             ),
                           ],
@@ -874,10 +881,10 @@ class _ShadcnSelectItemState<T> extends State<_ShadcnSelectItem<T>> {
                     ),
                     const SizedBox(width: 10),
                     if (widget.selected)
-                      const Icon(
+                      Icon(
                         Icons.check_rounded,
                         size: 18,
-                        color: AppColors.brand,
+                        color: c.accent,
                       ),
                   ],
                 ),
@@ -896,11 +903,12 @@ Future<TimeOfDay?> showShadcnTimePicker({
   required TimeOfDay initialTime,
   required String title,
 }) {
+  final c = context.appColors;
   return showGeneralDialog<TimeOfDay>(
     context: context,
     barrierDismissible: true,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    barrierColor: AppColors.espresso.withValues(alpha: 0.45),
+    barrierColor: c.shadow.withValues(alpha: 0.45),
     transitionDuration: const Duration(milliseconds: 150),
     pageBuilder: (ctx, animation, secondaryAnimation) {
       return SafeArea(
@@ -912,17 +920,17 @@ Future<TimeOfDay?> showShadcnTimePicker({
               child: Container(
                 width: 340,
                 decoration: BoxDecoration(
-                  color: AppColors.warmWhite,
+                  color: c.surface,
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: c.surfaceBorder),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.espresso.withValues(alpha: 0.14),
+                      color: c.shadow.withValues(alpha: 0.14),
                       blurRadius: 28,
                       offset: const Offset(0, 12),
                     ),
                     BoxShadow(
-                      color: AppColors.espresso.withValues(alpha: 0.06),
+                      color: c.shadow.withValues(alpha: 0.06),
                       blurRadius: 6,
                       offset: const Offset(0, 2),
                     ),
@@ -993,6 +1001,7 @@ class _ShadcnTimePickerDialogState extends State<_ShadcnTimePickerDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.escape): () {
@@ -1016,7 +1025,7 @@ class _ShadcnTimePickerDialogState extends State<_ShadcnTimePickerDialog> {
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                         letterSpacing: -0.01,
-                        color: AppColors.ink,
+                        color: c.textPrimary,
                       ),
                     ),
                   ),
@@ -1027,14 +1036,14 @@ class _ShadcnTimePickerDialogState extends State<_ShadcnTimePickerDialog> {
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.inkSoft,
+                      color: c.textSecondary,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                 ],
               ),
             ),
-            const Divider(height: 1, color: AppColors.border),
+            Divider(height: 1, color: c.surfaceBorder),
             if (!_use24h)
               Padding(
                 padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
@@ -1083,10 +1092,10 @@ class _ShadcnTimePickerDialogState extends State<_ShadcnTimePickerDialog> {
                           : _setHour12(i + 1, _isPm),
                     ),
                   ),
-                  const VerticalDivider(
+                  VerticalDivider(
                     width: 1,
                     thickness: 1,
-                    color: AppColors.border,
+                    color: c.surfaceBorder,
                   ),
                   Expanded(
                     child: _WheelColumn(
@@ -1100,7 +1109,7 @@ class _ShadcnTimePickerDialogState extends State<_ShadcnTimePickerDialog> {
                 ],
               ),
             ),
-            const Divider(height: 1, color: AppColors.border),
+            Divider(height: 1, color: c.surfaceBorder),
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
               child: Row(
@@ -1167,6 +1176,7 @@ class _WheelColumnState extends State<_WheelColumn> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     return Column(
       children: [
         Padding(
@@ -1176,7 +1186,7 @@ class _WheelColumnState extends State<_WheelColumn> {
             style: GoogleFonts.plusJakartaSans(
               fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: AppColors.inkSoft,
+              color: c.textSecondary,
             ),
           ),
         ),
@@ -1214,9 +1224,9 @@ class _WheelColumnState extends State<_WheelColumn> {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: selected
-                            ? AppColors.brand
+                            ? c.accent
                             : hovered
-                            ? AppColors.beige
+                            ? c.surfaceSubtle
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(4),
                       ),
@@ -1228,8 +1238,8 @@ class _WheelColumnState extends State<_WheelColumn> {
                               ? FontWeight.w600
                               : FontWeight.w400,
                           color: selected
-                              ? AppColors.paper
-                              : AppColors.ink,
+                              ? c.primaryActionOn
+                              : c.textPrimary,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
@@ -1266,16 +1276,17 @@ class ShadcnCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     return Container(
       margin: margin,
       padding: padding,
       decoration: BoxDecoration(
-        color: color ?? AppColors.warmWhite,
+        color: color ?? c.surface,
         borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: borderColor ?? AppColors.border),
+        border: Border.all(color: borderColor ?? c.surfaceBorder),
         boxShadow: [
           BoxShadow(
-            color: AppColors.espresso.withValues(alpha: 0.06),
+            color: c.shadow.withValues(alpha: 0.06),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -1295,6 +1306,7 @@ class ShadcnProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     final fraction = value.isFinite ? value.clamp(0.0, 1.0) : 0.0;
     return ClipRRect(
       borderRadius: BorderRadius.circular(999),
@@ -1302,8 +1314,8 @@ class ShadcnProgress extends StatelessWidget {
         height: height,
         child: Stack(
           children: [
-            const Positioned.fill(
-              child: ColoredBox(color: AppColors.beigeDeep),
+            Positioned.fill(
+              child: ColoredBox(color: c.surfaceStrong),
             ),
             FractionallySizedBox(
               widthFactor: fraction,
@@ -1311,7 +1323,7 @@ class ShadcnProgress extends StatelessWidget {
                 duration: const Duration(milliseconds: 160),
                 curve: Curves.easeOut,
                 decoration: BoxDecoration(
-                  color: AppColors.brand,
+                  color: c.accent,
                   borderRadius: BorderRadius.circular(999),
                 ),
               ),
@@ -1387,20 +1399,21 @@ class _ShadcnTabTriggerState<T> extends State<_ShadcnTabTrigger<T>> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     final selected = widget.selected;
-    final fg = selected ? AppColors.paper : AppColors.ink;
-    final iconColor = selected ? AppColors.paper : AppColors.brand;
+    final fg = selected ? c.primaryActionOn : c.textPrimary;
+    final iconColor = selected ? c.primaryActionOn : c.accent;
     final bg = selected
         ? (_pressed
               ? AppColors.brandPressed
               : _hovered
               ? AppColors.brandHover
-              : AppColors.brand)
+              : c.accent)
         : (_pressed
-              ? AppColors.beigeDeep
+              ? c.surfaceStrong
               : _hovered
-              ? AppColors.beige
-              : AppColors.warmWhite);
+              ? c.surfaceSubtle
+              : c.surface);
 
     return Semantics(
       button: true,
@@ -1450,18 +1463,18 @@ class _ShadcnTabTriggerState<T> extends State<_ShadcnTabTrigger<T>> {
                   color: bg,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: selected ? Colors.transparent : AppColors.border,
+                    color: selected ? Colors.transparent : c.surfaceBorder,
                   ),
                   boxShadow: [
                     if (selected)
                       BoxShadow(
-                        color: AppColors.brand.withValues(alpha: 0.22),
+                        color: c.accent.withValues(alpha: 0.22),
                         blurRadius: 14,
                         offset: const Offset(0, 5),
                       ),
                     if (_focused)
                       BoxShadow(
-                        color: AppColors.brand.withValues(alpha: 0.3),
+                        color: c.accent.withValues(alpha: 0.3),
                         blurRadius: 0,
                         spreadRadius: 3,
                       ),
@@ -1569,20 +1582,21 @@ class _ShadcnToggleGroupItemState<T>
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     final active = widget.active;
     final bg = active
         ? (_pressed
               ? AppColors.brandPressed
               : _hovered
               ? AppColors.brandHover
-              : AppColors.brand)
+              : c.accent)
         : (_pressed
-              ? AppColors.beigeDeep
+              ? c.surfaceStrong
               : _hovered
-              ? AppColors.beige
-              : AppColors.warmWhite);
-    final fg = active ? AppColors.paper : AppColors.ink;
-    final iconColor = active ? AppColors.paper : AppColors.brand;
+              ? c.surfaceSubtle
+              : c.surface);
+    final fg = active ? c.primaryActionOn : c.textPrimary;
+    final iconColor = active ? c.primaryActionOn : c.accent;
 
     return Semantics(
       button: true,
@@ -1632,18 +1646,18 @@ class _ShadcnToggleGroupItemState<T>
                   color: bg,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: active ? Colors.transparent : AppColors.border,
+                    color: active ? Colors.transparent : c.surfaceBorder,
                   ),
                   boxShadow: [
                     if (active)
                       BoxShadow(
-                        color: AppColors.brand.withValues(alpha: 0.2),
+                        color: c.accent.withValues(alpha: 0.2),
                         blurRadius: 12,
                         offset: const Offset(0, 4),
                       ),
                     if (_focused)
                       BoxShadow(
-                        color: AppColors.brand.withValues(alpha: 0.3),
+                        color: c.accent.withValues(alpha: 0.3),
                         blurRadius: 0,
                         spreadRadius: 3,
                       ),

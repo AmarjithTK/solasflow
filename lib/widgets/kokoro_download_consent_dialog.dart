@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
-import '../theme/app_colors.dart';
+import '../theme/palette.dart' show AppColorAccess;
 
 class KokoroDownloadConsentDialog extends StatelessWidget {
   const KokoroDownloadConsentDialog({
@@ -15,6 +15,7 @@ class KokoroDownloadConsentDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     return AlertDialog(
       title: Text(AppLocalizations.of(context)!.kokoroDownloadTitle),
       content: Text(AppLocalizations.of(context)!.kokoroDownloadDescription),
@@ -22,7 +23,7 @@ class KokoroDownloadConsentDialog extends StatelessWidget {
         TextButton(
           onPressed: onDecline,
           style: TextButton.styleFrom(
-            foregroundColor: AppColors.inkSoft,
+            foregroundColor: c.textSecondary,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
@@ -32,8 +33,8 @@ class KokoroDownloadConsentDialog extends StatelessWidget {
         FilledButton.icon(
           onPressed: onAccept,
           style: FilledButton.styleFrom(
-            backgroundColor: AppColors.brand,
-            foregroundColor: AppColors.paper,
+            backgroundColor: c.accent,
+            foregroundColor: c.primaryActionOn,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),

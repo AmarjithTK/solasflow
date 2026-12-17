@@ -3,7 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/session_log.dart';
-import '../theme/app_colors.dart';
+import '../theme/palette.dart' show AppColorAccess;
 
 /// A card showing study/non-study totals for a single day.
 ///
@@ -34,21 +34,22 @@ class DaySummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.warmWhite,
+          color: c.surface,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: c.surfaceBorder),
           boxShadow: [
             BoxShadow(
-              color: AppColors.espresso.withValues(alpha: 0.06),
+              color: c.shadow.withValues(alpha: 0.06),
               blurRadius: 18,
               offset: const Offset(0, 6),
             ),
             BoxShadow(
-              color: AppColors.brand.withValues(alpha: 0.04),
+              color: c.accent.withValues(alpha: 0.04),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -77,7 +78,7 @@ class DaySummaryCard extends StatelessWidget {
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
                             letterSpacing: -0.2,
-                            color: AppColors.ink,
+                            color: c.textPrimary,
                           ),
                         ),
                       ),
@@ -88,16 +89,16 @@ class DaySummaryCard extends StatelessWidget {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.brandSoft,
+                          color: c.accentLight,
                           borderRadius: BorderRadius.circular(999),
-                          border: Border.all(color: AppColors.brandSoftBorder),
+                          border: Border.all(color: c.accentBorder),
                         ),
                         child: Text(
                           summary.totalFormatted,
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.brand,
+                            color: c.accent,
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
@@ -110,9 +111,9 @@ class DaySummaryCard extends StatelessWidget {
                     icon: Icons.menu_book_rounded,
                     label: AppLocalizations.of(context)!.daySummaryStudy,
                     time: summary.studyFormatted,
-                    color: AppColors.brand,
-                    tileColor: AppColors.brandSoft,
-                    tileBorderColor: AppColors.brandSoftBorder,
+                    color: c.accent,
+                    tileColor: c.accentLight,
+                    tileBorderColor: c.accentBorder,
                   ),
                   const SizedBox(height: 10),
                   // Non-study row
@@ -120,9 +121,9 @@ class DaySummaryCard extends StatelessWidget {
                     icon: Icons.hourglass_top_rounded,
                     label: AppLocalizations.of(context)!.daySummaryNonStudy,
                     time: summary.nonStudyFormatted,
-                    color: AppColors.inkSoft,
-                    tileColor: AppColors.beige,
-                    tileBorderColor: AppColors.border,
+                    color: c.textSecondary,
+                    tileColor: c.surfaceSubtle,
+                    tileBorderColor: c.surfaceBorder,
                   ),
                 ],
               ),
@@ -153,6 +154,7 @@ class _SummaryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     return Row(
       children: [
         Container(
@@ -174,7 +176,7 @@ class _SummaryRow extends StatelessWidget {
             style: GoogleFonts.plusJakartaSans(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: AppColors.inkSoft,
+              color: c.textSecondary,
             ),
           ),
         ),
@@ -184,7 +186,7 @@ class _SummaryRow extends StatelessWidget {
           style: GoogleFonts.plusJakartaSans(
             fontSize: 13,
             fontWeight: FontWeight.w700,
-            color: AppColors.ink,
+            color: c.textPrimary,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),

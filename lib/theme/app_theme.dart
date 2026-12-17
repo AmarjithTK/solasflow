@@ -12,13 +12,14 @@ class AppTheme {
   static const _radiusLg = 16.0;
   static const _radiusXl = 26.0;
 
-  static ThemeData light() => _build(AppColors.light);
+  static ThemeData light() => _build(AppColors.light, Brightness.light);
 
-  static ThemeData dark() => _build(AppColors.light);
+  static ThemeData dark() => _build(AppColors.dark, Brightness.dark);
 
-  static ThemeData _build(ColorTokens c) {
+  static ThemeData _build(ColorTokens c, Brightness brightness) {
+    final isDark = brightness == Brightness.dark;
     final colorScheme = ColorScheme(
-      brightness: Brightness.light,
+      brightness: brightness,
       primary: c.primaryAction,
       onPrimary: c.primaryActionOn,
       primaryContainer: c.accentLight,
@@ -33,15 +34,15 @@ class AppTheme {
       onTertiaryContainer: c.accent,
       error: c.destructive,
       onError: c.destructiveOn,
-      errorContainer: const Color(0xFFFDEDE9),
+      errorContainer: isDark ? const Color(0xFF4A1F1A) : const Color(0xFFFDEDE9),
       onErrorContainer: c.destructive,
       surface: c.surface,
       onSurface: c.textPrimary,
       onSurfaceVariant: c.textSecondary,
       outline: c.surfaceBorder,
       outlineVariant: c.divider,
-      shadow: AppColors.espresso,
-      scrim: AppColors.espresso,
+      shadow: c.shadow,
+      scrim: c.shadow,
       surfaceContainerLowest: c.background,
       surfaceContainerLow: c.surface,
       surfaceContainer: c.surface,
@@ -54,7 +55,7 @@ class AppTheme {
     );
 
     final baseText = GoogleFonts.plusJakartaSansTextTheme(
-      ThemeData(brightness: Brightness.light).textTheme,
+      ThemeData(brightness: brightness).textTheme,
     ).apply(
       bodyColor: c.textPrimary,
       displayColor: c.textPrimary,
@@ -155,7 +156,7 @@ class AppTheme {
     final filledButtonStyle = ButtonStyle(
       backgroundColor: stateColor(
         enabled: c.primaryAction,
-        disabled: AppColors.beigeDeep,
+        disabled: c.surfaceStrong,
         hovered: AppColors.brandHover,
         pressed: AppColors.brandPressed,
       ),
@@ -189,10 +190,10 @@ class AppTheme {
 
     final outlinedButtonStyle = ButtonStyle(
       backgroundColor: stateColor(
-        enabled: AppColors.warmWhite,
-        disabled: AppColors.beige,
-        hovered: AppColors.beige,
-        pressed: AppColors.beigeDeep,
+        enabled: c.surface,
+        disabled: c.surfaceSubtle,
+        hovered: c.surfaceSubtle,
+        pressed: c.surfaceStrong,
       ),
       foregroundColor: stateColor(
         enabled: c.textPrimary,
@@ -263,13 +264,13 @@ class AppTheme {
       foregroundColor: stateColor(
         enabled: c.textPrimary,
         disabled: c.textMuted.withValues(alpha: 0.5),
-        hovered: AppColors.brand,
+        hovered: c.accent,
       ),
       overlayColor: stateColor(
         enabled: Colors.transparent,
         disabled: Colors.transparent,
-        pressed: AppColors.brandSoft,
-        hovered: AppColors.brandSoft.withValues(alpha: 0.6),
+        pressed: c.accentLight,
+        hovered: c.accentLight.withValues(alpha: 0.6),
       ),
       backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
       surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
@@ -287,7 +288,7 @@ class AppTheme {
     return ThemeData(
       colorScheme: colorScheme,
       useMaterial3: true,
-      brightness: Brightness.light,
+      brightness: brightness,
       scaffoldBackgroundColor: c.background,
       canvasColor: c.background,
       cardColor: c.surface,
@@ -295,7 +296,7 @@ class AppTheme {
       splashFactory: NoSplash.splashFactory,
       splashColor: Colors.transparent,
       highlightColor: Colors.transparent,
-      hoverColor: AppColors.brand.withValues(alpha: 0.04),
+      hoverColor: c.accent.withValues(alpha: 0.04),
       fontFamily: GoogleFonts.plusJakartaSans().fontFamily,
       fontFamilyFallback: const ['Arial', 'sans-serif'],
       textTheme: textTheme,
@@ -304,7 +305,7 @@ class AppTheme {
         centerTitle: false,
         elevation: 0,
         scrolledUnderElevation: 0,
-        backgroundColor: AppColors.cream,
+        backgroundColor: c.background,
         foregroundColor: c.textPrimary,
         surfaceTintColor: Colors.transparent,
         toolbarHeight: 56,
@@ -367,13 +368,13 @@ class AppTheme {
         overlayColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
       sliderTheme: SliderThemeData(
-        activeTrackColor: AppColors.brand,
-        inactiveTrackColor: AppColors.beigeDeep,
-        disabledActiveTrackColor: AppColors.inkMuted,
-        disabledInactiveTrackColor: AppColors.beigeDeep,
-        thumbColor: AppColors.white,
-        disabledThumbColor: AppColors.paper,
-        overlayColor: AppColors.brand.withValues(alpha: 0.1),
+        activeTrackColor: c.accent,
+        inactiveTrackColor: c.surfaceStrong,
+        disabledActiveTrackColor: c.textMuted,
+        disabledInactiveTrackColor: c.surfaceStrong,
+        thumbColor: c.primaryActionOn,
+        disabledThumbColor: c.textMuted,
+        overlayColor: c.accent.withValues(alpha: 0.1),
         trackHeight: 5,
         thumbShape: const RoundSliderThumbShape(
           enabledThumbRadius: 9,
@@ -407,10 +408,10 @@ class AppTheme {
       ),
       iconButtonTheme: IconButtonThemeData(style: iconButtonStyle),
       popupMenuTheme: PopupMenuThemeData(
-        color: AppColors.warmWhite,
+        color: c.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 10,
-        shadowColor: AppColors.espresso.withValues(alpha: 0.16),
+        shadowColor: c.shadow.withValues(alpha: 0.16),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(_radiusLg),
           side: BorderSide(color: c.surfaceBorder),
@@ -432,7 +433,7 @@ class AppTheme {
         backgroundColor: c.surface,
         surfaceTintColor: Colors.transparent,
         modalBackgroundColor: c.surface,
-        modalBarrierColor: AppColors.espresso.withValues(alpha: 0.38),
+        modalBarrierColor: c.shadow.withValues(alpha: 0.45),
         elevation: 0,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(_radiusXl)),
@@ -445,8 +446,8 @@ class AppTheme {
         backgroundColor: c.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 18,
-        shadowColor: AppColors.espresso.withValues(alpha: 0.2),
-        barrierColor: AppColors.espresso.withValues(alpha: 0.38),
+        shadowColor: c.shadow.withValues(alpha: 0.35),
+        barrierColor: c.shadow.withValues(alpha: 0.5),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(_radiusXl),
           side: BorderSide(color: c.surfaceBorder),
@@ -467,7 +468,7 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.beige,
+        fillColor: c.surfaceSubtle,
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
@@ -483,34 +484,34 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.brand, width: 1.5),
+          borderSide: BorderSide(color: c.accent, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.destructive, width: 1.2),
+          borderSide: BorderSide(color: c.destructive, width: 1.2),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.destructive, width: 1.5),
+          borderSide: BorderSide(color: c.destructive, width: 1.5),
         ),
         labelStyle: GoogleFonts.plusJakartaSans(
           fontSize: 14,
-          color: AppColors.inkSoft,
+          color: c.textSecondary,
         ),
         floatingLabelStyle: GoogleFonts.plusJakartaSans(
           fontSize: 13,
-          color: AppColors.brand,
+          color: c.accent,
         ),
         hintStyle: GoogleFonts.plusJakartaSans(
           fontSize: 14,
-          color: AppColors.inkMuted,
+          color: c.textMuted,
         ),
         errorStyle: GoogleFonts.plusJakartaSans(
           fontSize: 12,
-          color: AppColors.destructive,
+          color: c.destructive,
         ),
-        prefixIconColor: AppColors.inkSoft,
-        suffixIconColor: AppColors.inkSoft,
+        prefixIconColor: c.textSecondary,
+        suffixIconColor: c.textSecondary,
       ),
       listTileTheme: ListTileThemeData(
         contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -519,39 +520,39 @@ class AppTheme {
         titleTextStyle: GoogleFonts.plusJakartaSans(
           fontSize: 14,
           fontWeight: FontWeight.w600,
-          color: AppColors.ink,
+          color: c.textPrimary,
         ),
         subtitleTextStyle: GoogleFonts.plusJakartaSans(
           fontSize: 12,
           fontWeight: FontWeight.w500,
-          color: AppColors.inkSoft,
+          color: c.textSecondary,
         ),
         leadingAndTrailingTextStyle: GoogleFonts.plusJakartaSans(
           fontSize: 13,
           fontWeight: FontWeight.w500,
-          color: AppColors.inkSoft,
+          color: c.textSecondary,
         ),
-        iconColor: AppColors.inkSoft,
-        textColor: AppColors.ink,
+        iconColor: c.textSecondary,
+        textColor: c.textPrimary,
       ),
       expansionTileTheme: ExpansionTileThemeData(
         shape: const RoundedRectangleBorder(side: BorderSide.none),
         collapsedShape: const RoundedRectangleBorder(side: BorderSide.none),
         tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 0),
         childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
-        iconColor: AppColors.inkSoft,
-        collapsedIconColor: AppColors.inkSoft,
-        textColor: AppColors.ink,
-        collapsedTextColor: AppColors.ink,
+        iconColor: c.textSecondary,
+        collapsedIconColor: c.textSecondary,
+        textColor: c.textPrimary,
+        collapsedTextColor: c.textPrimary,
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: AppColors.ink,
+        backgroundColor: c.textPrimary,
         contentTextStyle: GoogleFonts.plusJakartaSans(
           fontSize: 14,
           fontWeight: FontWeight.w500,
-          color: AppColors.paper,
+          color: c.background,
         ),
-        actionTextColor: AppColors.brand,
+        actionTextColor: c.accent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
         ),
@@ -561,41 +562,41 @@ class AppTheme {
       ),
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(
-          color: AppColors.ink,
+          color: c.textPrimary,
           borderRadius: BorderRadius.circular(10),
         ),
         textStyle: GoogleFonts.plusJakartaSans(
           fontSize: 12,
           fontWeight: FontWeight.w500,
-          color: AppColors.paper,
+          color: c.background,
         ),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
-        color: AppColors.brand,
-        linearTrackColor: AppColors.beigeDeep,
-        circularTrackColor: AppColors.beigeDeep,
+        color: c.accent,
+        linearTrackColor: c.surfaceStrong,
+        circularTrackColor: c.surfaceStrong,
       ),
       radioTheme: RadioThemeData(
         fillColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) return AppColors.brand;
-          return AppColors.inkMuted;
+          if (states.contains(WidgetState.selected)) return c.accent;
+          return c.textMuted;
         }),
       ),
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) return AppColors.brand;
+          if (states.contains(WidgetState.selected)) return c.accent;
           return Colors.transparent;
         }),
-        checkColor: const WidgetStatePropertyAll(AppColors.paper),
-        side: const BorderSide(color: AppColors.border, width: 1.5),
+        checkColor: WidgetStatePropertyAll(c.primaryActionOn),
+        side: BorderSide(color: c.surfaceBorder, width: 1.5),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(6),
         ),
       ),
       scrollbarTheme: ScrollbarThemeData(
         thumbColor: WidgetStatePropertyAll(
-          AppColors.inkMuted.withValues(alpha: 0.5),
+          c.textMuted.withValues(alpha: 0.5),
         ),
         radius: const Radius.circular(999),
         thickness: const WidgetStatePropertyAll(6),

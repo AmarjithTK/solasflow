@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/palette.dart' show AppColorAccess;
 
 /// Lumen primary button — brand-orange rounded button with centered label.
 class PrimaryButton extends StatefulWidget {
@@ -28,16 +29,17 @@ class _PrimaryButtonState extends State<PrimaryButton> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     final enabled = widget.onPressed != null;
     final height = widget.compact ? 44.0 : 52.0;
     final bg = !enabled
-        ? AppColors.beige
+        ? c.surfaceSubtle
         : _pressed
         ? AppColors.brandPressed
         : _hovered
         ? AppColors.brandHover
-        : AppColors.brand;
-    final fg = enabled ? AppColors.paper : AppColors.inkMuted;
+        : c.primaryAction;
+    final fg = enabled ? c.primaryActionOn : c.textMuted;
 
     return Semantics(
       button: true,
@@ -98,13 +100,13 @@ class _PrimaryButtonState extends State<PrimaryButton> {
                   boxShadow: [
                     if (enabled && !_pressed)
                       BoxShadow(
-                        color: AppColors.brand.withValues(alpha: 0.22),
+                        color: c.accent.withValues(alpha: 0.22),
                         blurRadius: 16,
                         offset: const Offset(0, 6),
                       ),
                     if (_focused)
                       BoxShadow(
-                        color: AppColors.brand.withValues(alpha: 0.35),
+                        color: c.accent.withValues(alpha: 0.35),
                         blurRadius: 0,
                         spreadRadius: 3,
                       ),

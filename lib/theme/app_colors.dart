@@ -29,13 +29,14 @@ class AppColors {
   static const Color destructive = Color(0xFFD24C3C);
 
   static const ColorTokens light = _light;
-  static const ColorTokens dark = _light;
+  static const ColorTokens dark = _dark;
 
   static const ColorTokens _light = ColorTokens(
     background: cream,
     surface: warmWhite,
     surfaceBorder: border,
     surfaceSubtle: beige,
+    surfaceStrong: beigeDeep,
     textPrimary: ink,
     textSecondary: inkSoft,
     textMuted: inkMuted,
@@ -56,6 +57,36 @@ class AppColors {
     toggleTrackOn: brand,
     toggleThumbOn: paper,
     sheetDragHandle: Color(0xFFCDBFB2),
+    shadow: espresso,
+  );
+
+  static const ColorTokens _dark = ColorTokens(
+    background: Color(0xFF14100E),
+    surface: Color(0xFF211915),
+    surfaceBorder: Color(0xFF3A2D26),
+    surfaceSubtle: Color(0xFF2A201B),
+    surfaceStrong: Color(0xFF352921),
+    textPrimary: Color(0xFFFBF2E9),
+    textSecondary: Color(0xFFC9B9AA),
+    textMuted: Color(0xFF8F7E70),
+    accent: Color(0xFFF27D47),
+    accentLight: Color(0xFF3A2418),
+    accentBorder: Color(0xFF6A3E26),
+    primaryAction: brand,
+    primaryActionOn: Color(0xFFFFF9F4),
+    destructive: Color(0xFFF07566),
+    destructiveOn: Color(0xFFFFF9F4),
+    divider: Color(0xFF332720),
+    chipBorder: Color(0xFF44352C),
+    navBackground: Color(0xFF1C1512),
+    navActive: Color(0xFFF27D47),
+    navInactive: Color(0xFF9C8B7D),
+    toggleTrackOff: Color(0xFF4A3C33),
+    toggleThumbOff: Color(0xFFFBF2E9),
+    toggleTrackOn: brand,
+    toggleThumbOn: Color(0xFFFFF9F4),
+    sheetDragHandle: Color(0xFF6F5A4C),
+    shadow: Color(0xFF000000),
   );
 }
 
@@ -66,6 +97,7 @@ class ColorTokens {
     required this.surface,
     required this.surfaceBorder,
     required this.surfaceSubtle,
+    required this.surfaceStrong,
     required this.textPrimary,
     required this.textSecondary,
     required this.textMuted,
@@ -86,12 +118,14 @@ class ColorTokens {
     required this.toggleTrackOn,
     required this.toggleThumbOn,
     required this.sheetDragHandle,
+    required this.shadow,
   });
 
   final Color background;
   final Color surface;
   final Color surfaceBorder;
   final Color surfaceSubtle;
+  final Color surfaceStrong;
   final Color textPrimary;
   final Color textSecondary;
   final Color textMuted;
@@ -112,4 +146,5 @@ class ColorTokens {
   final Color toggleTrackOn;
   final Color toggleThumbOn;
   final Color sheetDragHandle;
+  final Color shadow;
 }

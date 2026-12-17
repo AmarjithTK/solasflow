@@ -275,7 +275,8 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
   Widget _buildTimerLikeDisplay(
     Color fg,
     Color surface,
-    Color outline, {
+    Color outline,
+    Color shadow, {
     required String value,
   }) {
     final timerParts = _splitTimer(value);
@@ -359,7 +360,7 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
                 border: Border.all(color: outline, width: 1),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.espresso.withValues(alpha: 0.06),
+                    color: shadow.withValues(alpha: 0.24),
                     blurRadius: 16,
                     offset: const Offset(0, 6),
                   ),
@@ -427,15 +428,16 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
     required Color fg,
     required Color primary,
     required Color onPrimary,
+    required Color surface,
     required Color outline,
     required IconData icon,
     required String label,
     required bool selected,
     required VoidCallback onTap,
   }) {
-    final bg = selected ? primary : AppColors.warmWhite;
+    final bg = selected ? primary : surface;
     final contentFg = selected ? onPrimary : fg;
-    final iconFg = selected ? onPrimary : AppColors.brand;
+    final iconFg = selected ? onPrimary : primary;
     return Semantics(
       button: true,
       selected: selected,
@@ -489,6 +491,7 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
     Color fg,
     Color primary,
     Color onPrimary,
+    Color surface,
     Color outline,
   ) {
     final bool isTimer = _mode == FullscreenFocusMode.timer;
@@ -501,7 +504,7 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
       bool isPrimary = false,
     }) {
       final btnFg = isPrimary ? onPrimary : fg;
-      final bg = isPrimary ? primary : AppColors.warmWhite;
+      final bg = isPrimary ? primary : surface;
       return Expanded(
         child: DecoratedBox(
           decoration: BoxDecoration(
@@ -607,7 +610,8 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    // Use AppColors tokens directly for consistent fullscreen theming
+    // Fullscreen theme is controlled by its own persisted toggle and is
+    // independent of the app-wide theme mode.
     final c = _darkTheme ? AppColors.dark : AppColors.light;
     final bg = c.background;
     final fg = c.textPrimary;
@@ -617,6 +621,7 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
     final primary = c.accent;
     final onPrimary = c.primaryActionOn;
     final accentBorder = c.accentBorder;
+    final shadow = c.shadow;
 
     final showActionButtons =
         _mode == FullscreenFocusMode.timer ||
@@ -625,6 +630,7 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
     return Scaffold(
       backgroundColor: bg,
       body: LumenBackdrop(
+        dark: _darkTheme,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: _onScreenTap,
@@ -655,15 +661,15 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
                           boxShadow: _showControls
                               ? [
                                   BoxShadow(
-                                    color: AppColors.espresso.withValues(
-                                      alpha: 0.10,
+                                    color: shadow.withValues(
+                                      alpha: _darkTheme ? 0.42 : 0.10,
                                     ),
                                     blurRadius: 32,
                                     offset: const Offset(0, 14),
                                   ),
                                   BoxShadow(
-                                    color: AppColors.espresso.withValues(
-                                      alpha: 0.04,
+                                    color: shadow.withValues(
+                                      alpha: _darkTheme ? 0.24 : 0.04,
                                     ),
                                     blurRadius: 8,
                                     offset: const Offset(0, 2),
@@ -683,12 +689,14 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
                                         fg,
                                         surface,
                                         outline,
+                                        shadow,
                                         value: _timerText,
                                       )
                                     : _buildTimerLikeDisplay(
                                         fg,
                                         surface,
                                         outline,
+                                        shadow,
                                         value: _stopwatchText,
                                       )),
                         ),
@@ -743,6 +751,7 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
                                       fg: fg,
                                       primary: primary,
                                       onPrimary: onPrimary,
+                                      surface: surface,
                                       outline: outline,
                                       icon: Icons.lock_clock_rounded,
                                       label: l10n.focusViewAwake,
@@ -763,6 +772,7 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
                                       fg: fg,
                                       primary: primary,
                                       onPrimary: onPrimary,
+                                      surface: surface,
                                       outline: outline,
                                       icon: Icons.access_time_rounded,
                                       label: l10n.focusViewClock,
@@ -780,6 +790,7 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
                                         fg: fg,
                                         primary: primary,
                                         onPrimary: onPrimary,
+                                        surface: surface,
                                         outline: outline,
                                         icon: Icons.format_size_rounded,
                                         label:
@@ -837,7 +848,7 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
                                         style: IconButton.styleFrom(
                                           backgroundColor: _dimBrightness
                                               ? primary
-                                              : AppColors.warmWhite,
+                                              : surface,
                                           foregroundColor: _dimBrightness
                                               ? onPrimary
                                               : fg,
@@ -875,7 +886,7 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
                                       style: IconButton.styleFrom(
                                         backgroundColor: _forceLandscape
                                             ? primary
-                                            : AppColors.warmWhite,
+                                            : surface,
                                         foregroundColor: _forceLandscape
                                             ? onPrimary
                                             : fg,
@@ -914,6 +925,7 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
                           fg,
                           primary,
                           onPrimary,
+                          surface,
                           outline,
                         ),
                         const SizedBox(height: 14),

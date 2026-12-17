@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../l10n/app_localizations.dart';
-import '../theme/app_colors.dart';
+import '../theme/palette.dart' show AppColorAccess;
 import 'lumen_backdrop.dart';
 import 'shadcn_primitives.dart';
 
@@ -189,6 +189,7 @@ class _DriveModeViewState extends State<DriveModeView> {
   );
 
   Widget _display(AppLocalizations l10n) {
+    final c = context.appColors;
     final text = switch (_mode) {
       DriveMode.clock => _clockText,
       DriveMode.timer => _timerText,
@@ -212,7 +213,7 @@ class _DriveModeViewState extends State<DriveModeView> {
             Text(
               label,
               style: GoogleFonts.plusJakartaSans(
-                color: AppColors.inkSoft,
+                color: c.textSecondary,
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.2,
@@ -230,7 +231,7 @@ class _DriveModeViewState extends State<DriveModeView> {
                       text,
                       maxLines: 1,
                       style: GoogleFonts.plusJakartaSans(
-                        color: AppColors.ink,
+                        color: c.textPrimary,
                         fontSize: 112,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -4,
@@ -247,7 +248,7 @@ class _DriveModeViewState extends State<DriveModeView> {
             Text(
               status,
               style: GoogleFonts.plusJakartaSans(
-                color: _running ? AppColors.brand : AppColors.inkSoft,
+                color: _running ? c.accent : c.textSecondary,
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
               ),
@@ -336,9 +337,10 @@ class _DriveModeViewState extends State<DriveModeView> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     final l10n = AppLocalizations.of(context)!;
     return Material(
-      color: AppColors.cream,
+      color: c.background,
       child: LumenBackdrop(
         child: SafeArea(
           child: LayoutBuilder(
@@ -364,7 +366,7 @@ class _DriveModeViewState extends State<DriveModeView> {
                               : Text(
                                   l10n.driveModeTitle,
                                   style: GoogleFonts.plusJakartaSans(
-                                    color: AppColors.ink,
+                                    color: c.textPrimary,
                                     fontSize: 18,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: -0.3,

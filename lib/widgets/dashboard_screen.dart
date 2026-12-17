@@ -6,7 +6,7 @@ import '../l10n/app_localizations.dart';
 
 import '../models/session_log.dart';
 import '../services/session_log_service.dart';
-import '../theme/app_colors.dart';
+import '../theme/palette.dart' show AppColorAccess;
 import 'day_summary_card.dart';
 import 'lumen_backdrop.dart';
 import 'shadcn_primitives.dart';
@@ -66,16 +66,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _warmBackButton(BuildContext context) {
+    final c = context.appColors;
     return Padding(
       padding: const EdgeInsets.all(8),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: AppColors.warmWhite,
+          color: c.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: c.surfaceBorder),
           boxShadow: [
             BoxShadow(
-              color: AppColors.espresso.withValues(alpha: 0.06),
+              color: c.shadow.withValues(alpha: 0.06),
               blurRadius: 10,
               offset: const Offset(0, 3),
             ),
@@ -87,13 +88,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () => Navigator.of(context).maybePop(),
-            child: const SizedBox(
+            child: SizedBox(
               width: 40,
               height: 40,
               child: Icon(
                 Icons.arrow_back_rounded,
                 size: 20,
-                color: AppColors.ink,
+                color: c.textPrimary,
               ),
             ),
           ),
@@ -104,6 +105,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     final l10n = AppLocalizations.of(context)!;
     final canPop = Navigator.of(context).canPop();
     return LumenBackdrop(
@@ -124,7 +126,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               fontSize: 17,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.2,
-              color: AppColors.ink,
+              color: c.textPrimary,
             ),
           ),
         ),
@@ -143,15 +145,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             width: 52,
                             height: 52,
                             decoration: BoxDecoration(
-                              color: AppColors.brandSoft,
+                              color: c.accentLight,
                               borderRadius: BorderRadius.circular(16),
                               border: Border.all(
-                                color: AppColors.brandSoftBorder,
+                                color: c.accentBorder,
                               ),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.error_outline_rounded,
-                              color: AppColors.brand,
+                              color: c.accent,
                               size: 24,
                             ),
                           ),
@@ -160,7 +162,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             _loadError!,
                             textAlign: TextAlign.center,
                             style: GoogleFonts.plusJakartaSans(
-                              color: AppColors.inkSoft,
+                              color: c.textSecondary,
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
                               height: 1.4,
@@ -183,9 +185,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                   )
                 : _loading
-                ? const Center(
+                ? Center(
                     child: CircularProgressIndicator(
-                      color: AppColors.brand,
+                      color: c.accent,
                       strokeWidth: 3,
                     ),
                   )
@@ -197,7 +199,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         l10n.dashboardNoSessions,
                         textAlign: TextAlign.center,
                         style: GoogleFonts.plusJakartaSans(
-                          color: AppColors.inkSoft,
+                          color: c.textSecondary,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                           height: 1.45,

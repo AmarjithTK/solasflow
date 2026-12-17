@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/palette.dart' show AppColorAccess;
 
 /// Lumen Switch: orange when on, warm beige track when off, white thumb.
 class ShadcnSwitch extends StatefulWidget {
@@ -32,23 +33,24 @@ class _ShadcnSwitchState extends State<ShadcnSwitch> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     final enabled = widget.onChanged != null;
     final value = widget.value;
 
     final trackColor = !enabled
-        ? AppColors.beige
+        ? c.surfaceSubtle
         : value
         ? (_pressed
               ? AppColors.brandPressed
               : _hovered
               ? AppColors.brandHover
-              : AppColors.brand)
+              : c.toggleTrackOn)
         : (_pressed
-              ? AppColors.beigeDeep
+              ? c.surfaceBorder
               : _hovered
-              ? AppColors.beigeDeep
-              : AppColors.beigeDeep);
-    final thumbColor = !enabled ? AppColors.inkMuted : AppColors.white;
+              ? c.surfaceBorder
+              : c.toggleTrackOff);
+    final thumbColor = !enabled ? c.textMuted : c.toggleThumbOn;
 
     return Semantics(
       button: true,
@@ -112,15 +114,13 @@ class _ShadcnSwitchState extends State<ShadcnSwitch> {
                       color: trackColor,
                       borderRadius: BorderRadius.circular(999),
                       border: Border.all(
-                        color: value
-                            ? Colors.transparent
-                            : AppColors.border,
+                        color: value ? Colors.transparent : c.surfaceBorder,
                         width: 1,
                       ),
                       boxShadow: _focused
                           ? [
                               BoxShadow(
-                                color: AppColors.brand.withValues(alpha: 0.3),
+                                color: c.accent.withValues(alpha: 0.3),
                                 blurRadius: 0,
                                 spreadRadius: 3,
                               ),
@@ -141,7 +141,7 @@ class _ShadcnSwitchState extends State<ShadcnSwitch> {
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.espresso.withValues(alpha: 0.12),
+                              color: c.shadow.withValues(alpha: 0.3),
                               blurRadius: 4,
                               offset: const Offset(0, 1),
                             ),

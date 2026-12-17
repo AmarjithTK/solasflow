@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../l10n/app_localizations.dart';
-import '../theme/app_colors.dart';
+import '../theme/palette.dart' show AppColorAccess;
 
 class HelpPanel extends StatelessWidget {
   final bool muteSpeechAfterMidnight;
@@ -24,17 +24,18 @@ class HelpPanel extends StatelessWidget {
     String title,
     String subtitle,
   ) {
+    final c = context.appColors;
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(top: 10),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       decoration: BoxDecoration(
-        color: AppColors.warmWhite,
+        color: c.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: c.surfaceBorder),
         boxShadow: [
           BoxShadow(
-            color: AppColors.espresso.withValues(alpha: 0.05),
+            color: c.shadow.withValues(alpha: 0.05),
             blurRadius: 14,
             offset: const Offset(0, 5),
           ),
@@ -48,11 +49,11 @@ class HelpPanel extends StatelessWidget {
             height: 26,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.brand,
+              color: c.accent,
               borderRadius: BorderRadius.circular(9),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.brand.withValues(alpha: 0.22),
+                  color: c.accent.withValues(alpha: 0.22),
                   blurRadius: 10,
                   offset: const Offset(0, 3),
                 ),
@@ -61,7 +62,7 @@ class HelpPanel extends StatelessWidget {
             child: Text(
               '$index',
               style: GoogleFonts.plusJakartaSans(
-                color: AppColors.paper,
+                color: c.primaryActionOn,
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 height: 1,
@@ -76,7 +77,7 @@ class HelpPanel extends StatelessWidget {
                 Text(
                   title,
                   style: GoogleFonts.plusJakartaSans(
-                    color: AppColors.ink,
+                    color: c.textPrimary,
                     fontWeight: FontWeight.w700,
                     fontSize: 13,
                     letterSpacing: -0.1,
@@ -86,7 +87,7 @@ class HelpPanel extends StatelessWidget {
                 Text(
                   subtitle,
                   style: GoogleFonts.plusJakartaSans(
-                    color: AppColors.inkSoft,
+                    color: c.textSecondary,
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                     height: 1.45,
@@ -106,16 +107,17 @@ class HelpPanel extends StatelessWidget {
     required List<String> points,
     bool initiallyExpanded = false,
   }) {
+    final c = context.appColors;
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(top: 10),
       decoration: BoxDecoration(
-        color: AppColors.warmWhite,
+        color: c.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: c.surfaceBorder),
         boxShadow: [
           BoxShadow(
-            color: AppColors.espresso.withValues(alpha: 0.05),
+            color: c.shadow.withValues(alpha: 0.05),
             blurRadius: 14,
             offset: const Offset(0, 5),
           ),
@@ -131,12 +133,12 @@ class HelpPanel extends StatelessWidget {
           collapsedBackgroundColor: Colors.transparent,
           tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
           childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
-          iconColor: AppColors.brand,
-          collapsedIconColor: AppColors.inkSoft,
+          iconColor: c.accent,
+          collapsedIconColor: c.textSecondary,
           title: Text(
             title,
             style: GoogleFonts.plusJakartaSans(
-              color: AppColors.ink,
+              color: c.textPrimary,
               fontWeight: FontWeight.w700,
               fontSize: 13,
               letterSpacing: -0.1,
@@ -154,7 +156,7 @@ class HelpPanel extends StatelessWidget {
                         child: Icon(
                           Icons.check_circle_rounded,
                           size: 14,
-                          color: AppColors.brand,
+                          color: c.accent,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -162,7 +164,7 @@ class HelpPanel extends StatelessWidget {
                         child: Text(
                           text,
                           style: GoogleFonts.plusJakartaSans(
-                            color: AppColors.inkSoft,
+                            color: c.textSecondary,
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
                             height: 1.45,
@@ -181,6 +183,7 @@ class HelpPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     final l10n = AppLocalizations.of(context)!;
     final range = '$sleepStartLabel → $sleepEndLabel';
     final sleepModeStatus = !muteSpeechAfterMidnight
@@ -197,16 +200,16 @@ class HelpPanel extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [AppColors.brandSoft, AppColors.warmWhite],
+              colors: [c.accentLight, c.surface],
             ),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.brandSoftBorder),
+            border: Border.all(color: c.accentBorder),
             boxShadow: [
               BoxShadow(
-                color: AppColors.brand.withValues(alpha: 0.08),
+                color: c.accent.withValues(alpha: 0.08),
                 blurRadius: 18,
                 offset: const Offset(0, 6),
               ),
@@ -218,13 +221,13 @@ class HelpPanel extends StatelessWidget {
                 width: 34,
                 height: 34,
                 decoration: BoxDecoration(
-                  color: AppColors.brand.withValues(alpha: 0.14),
+                  color: c.accent.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.info_outline_rounded,
                   size: 18,
-                  color: AppColors.brand,
+                  color: c.accent,
                 ),
               ),
               const SizedBox(width: 12),
@@ -235,7 +238,7 @@ class HelpPanel extends StatelessWidget {
                     Text(
                       sleepModeStatus,
                       style: GoogleFonts.plusJakartaSans(
-                        color: AppColors.ink,
+                        color: c.textPrimary,
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                       ),
@@ -245,7 +248,7 @@ class HelpPanel extends StatelessWidget {
                       Text(
                         l10n.helpPanelCurrentRange(range),
                         style: GoogleFonts.plusJakartaSans(
-                          color: AppColors.inkSoft,
+                          color: c.textSecondary,
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
                         ),
@@ -261,7 +264,7 @@ class HelpPanel extends StatelessWidget {
         Text(
           l10n.helpPanelQuickStart,
           style: GoogleFonts.plusJakartaSans(
-            color: AppColors.ink,
+            color: c.textPrimary,
             fontWeight: FontWeight.w700,
             fontSize: 14,
             letterSpacing: -0.1,
@@ -290,7 +293,7 @@ class HelpPanel extends StatelessWidget {
         Text(
           l10n.helpPanelFaq,
           style: GoogleFonts.plusJakartaSans(
-            color: AppColors.ink,
+            color: c.textPrimary,
             fontWeight: FontWeight.w700,
             fontSize: 14,
             letterSpacing: -0.1,

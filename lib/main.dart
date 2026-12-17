@@ -75,6 +75,7 @@ import 'core/safe_preference_reads.dart';
 import 'providers/app_state.dart';
 import 'theme/app_theme.dart';
 import 'theme/app_colors.dart';
+import 'theme/palette.dart' show AppColorAccess;
 
 import 'l10n/app_localizations.dart';
 import 'models/app_settings.dart';
@@ -2402,7 +2403,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
                                 const SizedBox(height: 16),
                                 Text(
                                   _appLocalizations.mainStartPresetTimer,
-                                  style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, fontSize: 13, color: AppColors.inkSoft),
+                                  style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700, fontSize: 13, color: context.appColors.textSecondary),
                                 ),
                                 const SizedBox(height: 10),
                                 GridView.builder(
@@ -2494,11 +2495,12 @@ class _MainScreenState extends ConsumerState<MainScreen>
   }
 
   Future<int?> _showFullscreenTimerFinishedDialog() {
+    final c = context.appColors;
     return showDialog<int>(
       context: context,
       useRootNavigator: true,
       barrierDismissible: true,
-      barrierColor: AppColors.espresso.withValues(alpha: 0.42),
+      barrierColor: c.shadow.withValues(alpha: 0.5),
       builder: (dialogContext) {
 
         Widget presetButton(int mins) {
@@ -2511,7 +2513,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
         }
 
         return Dialog.fullscreen(
-          backgroundColor: AppColors.cream,
+          backgroundColor: c.background,
           child: SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
@@ -2522,8 +2524,8 @@ class _MainScreenState extends ConsumerState<MainScreen>
                       IconButton.filledTonal(
                         onPressed: () => Navigator.of(dialogContext).pop(),
                         style: IconButton.styleFrom(
-                          backgroundColor: AppColors.brandSoft,
-                          foregroundColor: AppColors.brand,
+                          backgroundColor: c.accentLight,
+                          foregroundColor: c.accent,
                           shape: const CircleBorder(),
                           minimumSize: const Size(44, 44),
                           fixedSize: const Size(44, 44),
@@ -2535,7 +2537,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
                       Text(
                         _appLocalizations.mainTimerFinishedTitle,
                         style: TextStyle(
-                          color: AppColors.ink,
+                          color: c.textPrimary,
                           fontSize: 20,
                           fontWeight: FontWeight.w800,
                         ),
@@ -2564,7 +2566,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
                     child: Text(
                       _appLocalizations.mainStartPresetTimer,
                       style: TextStyle(
-                        color: AppColors.ink,
+                        color: c.textPrimary,
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                         letterSpacing: -0.1,
@@ -2948,8 +2950,9 @@ class _MainScreenState extends ConsumerState<MainScreen>
   }
 
   Widget _buildHelpTab() {
+    final c = context.appColors;
     return Scaffold(
-      backgroundColor: AppColors.cream,
+      backgroundColor: c.background,
       body: LumenBackdrop(
         child: SafeArea(
           child: Column(
@@ -2961,11 +2964,11 @@ class _MainScreenState extends ConsumerState<MainScreen>
                     IconButton(
                       onPressed: () => Navigator.of(context).maybePop(),
                       style: IconButton.styleFrom(
-                        backgroundColor: AppColors.warmWhite,
-                        foregroundColor: AppColors.ink,
+                        backgroundColor: c.surface,
+                        foregroundColor: c.textPrimary,
                         fixedSize: const Size(40, 40),
                         shape: const CircleBorder(),
-                        side: const BorderSide(color: AppColors.border),
+                        side: BorderSide(color: c.surfaceBorder),
                       ),
                       icon: const Icon(Icons.arrow_back_rounded, size: 19),
                     ),
@@ -2973,7 +2976,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
                     Text(
                       AppLocalizations.of(context)?.helpTitle ?? 'Help / Working',
                       style: GoogleFonts.plusJakartaSans(
-                        color: AppColors.ink,
+                        color: c.textPrimary,
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.3,
@@ -3214,6 +3217,8 @@ class _MainScreenState extends ConsumerState<MainScreen>
 
   Widget _buildTopHeader(BuildContext context) {
     final l10n = _appLocalizations;
+    final c = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 12, 4),
       child: SizedBox(
@@ -3238,17 +3243,17 @@ class _MainScreenState extends ConsumerState<MainScreen>
                   ),
                 ],
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.wb_sunny_rounded,
                 size: 18,
-                color: AppColors.paper,
+                color: c.primaryActionOn,
               ),
             ),
             const SizedBox(width: 8),
             Text(
               'SolasFlow.',
               style: GoogleFonts.plusJakartaSans(
-                color: AppColors.ink,
+                color: c.textPrimary,
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.7,
@@ -3259,15 +3264,19 @@ class _MainScreenState extends ConsumerState<MainScreen>
               height: 44,
               padding: const EdgeInsets.symmetric(horizontal: 3),
               decoration: BoxDecoration(
-                color: AppColors.white.withValues(alpha: 0.5),
+                color: isDark
+                    ? c.surface.withValues(alpha: 0.72)
+                    : AppColors.white.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(999),
                 border: Border.all(
-                  color: AppColors.white.withValues(alpha: 0.8),
+                  color: isDark
+                      ? c.surfaceBorder
+                      : AppColors.white.withValues(alpha: 0.8),
                   width: 1.1,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.espresso.withValues(alpha: 0.08),
+                    color: c.shadow.withValues(alpha: isDark ? 0.3 : 0.08),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),
@@ -3307,11 +3316,11 @@ class _MainScreenState extends ConsumerState<MainScreen>
                               unawaited(_setSpeechMaster(!speechMasterOn)),
                           style: IconButton.styleFrom(
                             backgroundColor: speechMasterOn
-                                ? AppColors.brand
-                                : AppColors.beige,
+                                ? c.primaryAction
+                                : c.surfaceSubtle,
                             foregroundColor: speechMasterOn
-                                ? AppColors.paper
-                                : AppColors.inkSoft,
+                                ? c.primaryActionOn
+                                : c.textSecondary,
                             fixedSize: const Size(38, 38),
                             minimumSize: const Size(38, 38),
                             maximumSize: const Size(38, 38),
@@ -3320,7 +3329,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
                             shape: const CircleBorder(),
                             side: speechMasterOn
                                 ? BorderSide.none
-                                : const BorderSide(color: AppColors.border),
+                                : BorderSide(color: c.surfaceBorder),
                           ),
                           icon: Icon(
                             speechMasterOn
@@ -3345,7 +3354,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
                         onPressed: () => unawaited(_exitAppFully()),
                         style: IconButton.styleFrom(
                           backgroundColor: Colors.transparent,
-                          foregroundColor: AppColors.inkSoft,
+                          foregroundColor: c.textSecondary,
                           fixedSize: const Size(32, 32),
                           minimumSize: const Size(32, 32),
                           maximumSize: const Size(32, 32),
@@ -3466,12 +3475,13 @@ class _HeaderIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.appColors;
     return Tooltip(
       message: tooltip,
       child: IconButton(
         onPressed: onTap,
         style: IconButton.styleFrom(
-          foregroundColor: AppColors.ink,
+          foregroundColor: c.textPrimary,
           fixedSize: const Size(30, 30),
           minimumSize: const Size(30, 30),
           maximumSize: const Size(30, 30),
