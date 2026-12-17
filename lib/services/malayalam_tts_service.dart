@@ -40,18 +40,35 @@ class MalayalamTtsService {
 
   static String resolveVoiceId(Map<dynamic, dynamic>? preferredVoice) {
     if (preferredVoice == null) return defaultVoiceId;
-    final name = (preferredVoice['name']?.toString() ?? '').toLowerCase();
-    final id = (preferredVoice['id']?.toString() ?? '').toLowerCase();
+    final rawName = (preferredVoice['name']?.toString() ?? '').toLowerCase();
+    final id = (preferredVoice['id']?.toString() ?? '').toLowerCase().trim();
 
-    if (name.contains('kore') ||
-        id == 'female_2' ||
-        name.contains('female 2')) {
+    // Match the explicit studio id first so names can never be confused
+    // (for example "female 1" contains the substring "male 1").
+    switch (id) {
+      case 'female_1':
+        return 'female_1';
+      case 'female_2':
+        return 'female_2';
+      case 'male_1':
+        return 'male_1';
+      case 'male_2':
+        return 'male_2';
+    }
+
+    bool hasLabel(String label, int number) => RegExp(
+      '\\b$label\\s*$number\\b',
+    ).hasMatch(rawName);
+    if (rawName.contains('aoede') || hasLabel('female', 1)) {
+      return 'female_1';
+    }
+    if (rawName.contains('kore') || hasLabel('female', 2)) {
       return 'female_2';
     }
-    if (name.contains('puck') || id == 'male_1' || name.contains('male 1')) {
+    if (rawName.contains('puck') || hasLabel('male', 1)) {
       return 'male_1';
     }
-    if (name.contains('charon') || id == 'male_2' || name.contains('male 2')) {
+    if (rawName.contains('charon') || hasLabel('male', 2)) {
       return 'male_2';
     }
     // Any stale Piper/legacy selection (Meera, Arjun, system voice) resolves
