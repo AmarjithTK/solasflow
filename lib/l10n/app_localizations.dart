@@ -827,7 +827,7 @@ abstract class AppLocalizations {
   /// No description provided for @timerPanelRemaining.
   ///
   /// In en, this message translates to:
-  /// **'Remaining'**
+  /// **'REMAINING'**
   String get timerPanelRemaining;
 
   /// No description provided for @timerPanelRemoveMinute.
