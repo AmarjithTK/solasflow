@@ -82,6 +82,8 @@ import 'models/speech_model_download_status.dart';
 import 'models/timer_runtime.dart';
 import 'models/sound_option.dart';
 import 'services/audio_service.dart';
+import 'services/daemon_runner.dart';
+import 'services/daemon_state.dart';
 import 'services/desktop_service.dart';
 import 'services/malayalam_tts_service.dart';
 import 'services/settings_service.dart';
@@ -112,6 +114,11 @@ import 'widgets/lumen_backdrop.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (Platform.isLinux &&
+      Platform.environment['SOLASFLOW_DAEMON'] == '1') {
+    await runSolasFlowDaemon();
+    return;
+  }
   FlutterForegroundTask.initCommunicationPort();
   try {
     final settings = await SettingsService().load(
@@ -336,6 +343,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
         timerService: _timerService,
       );
   bool _exiting = false;
+  bool _daemonExecutorActive = false;
   bool _driveModeOpen = false;
   bool _dismissFocusAfterFinishedDialog = false;
 
@@ -1870,6 +1878,14 @@ class _MainScreenState extends ConsumerState<MainScreen>
     await _malayalamTtsService.loadQuoteCatalog();
     final settings = _settings;
     _speechLanguageService.setLanguage(settings.voiceListMode);
+    if (Platform.isLinux) {
+      _daemonExecutorActive = SolasDaemonState.isDaemonRunning;
+      if (_daemonExecutorActive) {
+        debugPrint(
+          '[APP] Background daemon is executing; UI running in value-setter mode',
+        );
+      }
+    }
 
     await _audioService.init();
     if (!mounted) return;
@@ -1881,8 +1897,9 @@ class _MainScreenState extends ConsumerState<MainScreen>
       _desktopService.onQuitRequested = () => unawaited(_exitAppFully());
       await _desktopService.initialize();
       if (!mounted) return;
-      if (_speechService.normalizeSpeechEngineMode(speechEngineMode) !=
-          'system_only') {
+      if (!_daemonExecutorActive &&
+          _speechService.normalizeSpeechEngineMode(speechEngineMode) !=
+              'system_only') {
         unawaited(
           _speechService.warmDesktopSpeech(
             useMalayalamNuance: _isMalayalamActive(getPreferredVoice()),
@@ -1891,22 +1908,26 @@ class _MainScreenState extends ConsumerState<MainScreen>
       }
     }
     if (!mounted) return;
-    unawaited(_initTts());
+    if (!_daemonExecutorActive) unawaited(_initTts());
     _applyAudioSettings();
     _restartGoalReminderTimer();
     unawaited(_refreshTodaySummary());
     await _restoreTimerRuntime();
     await _restoreStopwatchRuntime();
-    final savedClockDeadline = await _timerRuntimeStore.loadClockNextAt();
-    if (!mounted) return;
-    if (clockOn) {
-      if (savedClockDeadline == null) {
-        startClock();
+    if (!_daemonExecutorActive) {
+      final savedClockDeadline = await _timerRuntimeStore.loadClockNextAt();
+      if (!mounted) return;
+      if (clockOn) {
+        if (savedClockDeadline == null) {
+          startClock();
+        } else {
+          _speechAnnouncementController.restoreClockDeadline(
+            savedClockDeadline,
+          );
+        }
       } else {
-        _speechAnnouncementController.restoreClockDeadline(savedClockDeadline);
+        _persistClockDeadline(null);
       }
-    } else {
-      _persistClockDeadline(null);
     }
     await _initializeForegroundNotification();
     if (!mounted) return;
@@ -2138,6 +2159,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
   }
 
   void _applyAudioSettings() {
+    if (_daemonExecutorActive) return;
     // Master Audio OFF — prevent all ambient audio
     if (_isAudioMuted()) {
       unawaited(_audioService.stopBackground());
@@ -2228,12 +2250,25 @@ class _MainScreenState extends ConsumerState<MainScreen>
   }
 
   String timeToWords() => _speechAnnouncementController.timeToWords();
-  void startClock() => _speechAnnouncementController.startClock();
-  void stopClock() => _speechAnnouncementController.stopClock();
-  void _scheduleNextClockAnnouncement() =>
-      _speechAnnouncementController.scheduleNextClockAnnouncement();
-  void speakClock(String text) =>
-      _speechAnnouncementController.speakClock(text);
+  void startClock() {
+    if (_daemonExecutorActive) return;
+    _speechAnnouncementController.startClock();
+  }
+
+  void stopClock() {
+    if (_daemonExecutorActive) return;
+    _speechAnnouncementController.stopClock();
+  }
+
+  void _scheduleNextClockAnnouncement() {
+    if (_daemonExecutorActive) return;
+    _speechAnnouncementController.scheduleNextClockAnnouncement();
+  }
+
+  void speakClock(String text) {
+    if (_daemonExecutorActive) return;
+    _speechAnnouncementController.speakClock(text);
+  }
   void speakTimerMessage(
     String text, {
     String? finishedRunId,
@@ -2300,6 +2335,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
   }
 
   void _persistClockDeadline(DateTime? dueAt) {
+    if (_daemonExecutorActive) return;
     unawaited(
       _timerRuntimeStore.saveClockNextAt(dueAt).catchError((
         Object error,
@@ -2314,10 +2350,12 @@ class _MainScreenState extends ConsumerState<MainScreen>
     setState(() {
       clockOn = !clockOn;
       _lsSave();
-      if (clockOn) {
-        startClock();
-      } else {
-        stopClock();
+      if (!_daemonExecutorActive) {
+        if (clockOn) {
+          startClock();
+        } else {
+          stopClock();
+        }
       }
     });
     _applyAudioSettings();
@@ -2772,7 +2810,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
               if (needsStart) clockOn = true;
               _lsSave();
             });
-            if (!nowOn) {
+            if (!nowOn && !_daemonExecutorActive) {
               _speechAnnouncementController.removeClockTimeAnnouncements();
             }
             if (needsStart) {

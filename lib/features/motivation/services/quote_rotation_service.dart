@@ -41,6 +41,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/pref_keys.dart';
 
 class QuoteRotationService {
+  QuoteRotationService({bool persist = true}) : _persist = persist;
+
+  final bool _persist;
   static const _preferenceKey = PrefKeys.quoteRotationIndices;
 
   /// Track rotation index for each unique category/list.
@@ -53,7 +56,7 @@ class QuoteRotationService {
   bool _persistenceReady = false;
 
   Future<void> load() async {
-    if (_loaded) return;
+    if (_loaded || !_persist) return;
     _loaded = true;
     try {
       final preferences = await SharedPreferences.getInstance();
@@ -82,7 +85,7 @@ class QuoteRotationService {
   Future<void> flush() => _writeTail;
 
   void _persistIndices() {
-    if (!_persistenceReady) return;
+    if (!_persist || !_persistenceReady) return;
     final encoded = jsonEncode(_quoteIndexByCategory);
     _writeTail = _writeTail
         .catchError((Object error, StackTrace stackTrace) {

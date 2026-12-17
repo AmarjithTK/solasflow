@@ -49,6 +49,13 @@
 	- Dim screen brightness in fullscreen
 	- Start fullscreen in horizontal orientation
 
+### Linux background daemon
+- `solasflow --daemon` runs as a headless executor with the system-tray icon (Open launches the normal UI process separately; Quit stops the daemon). It does not build Flutter UI widgets.
+- The UI process is a value setter/display: when the daemon is active it only reads/writes the shared settings snapshot and shows the clock; it does not schedule clock speech or ambient noise.
+- The daemon watches the UI's shared preferences snapshot, reads the persisted clock settings, and executes the speaking clock (interval, repeat count, voice/language, volume, morning/night mute, optional quote and ambient noise).
+- If Clock is off, Speech Master is off, or the Clock Sound toggle is off, the daemon stays idle. Turning sound on from the UI reloads settings and starts the schedule; turning it off cancels pending announcements and stops audio.
+- Autostart uses `com.atherpulse.solasflow.service` with `ExecStart=".../solasflow" --daemon` (managed from Settings → Start automatically at login).
+
 ### Notification + background behavior
 - Foreground service keeps timer/clock state alive in background. Android may defer app speech while backgrounded or suspended; on resume, the clock scheduler re-arms and starts a fresh interval after any delayed announcement.
 - Notification buttons can control timer and clock speech state.

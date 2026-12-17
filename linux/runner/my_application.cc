@@ -1,5 +1,7 @@
 #include "my_application.h"
 
+#include <stdlib.h>
+
 #include <flutter_linux/flutter_linux.h>
 #ifdef GDK_WINDOWING_X11
 #include <gdk/gdkx.h>
@@ -28,6 +30,8 @@ struct _MyApplication {
   gboolean quit_requested;
   gboolean quitting;
   gboolean daemon_mode;
+  gboolean is_daemon_process;
+  gboolean ui_only_mode;
   gboolean start_hidden;
   gboolean hide_after_first_frame;
   gboolean window_needs_size;
@@ -54,8 +58,36 @@ static void apply_minimum_window_size(GtkWindow* window) {
   gtk_window_set_geometry_hints(window, nullptr, &hints, GDK_HINT_MIN_SIZE);
 }
 
+static void launch_ui_process(MyApplication* self);
+
+static gboolean daemon_service_running() {
+  const gchar* xdg = g_getenv("XDG_DATA_HOME");
+  const gchar* home = g_getenv("HOME");
+  g_autofree gchar* base = nullptr;
+  if (xdg != nullptr && xdg[0] != '\0') {
+    base = g_strdup(xdg);
+  } else {
+    base = g_strdup_printf("%s/.local/share", home != nullptr ? home : "/tmp");
+  }
+  g_autofree gchar* pid_path =
+      g_build_filename(base, "solasflow_runtime", "daemon.pid", nullptr);
+  g_autofree gchar* contents = nullptr;
+  gsize length = 0;
+  if (!g_file_get_contents(pid_path, &contents, &length, nullptr)) {
+    return FALSE;
+  }
+  const gint pid = atoi(contents);
+  if (pid <= 0) return FALSE;
+  g_autofree gchar* proc_dir = g_strdup_printf("/proc/%d", pid);
+  return g_file_test(proc_dir, G_FILE_TEST_IS_DIR);
+}
+
 static void show_window(MyApplication* self) {
   if (self->window == nullptr || self->quitting) {
+    return;
+  }
+  if (self->daemon_mode) {
+    launch_ui_process(self);
     return;
   }
   if (self->hide_after_first_frame || self->window_needs_size) {
@@ -74,6 +106,28 @@ static void show_window(MyApplication* self) {
   gtk_widget_show(GTK_WIDGET(self->window));
   gtk_window_deiconify(self->window);
   gtk_window_present(self->window);
+}
+
+static void launch_ui_process(MyApplication* self) {
+  g_autofree gchar* executable =
+      g_file_read_link("/proc/self/exe", nullptr);
+  if (executable == nullptr) {
+    g_warning("[ERROR] Unable to resolve Solas Flow executable for UI launch");
+    return;
+  }
+  const gchar* argv[] = {executable, nullptr};
+  gchar** inherited_env = g_get_environ();
+  gchar** clean_env = g_environ_unsetenv(inherited_env, "SOLASFLOW_DAEMON");
+  gboolean launched = g_spawn_async(nullptr, const_cast<gchar**>(argv),
+                                    clean_env, G_SPAWN_DEFAULT, nullptr,
+                                    nullptr, nullptr, nullptr);
+  if (!launched) {
+    g_warning("[ERROR] Unable to spawn Solas Flow UI process");
+  } else {
+    g_message("[UI] Launching Solas Flow UI process");
+  }
+  g_strfreev(clean_env);
+  g_strfreev(inherited_env);
 }
 
 // The StatusNotifierItem (AppIndicator) path works on KDE Wayland; the legacy
@@ -114,7 +168,11 @@ static gboolean has_status_notifier_watcher() {
 }
 
 static void tray_open_cb(GtkMenuItem* item, MyApplication* self) {
-  show_window(self);
+  if (self->daemon_mode) {
+    launch_ui_process(self);
+  } else {
+    show_window(self);
+  }
 }
 
 static void tray_quit_cb(GtkMenuItem* item, MyApplication* self) {
@@ -122,7 +180,11 @@ static void tray_quit_cb(GtkMenuItem* item, MyApplication* self) {
 }
 
 static void tray_activate_cb(GtkStatusIcon* icon, MyApplication* self) {
-  show_window(self);
+  if (self->daemon_mode) {
+    launch_ui_process(self);
+  } else {
+    show_window(self);
+  }
 }
 
 static void tray_popup_cb(GtkStatusIcon* icon,
@@ -134,6 +196,7 @@ static void tray_popup_cb(GtkStatusIcon* icon,
 }
 
 static void create_tray(MyApplication* self) {
+  if (self->ui_only_mode) return;
   const gchar* icon_name =
       gtk_icon_theme_has_icon(gtk_icon_theme_get_default(), "solasflow")
           ? "solasflow"
@@ -293,7 +356,8 @@ static gboolean window_delete_cb(GtkWidget* window,
   g_message("[UI] Desktop close background=%s daemon=%s",
             self->background_enabled ? "true" : "false",
             self->daemon_mode ? "true" : "false");
-  if ((self->background_enabled || self->daemon_mode) && !self->quitting) {
+  if ((self->background_enabled || self->daemon_mode) &&
+      !self->ui_only_mode && !self->quitting) {
     gtk_widget_hide(window);
   } else {
     request_quit(self);
@@ -445,7 +509,11 @@ static void first_frame_cb(MyApplication* self, FlView* view) {
 static void my_application_activate(GApplication* application) {
   MyApplication* self = MY_APPLICATION(application);
   if (self->window != nullptr) {
-    show_window(self);
+    if (self->daemon_mode) {
+      launch_ui_process(self);
+    } else {
+      show_window(self);
+    }
     return;
   }
   if (self->quitting) {
@@ -454,9 +522,16 @@ static void my_application_activate(GApplication* application) {
   GtkWindow* window =
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
   self->window = window;
+  self->is_daemon_process =
+      g_strcmp0(g_getenv("SOLASFLOW_DAEMON"), "1") == 0;
   if (self->start_hidden) {
     self->daemon_mode = TRUE;
     self->hide_after_first_frame = TRUE;
+  }
+  if (!self->is_daemon_process && !self->daemon_mode &&
+      daemon_service_running()) {
+    self->ui_only_mode = TRUE;
+    g_message("[STATE] Daemon owns tray/execution; UI process only");
   }
   g_signal_connect(window, "delete-event", G_CALLBACK(window_delete_cb), self);
   g_signal_connect(window, "destroy", G_CALLBACK(window_destroy_cb), self);
@@ -620,14 +695,16 @@ static void my_application_class_init(MyApplicationClass* klass) {
 static void my_application_init(MyApplication* self) {}
 
 MyApplication* my_application_new() {
-  // Set the program name to the application ID, which helps various systems
-  // like GTK and desktop environments map this running application to its
-  // corresponding .desktop file. This ensures better integration by allowing
-  // the application to be recognized beyond its binary name.
+  const gboolean daemon =
+      g_strcmp0(g_getenv("SOLASFLOW_DAEMON"), "1") == 0;
+  // The daemon shares the desktop application ID (so shared_preferences,
+  // icons and pending clock deadlines resolve to the exact same files) but is
+  // NON_UNIQUE, allowing a separate normal UI process to coexist.
   g_set_prgname(APPLICATION_ID);
+  const GApplicationFlags flags =
+      daemon ? G_APPLICATION_NON_UNIQUE : static_cast<GApplicationFlags>(0);
 
   return MY_APPLICATION(g_object_new(my_application_get_type(),
-                                     "application-id", APPLICATION_ID, "flags",
-                                     static_cast<GApplicationFlags>(0),
-                                     nullptr));
+                                     "application-id", APPLICATION_ID,
+                                     "flags", flags, nullptr));
 }
