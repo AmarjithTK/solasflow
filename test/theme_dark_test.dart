@@ -54,9 +54,16 @@ void main() {
 
     final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
     expect(scaffold.backgroundColor, AppColors.fullscreenDark.background);
-    final backdrop = tester.widget<LumenBackdrop>(find.byType(LumenBackdrop));
-    expect(backdrop.dark, isTrue);
-    expect(backdrop.neutralDark, isTrue);
+    expect(AppColors.fullscreenDark.background, const Color(0xFF000000));
+    expect(
+      AppColors.fullscreenDark.accent.computeLuminance(),
+      lessThan(0.9),
+    );
+    final darkBackdrop = tester.widget<ColoredBox>(
+      find.byKey(const ValueKey('fullscreen-dark-backdrop')),
+    );
+    expect(darkBackdrop.color, const Color(0xFF000000));
+    expect(find.byType(LumenBackdrop), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();

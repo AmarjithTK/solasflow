@@ -11,23 +11,13 @@ import '../theme/palette.dart' show AppColorAccess;
 class LumenBackdrop extends StatelessWidget {
   final Widget child;
   final bool? dark;
-  final bool neutralDark;
 
-  const LumenBackdrop({
-    super.key,
-    required this.child,
-    this.dark,
-    this.neutralDark = false,
-  });
+  const LumenBackdrop({super.key, required this.child, this.dark});
 
   @override
   Widget build(BuildContext context) {
     final isDark = dark ?? Theme.of(context).brightness == Brightness.dark;
-    final palette = !isDark
-        ? _BackdropPalette.light
-        : neutralDark
-        ? _BackdropPalette.neutralDark
-        : _BackdropPalette.dark;
+    final palette = isDark ? _BackdropPalette.dark : _BackdropPalette.light;
 
     return Stack(
       fit: StackFit.expand,
@@ -108,22 +98,6 @@ class _BackdropPalette {
     ringAccent: AppColors.brand,
   );
 
-  static const neutralDark = _BackdropPalette(
-    isDark: true,
-    gradient: [
-      Color(0xFF09090B),
-      Color(0xFF0E0E10),
-      Color(0xFF131315),
-      Color(0xFF09090B),
-    ],
-    sunInner: Color(0xFF2A2A2F),
-    sunMid: Color(0xFF1F1F23),
-    glowInner: Color(0xFF232327),
-    glowMid: Color(0xFF18181B),
-    wave: Color(0xFF000000),
-    ring: Color(0xFFFAFAFA),
-    ringAccent: Color(0xFFA1A1AA),
-  );
 }
 
 class _BackdropPainter extends CustomPainter {

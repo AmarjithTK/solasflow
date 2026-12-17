@@ -627,12 +627,7 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
         _mode == FullscreenFocusMode.timer ||
         _mode == FullscreenFocusMode.moduleC;
 
-    return Scaffold(
-      backgroundColor: bg,
-      body: LumenBackdrop(
-        dark: _darkTheme,
-        neutralDark: _darkTheme,
-        child: GestureDetector(
+    final content = GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: _onScreenTap,
           onDoubleTap: () => Navigator.of(context).pop(),
@@ -996,8 +991,17 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
               ],
             ),
           ),
-        ),
-      ),
+        );
+
+    return Scaffold(
+      backgroundColor: bg,
+      body: _darkTheme
+          ? ColoredBox(
+              key: const ValueKey('fullscreen-dark-backdrop'),
+              color: bg,
+              child: content,
+            )
+          : LumenBackdrop(dark: false, child: content),
     );
   }
 }
