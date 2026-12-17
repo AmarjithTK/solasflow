@@ -35,12 +35,25 @@ class _DaemonHost implements SpeechAnnouncementHost {
   final Future<void> Function()? onSaveSettings;
   final Future<void> Function(DateTime? dueAt)? onPersistClockDeadline;
 
+  TimerRuntime timerRuntimeState = TimerRuntime.idle();
+  bool stopwatchRunningState = false;
+
   _DaemonHost({
     required this.settings,
     required this.onApplyAudioSettings,
     this.onSaveSettings,
     this.onPersistClockDeadline,
   });
+
+  bool updateRuntimeActivity(TimerRuntime timer, bool stopwatchRunning) {
+    final changed =
+        timerRuntimeState.status != timer.status ||
+        timerRuntimeState.endAtEpochMs != timer.endAtEpochMs ||
+        stopwatchRunningState != stopwatchRunning;
+    timerRuntimeState = timer;
+    stopwatchRunningState = stopwatchRunning;
+    return changed;
+  }
 
   @override
   bool mounted = true;
@@ -52,10 +65,10 @@ class _DaemonHost implements SpeechAnnouncementHost {
   AppLifecycleState? get lifecycleState => AppLifecycleState.resumed;
 
   @override
-  bool get stopwatchRunning => false;
+  bool get stopwatchRunning => stopwatchRunningState;
 
   @override
-  TimerRuntime get timerRuntime => TimerRuntime.idle();
+  TimerRuntime get timerRuntime => timerRuntimeState;
 
   @override
   int get goalReminderNextIndex => settings.goalReminderNextIndex;
@@ -168,6 +181,8 @@ class _SolasFlowDaemon {
       onSaveSettings: _persistGoalState,
       onPersistClockDeadline: _persistClockDeadline,
     );
+    final initialRuntime = _loadRuntimeActivity();
+    _host.updateRuntimeActivity(initialRuntime.$1, initialRuntime.$2);
     _host.quoteResolver = _resolveQuote;
     _controller = SpeechAnnouncementController(
       host: _host,
@@ -221,7 +236,43 @@ class _SolasFlowDaemon {
 
   String _settingsRawSignature() {
     final raw = SolasDaemonState.readPreferencesRaw();
-    return '${raw['flutter.SettingsSnapshotV9'] ?? ''}|${raw['flutter.SpeechMasterTaskOverride'] ?? ''}';
+    return [
+      raw['flutter.SettingsSnapshotV9'] ?? '',
+      raw['flutter.SpeechMasterTaskOverride'] ?? '',
+      raw['flutter.TimerRuntimeV1'] ?? '',
+      raw['flutter.StopwatchRuntimeV1'] ?? '',
+    ].join('|');
+  }
+
+  (TimerRuntime, bool) _loadRuntimeActivity([
+    Map<String, dynamic>? rawPrefs,
+  ]) {
+    final raw = rawPrefs ?? SolasDaemonState.readPreferencesRaw();
+    var timer = TimerRuntime.idle();
+    final encodedTimer = raw['flutter.TimerRuntimeV1'];
+    if (encodedTimer is String) {
+      try {
+        final decoded = jsonDecode(encodedTimer);
+        if (decoded is Map<String, dynamic>) {
+          timer = TimerRuntime.fromJson(decoded);
+        }
+      } catch (error) {
+        debugPrint('[DAEMON] Ignoring corrupt timer runtime: $error');
+      }
+    }
+    var stopwatchRunning = false;
+    final encodedStopwatch = raw['flutter.StopwatchRuntimeV1'];
+    if (encodedStopwatch is String) {
+      try {
+        final decoded = jsonDecode(encodedStopwatch);
+        if (decoded is Map<String, dynamic>) {
+          stopwatchRunning = StopwatchRuntime.fromJson(decoded).isRunning;
+        }
+      } catch (error) {
+        debugPrint('[DAEMON] Ignoring corrupt stopwatch runtime: $error');
+      }
+    }
+    return (timer, stopwatchRunning);
   }
 
   AppSettings _loadSettingsFromPrefs() {
@@ -374,6 +425,11 @@ class _SolasFlowDaemon {
     final previous = _lastSettings;
     _lastSettings = next;
     _host.settings = next;
+    final runtimeActivity = _loadRuntimeActivity();
+    final runtimeChanged = _host.updateRuntimeActivity(
+      runtimeActivity.$1,
+      runtimeActivity.$2,
+    );
     final voiceChanged = previous == null ||
         previous.voiceListMode != next.voiceListMode ||
         previous.favoriteVoiceName != next.favoriteVoiceName ||
@@ -416,6 +472,13 @@ class _SolasFlowDaemon {
         '[DAEMON] Rescheduled clock every ${next.clockIntervalMins}m '
         '(quotes=${next.motivationOn})',
       );
+    }
+    if (runtimeChanged) {
+      debugPrint(
+        '[DAEMON] Runtime activity timer=${runtimeActivity.$1.status.name} '
+        'stopwatch=${runtimeActivity.$2}',
+      );
+      _controller.notifyTimerOrStopwatchActivityChanged();
     }
     await _applyAudioSettings();
   }

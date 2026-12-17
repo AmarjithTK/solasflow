@@ -111,6 +111,7 @@ import 'widgets/dashboard_screen.dart';
 import 'widgets/kokoro_download_consent_dialog.dart';
 import 'widgets/shadcn_primitives.dart';
 import 'widgets/lumen_backdrop.dart';
+import 'widgets/speech_volume_bar.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -1051,12 +1052,6 @@ class _MainScreenState extends ConsumerState<MainScreen>
               noiseVolume = val!;
               _lsSave();
               _applyAudioSettings();
-            });
-          },
-          onSpeakVolumeChanged: (val) {
-            setState(() {
-              speakVolume = val!;
-              _lsSave();
             });
           },
           onMaximumSpeechVolumeChanged: (val) {
@@ -2660,7 +2655,6 @@ class _MainScreenState extends ConsumerState<MainScreen>
           currentTimeDisplay: currentTimeDisplay,
           clockIntervalMins: clockIntervalMins,
           clockShowMilliseconds: clockShowMilliseconds,
-          speakVolume: speakVolume,
           clockSpeakRepeatCount: clockSpeakRepeatCount,
           clockNoiseOn: clockNoiseOn,
           motivationOn: motivationOn,
@@ -2694,13 +2688,6 @@ class _MainScreenState extends ConsumerState<MainScreen>
             setState(() {
               clockShowSeconds = val ?? true;
               currentTimeDisplay = _formatCurrentTime(DateTime.now());
-              _lsSave();
-            });
-          },
-          onSpeakVolumeChanged: (val) {
-            if (val == null) return;
-            setState(() {
-              speakVolume = val;
               _lsSave();
             });
           },
@@ -3060,6 +3047,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
       chainModeOn = runtime.chainModeOn;
       chainPresetKey = runtime.chainPresetKey;
     });
+    _speechAnnouncementController.notifyTimerOrStopwatchActivityChanged();
   }
 
   @override
@@ -3067,7 +3055,9 @@ class _MainScreenState extends ConsumerState<MainScreen>
     required StopwatchRuntime runtime,
     required bool tickerActive,
   }) {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {});
+    _speechAnnouncementController.notifyTimerOrStopwatchActivityChanged();
   }
 
   @override
@@ -3221,10 +3211,13 @@ class _MainScreenState extends ConsumerState<MainScreen>
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 12, 4),
-      child: SizedBox(
-        height: 44,
-        child: Row(
-          children: [
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            height: 44,
+            child: Row(
+              children: [
             Container(
               width: 34,
               height: 34,
@@ -3374,6 +3367,18 @@ class _MainScreenState extends ConsumerState<MainScreen>
             ),
           ],
         ),
+      ),
+          const SizedBox(height: 8),
+          SpeechVolumeBar(
+            value: speakVolume,
+            onChanged: (val) {
+              setState(() {
+                speakVolume = val;
+                _lsSave();
+              });
+            },
+          ),
+        ],
       ),
     );
   }

@@ -92,6 +92,13 @@ class SpeechAnnouncementController {
   DateTime? _nextGoalReminderAt;
   int _stopwatchSpeechGeneration = 0;
   bool _shuttingDown = false;
+  Timer? _clockDeferredCheckTimer;
+  bool _clockDeferred = false;
+  bool _clockAnnouncementPending = false;
+
+  /// True when a clock-time announcement is waiting for an active timer or
+  /// stopwatch to stop before it can be spoken.
+  bool get clockDeferred => _clockDeferred;
 
   AppSettings get _settings => _host.settings;
   bool get speechMasterOn => _settings.speechMasterOn;
@@ -292,9 +299,116 @@ class SpeechAnnouncementController {
     );
   }
 
+  bool get _timerOrStopwatchRunning {
+    final timer = _host.timerRuntime;
+    if (timer.status == TimerRuntimeStatus.running) {
+      final endAt = timer.endAtEpochMs;
+      if (endAt == null ||
+          endAt > DateTime.now().millisecondsSinceEpoch) {
+        return true;
+      }
+    }
+    return _host.stopwatchRunning;
+  }
+
+  void _deferClockAnnouncement() {
+    clockTimer?.cancel();
+    clockTimer = null;
+    nextClockAt = null;
+    _clockDeferred = true;
+    _host.persistClockDeadline(null);
+    debugPrint(
+      '[CLOCK] Clock announcement deferred while timer/stopwatch is running',
+    );
+    _scheduleClockDeferredCheck();
+  }
+
+  void _scheduleClockDeferredCheck() {
+    if (!_clockDeferred ||
+        _shuttingDown ||
+        _clockDeferredCheckTimer != null) {
+      return;
+    }
+    _clockDeferredCheckTimer = Timer(const Duration(seconds: 5), () {
+      _clockDeferredCheckTimer = null;
+      if (_shuttingDown || !_host.mounted || !clockOn || !_clockDeferred) {
+        return;
+      }
+      if (_timerOrStopwatchRunning) {
+        _scheduleClockDeferredCheck();
+        return;
+      }
+      _flushDeferredClockAnnouncement();
+    });
+  }
+
+  void _flushDeferredClockAnnouncement() {
+    if (_shuttingDown || !_host.mounted) return;
+    if (!_clockDeferred || !clockOn || _timerOrStopwatchRunning) return;
+    _clockDeferred = false;
+    _clockDeferredCheckTimer?.cancel();
+    _clockDeferredCheckTimer = null;
+    final firedAt = DateTime.now();
+    if (clockSpeakTime || motivationOn) speakClock(timeToWords());
+    nextClockAt = _timerService.nextClockAnnouncementAt(
+      firedAt: firedAt,
+      intervalMinutes: clockIntervalMins,
+    );
+    scheduleNextClockAnnouncement();
+    debugPrint('[CLOCK] Speaking delayed clock announcement now');
+  }
+
+  void _clearClockAnnouncementsFromQueue() {
+    _clockAnnouncementPending = false;
+    _clockScheduleGeneration++;
+    speechQueue.removeWhere((item) => item.isClockAnnouncement);
+    if (_activeSpeechItem?.isClockAnnouncement == true) {
+      unawaited(_stopTts());
+    }
+  }
+
+  /// Called by the host when timer/stopwatch runtime state changes.
+  ///
+  /// While either is running, clock time announcements are cancelled and
+  /// deferred; once both are idle the deferred clock speaks the current time
+  /// once and schedules its next normal interval from that moment.
+  void notifyTimerOrStopwatchActivityChanged() {
+    if (_shuttingDown || !_host.mounted || !clockOn) return;
+    if (_timerOrStopwatchRunning) {
+      final hasQueuedClock = speechQueue.any((item) => item.isClockAnnouncement);
+      final activeClock = _activeSpeechItem?.isClockAnnouncement == true;
+      final dueNow =
+          nextClockAt != null && !nextClockAt!.isAfter(DateTime.now());
+      if (hasQueuedClock ||
+          activeClock ||
+          dueNow ||
+          _clockAnnouncementPending) {
+        _clearClockAnnouncementsFromQueue();
+        _deferClockAnnouncement();
+      } else if (_clockDeferred) {
+        clockTimer?.cancel();
+        clockTimer = null;
+        nextClockAt = null;
+        _host.persistClockDeadline(null);
+        _scheduleClockDeferredCheck();
+      }
+    } else if (_clockDeferred) {
+      _flushDeferredClockAnnouncement();
+    }
+  }
+
   void startClock() {
     stopClock();
     if (!clockOn) return;
+    if (_timerOrStopwatchRunning) {
+      _clockDeferred = true;
+      debugPrint(
+        '[CLOCK] Clock announcement deferred while timer/stopwatch is running',
+      );
+      _scheduleClockDeferredCheck();
+      _host.reconcileSpeechForeground();
+      return;
+    }
     if (clockSpeakTime || motivationOn) speakClock(timeToWords());
     nextClockAt = DateTime.now().add(Duration(minutes: clockIntervalMins));
     scheduleNextClockAnnouncement();
@@ -311,6 +425,10 @@ class SpeechAnnouncementController {
       due.isAfter(now) ? due.difference(now) : Duration.zero,
       () {
         if (!_host.mounted || !clockOn) return;
+        if (_timerOrStopwatchRunning) {
+          _deferClockAnnouncement();
+          return;
+        }
         final firedAt = DateTime.now();
         if (clockSpeakTime || motivationOn) speakClock(timeToWords());
         nextClockAt = _timerService.nextClockAnnouncementAt(
@@ -461,6 +579,10 @@ class SpeechAnnouncementController {
     speechQueue.removeWhere((item) => item.isClockAnnouncement);
     clockTimer?.cancel();
     clockTimer = null;
+    _clockDeferredCheckTimer?.cancel();
+    _clockDeferredCheckTimer = null;
+    _clockDeferred = false;
+    _clockAnnouncementPending = false;
     nextClockAt = null;
     _host.persistClockDeadline(null);
     _host.reconcileSpeechForeground();
@@ -486,6 +608,10 @@ class SpeechAnnouncementController {
     _shuttingDown = true;
     clockTimer?.cancel();
     clockTimer = null;
+    _clockDeferredCheckTimer?.cancel();
+    _clockDeferredCheckTimer = null;
+    _clockDeferred = false;
+    _clockAnnouncementPending = false;
     nextClockAt = null;
     nightIdleTimer?.cancel();
     nightWindowTimer?.cancel();
@@ -508,6 +634,7 @@ class SpeechAnnouncementController {
 
   void cancelPendingSpeech() {
     _speechGeneration++;
+    _clockAnnouncementPending = false;
     speechQueue.clear();
     if (isSpeechActive && _host.mounted) {
       isSpeechActive = false;
@@ -772,18 +899,26 @@ class SpeechAnnouncementController {
 
   void speakClock(String text) {
     if (_shuttingDown) return;
+    if (_timerOrStopwatchRunning) {
+      _clockDeferred = true;
+      _scheduleClockDeferredCheck();
+      return;
+    }
     if (_isAudioMuted()) {
       speechQueue.clear();
       return;
     }
     final generation = _clockScheduleGeneration;
+    _clockAnnouncementPending = true;
     _speakAfterGap(
       text: text,
       isStillValid: () =>
           clockOn &&
           (clockSpeakTime || motivationOn) &&
+          !_timerOrStopwatchRunning &&
           generation == _clockScheduleGeneration,
       onFire: () {
+        _clockAnnouncementPending = false;
         final preferred = getPreferredVoice();
         final ml = _isMalayalamActive(preferred);
         final voice = resolveVoiceForNewAnnouncement(useMalayalam: ml);
@@ -961,6 +1096,8 @@ class SpeechAnnouncementController {
 
   void dispose() {
     clockTimer?.cancel();
+    _clockDeferredCheckTimer?.cancel();
+    _clockDeferredCheckTimer = null;
     nightIdleTimer?.cancel();
     nightWindowTimer?.cancel();
     nightResumeSpeechTimer?.cancel();

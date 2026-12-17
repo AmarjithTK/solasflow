@@ -38,7 +38,6 @@ class SettingsPanel extends ConsumerStatefulWidget {
   final List<int> goalReminderIntervalOptions;
   final ValueChanged<String?> onSoundChanged;
   final ValueChanged<double?> onNoiseVolumeChanged;
-  final ValueChanged<double?> onSpeakVolumeChanged;
   final ValueChanged<bool?> onMaximumSpeechVolumeChanged;
   final ValueChanged<bool?> onSpeechMasterOnChanged;
   final ValueChanged<bool?> onAppDarkThemeChanged;
@@ -84,7 +83,6 @@ class SettingsPanel extends ConsumerStatefulWidget {
     required this.goalReminderIntervalOptions,
     required this.onSoundChanged,
     required this.onNoiseVolumeChanged,
-    required this.onSpeakVolumeChanged,
     required this.onMaximumSpeechVolumeChanged,
     required this.onSpeechMasterOnChanged,
     required this.onAppDarkThemeChanged,
@@ -1069,19 +1067,6 @@ class _SettingsPanelState extends ConsumerState<SettingsPanel> {
               title: l10n.settingsPanelNoiseVolume,
               currentValue: s.noiseVolume,
               onChanged: widget.onNoiseVolumeChanged,
-            ),
-          ),
-          _settingsDivider(context),
-          _settingsOption(
-            context,
-            icon: Icons.record_voice_over_rounded,
-            title: l10n.settingsPanelSpeechVolume,
-            value: _getVolTitle(context, s.speakVolume),
-            onTap: () => _showDoublePicker(
-              context,
-              title: l10n.settingsPanelSpeechVolume,
-              currentValue: s.speakVolume,
-              onChanged: widget.onSpeakVolumeChanged,
             ),
           ),
           _settingsDivider(context),

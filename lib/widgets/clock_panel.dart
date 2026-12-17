@@ -1,9 +1,7 @@
 import '../l10n/app_localizations.dart';
 
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
-import '../models/app_settings.dart';
 import '../theme/palette.dart' show AppColorAccess;
 import 'settings_row.dart';
 import 'shadcn_primitives.dart';
@@ -21,7 +19,6 @@ class ClockPanel extends StatelessWidget {
   final int clockIntervalMins;
   final bool clockShowMilliseconds;
   final bool clockShowSeconds;
-  final double speakVolume;
   final int clockSpeakRepeatCount;
   final bool clockNoiseOn;
   final bool motivationOn;
@@ -35,7 +32,6 @@ class ClockPanel extends StatelessWidget {
   final ValueChanged<int?> onClockIntervalChanged;
   final ValueChanged<bool?> onClockShowMillisecondsChanged;
   final ValueChanged<bool?> onClockShowSecondsChanged;
-  final ValueChanged<double?> onSpeakVolumeChanged;
   final ValueChanged<int?> onClockSpeakRepeatCountChanged;
   final ValueChanged<bool?> onClockNoiseOnChanged;
   final ValueChanged<bool?> onMotivationChanged;
@@ -52,7 +48,6 @@ class ClockPanel extends StatelessWidget {
     required this.clockIntervalMins,
     required this.clockShowMilliseconds,
     required this.clockShowSeconds,
-    required this.speakVolume,
     required this.clockSpeakRepeatCount,
     required this.clockNoiseOn,
     required this.motivationOn,
@@ -65,7 +60,6 @@ class ClockPanel extends StatelessWidget {
     required this.onClockIntervalChanged,
     required this.onClockShowMillisecondsChanged,
     required this.onClockShowSecondsChanged,
-    required this.onSpeakVolumeChanged,
     required this.onClockSpeakRepeatCountChanged,
     required this.onClockNoiseOnChanged,
     required this.onMotivationChanged,
@@ -135,17 +129,6 @@ class ClockPanel extends StatelessWidget {
                     onMotivationChanged(!motivationOn);
                 }
               },
-            ),
-            const SizedBox(height: 12),
-
-            // ── Volume slider card ──────────────────────────────
-            ShadcnCard(
-              radius: 16,
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: _VolumeSlider(
-                value: speakVolume,
-                onChanged: onSpeakVolumeChanged,
-              ),
             ),
             const SizedBox(height: 12),
 
@@ -291,63 +274,3 @@ class ClockPanel extends StatelessWidget {
   }
 
 }
-
-/// Volume slider — snaps to the persisted volume ladder.
-class _VolumeSlider extends StatelessWidget {
-  final double value;
-  final ValueChanged<double?> onChanged;
-
-  const _VolumeSlider({required this.value, required this.onChanged});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.appColors;
-    const options = AppSettings.volumeOptions;
-    final rawIndex = options.indexOf(value);
-    final index = rawIndex < 0 ? 0 : rawIndex;
-    final label = AppLocalizations.of(context)!.settingsPanelSpeechVolume;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(Icons.volume_up_rounded, size: 18, color: c.accent),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                label,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -0.1,
-                  color: c.textPrimary,
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              '${(options[index] * 100).round()}%',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: c.textSecondary,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        ShadcnSlider(
-          value: index.toDouble(),
-          min: 0,
-          max: (options.length - 1).toDouble(),
-          divisions: options.length - 1,
-          semanticLabel: label,
-          onChanged: (v) => onChanged(options[v.round()]),
-        ),
-      ],
-    );
-  }
-}
-
