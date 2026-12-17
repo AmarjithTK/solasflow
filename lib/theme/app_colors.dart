@@ -30,6 +30,7 @@ class AppColors {
 
   static const ColorTokens light = _light;
   static const ColorTokens dark = _dark;
+  static const ColorTokens fullscreenDark = _fullscreenDark;
 
   static const ColorTokens _light = ColorTokens(
     background: cream,
@@ -86,6 +87,37 @@ class AppColors {
     toggleTrackOn: brand,
     toggleThumbOn: Color(0xFFFFF9F4),
     sheetDragHandle: Color(0xFF6F5A4C),
+    shadow: Color(0xFF000000),
+  );
+
+  /// Neutral near-black palette used by the fullscreen focus view so its
+  /// dark mode stays truly dark instead of showing the warm Lumen backdrop.
+  static const ColorTokens _fullscreenDark = ColorTokens(
+    background: Color(0xFF09090B),
+    surface: Color(0xFF121214),
+    surfaceBorder: Color(0xFF27272A),
+    surfaceSubtle: Color(0xFF18181B),
+    surfaceStrong: Color(0xFF232327),
+    textPrimary: Color(0xFFFAFAFA),
+    textSecondary: Color(0xFFB4B4BB),
+    textMuted: Color(0xFF7E7E87),
+    accent: brand,
+    accentLight: Color(0xFF1E1E22),
+    accentBorder: Color(0xFF3A3A40),
+    primaryAction: brand,
+    primaryActionOn: Color(0xFFFFF9F4),
+    destructive: Color(0xFFF07566),
+    destructiveOn: Color(0xFFFFF9F4),
+    divider: Color(0xFF27272A),
+    chipBorder: Color(0xFF323238),
+    navBackground: Color(0xFF101012),
+    navActive: brand,
+    navInactive: Color(0xFF8A8A93),
+    toggleTrackOff: Color(0xFF3F3F46),
+    toggleThumbOff: Color(0xFFFAFAFA),
+    toggleTrackOn: brand,
+    toggleThumbOn: Color(0xFFFFF9F4),
+    sheetDragHandle: Color(0xFF52525B),
     shadow: Color(0xFF000000),
   );
 }

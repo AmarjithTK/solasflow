@@ -612,7 +612,7 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
     final l10n = AppLocalizations.of(context)!;
     // Fullscreen theme is controlled by its own persisted toggle and is
     // independent of the app-wide theme mode.
-    final c = _darkTheme ? AppColors.dark : AppColors.light;
+    final c = _darkTheme ? AppColors.fullscreenDark : AppColors.light;
     final bg = c.background;
     final fg = c.textPrimary;
     final surface = c.surface;
@@ -631,6 +631,7 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
       backgroundColor: bg,
       body: LumenBackdrop(
         dark: _darkTheme,
+        neutralDark: _darkTheme,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: _onScreenTap,

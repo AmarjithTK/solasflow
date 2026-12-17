@@ -11,13 +11,23 @@ import '../theme/palette.dart' show AppColorAccess;
 class LumenBackdrop extends StatelessWidget {
   final Widget child;
   final bool? dark;
+  final bool neutralDark;
 
-  const LumenBackdrop({super.key, required this.child, this.dark});
+  const LumenBackdrop({
+    super.key,
+    required this.child,
+    this.dark,
+    this.neutralDark = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     final isDark = dark ?? Theme.of(context).brightness == Brightness.dark;
-    final palette = isDark ? _BackdropPalette.dark : _BackdropPalette.light;
+    final palette = !isDark
+        ? _BackdropPalette.light
+        : neutralDark
+        ? _BackdropPalette.neutralDark
+        : _BackdropPalette.dark;
 
     return Stack(
       fit: StackFit.expand,
@@ -50,6 +60,7 @@ class _BackdropPalette {
   final Color glowMid;
   final Color wave;
   final Color ring;
+  final Color ringAccent;
 
   const _BackdropPalette({
     required this.isDark,
@@ -60,6 +71,7 @@ class _BackdropPalette {
     required this.glowMid,
     required this.wave,
     required this.ring,
+    required this.ringAccent,
   });
 
   static const light = _BackdropPalette(
@@ -76,6 +88,7 @@ class _BackdropPalette {
     glowMid: Color(0xFFFFE3BE),
     wave: AppColors.espresso,
     ring: AppColors.paper,
+    ringAccent: AppColors.brand,
   );
 
   static const dark = _BackdropPalette(
@@ -92,6 +105,24 @@ class _BackdropPalette {
     glowMid: Color(0xFF3A2117),
     wave: Color(0xFF080605),
     ring: Color(0xFFFBF2E9),
+    ringAccent: AppColors.brand,
+  );
+
+  static const neutralDark = _BackdropPalette(
+    isDark: true,
+    gradient: [
+      Color(0xFF09090B),
+      Color(0xFF0E0E10),
+      Color(0xFF131315),
+      Color(0xFF09090B),
+    ],
+    sunInner: Color(0xFF2A2A2F),
+    sunMid: Color(0xFF1F1F23),
+    glowInner: Color(0xFF232327),
+    glowMid: Color(0xFF18181B),
+    wave: Color(0xFF000000),
+    ring: Color(0xFFFAFAFA),
+    ringAccent: Color(0xFFA1A1AA),
   );
 }
 
@@ -161,7 +192,7 @@ class _BackdropPainter extends CustomPainter {
     canvas.drawCircle(
       Offset(w * 0.96, h * 0.78),
       w * 0.35,
-      ringPaint..color = AppColors.brand.withValues(alpha: isDark ? 0.22 : 0.22),
+      ringPaint..color = palette.ringAccent.withValues(alpha: isDark ? 0.22 : 0.22),
     );
   }
 

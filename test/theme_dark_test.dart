@@ -53,9 +53,10 @@ void main() {
     await tester.pump();
 
     final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
-    expect(scaffold.backgroundColor, AppColors.dark.background);
+    expect(scaffold.backgroundColor, AppColors.fullscreenDark.background);
     final backdrop = tester.widget<LumenBackdrop>(find.byType(LumenBackdrop));
     expect(backdrop.dark, isTrue);
+    expect(backdrop.neutralDark, isTrue);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
