@@ -2,16 +2,9 @@
 
 `Solas Flow` is a Flutter focus app that combines a speaking clock, a configurable timer, and an immersive fullscreen focus mode.
 
-> ## 🔒 LOCKED LINUX WINDOW SIZE — DO NOT CHANGE
+> ## LINUX WINDOW — 400 × 711 MINIMUM ONLY
 >
-> **The Linux window is fixed and installed at `400 × 711` (approximately 9:16), and it preserves that ratio when scaling for smaller screens.** These exact values are shared with **Thoughts Flow** so both apps are visually consistent on Linux.
->
-> - **Fixed and installed:** this is the size the shipped `/opt/solasflow` package opens with — not a draft or a suggestion.
-> - **Source of truth:** `linux/runner/my_application.cc` → `SOLASFLOW_WINDOW_WIDTH 400`, `SOLASFLOW_WINDOW_HEIGHT 711`, `SOLASFLOW_WINDOW_MIN_WIDTH 262`, `SOLASFLOW_WINDOW_MIN_HEIGHT 466`, and `SOLASFLOW_ASPECT_NUMERATOR/DENOMINATOR 711/400`.
-> - **Do not** change `400`, `711`, the `711:400` aspect hint, or the scaling clamps without a matching change in Thoughts Flow **and** an explicit user decision. Do not "fix", round, or re-derive these numbers, and do not reintroduce a different default size anywhere (Dart, GTK, installer, or package).
-> - **Integrity:** `linux/runner/my_application.cc` has the same header comment. Any change here must leave both apps matching.
->
-> *Updated 2026-11-22.*
+> **The Linux window starts at `400 × 711` and that is its minimum size (lower limit).** There are no maximum-size limits, no locked aspect ratio, and no forced centering; the window can grow and scale freely, with placement left to the user/compositor. Updated 2026-12-17 at the user's explicit request (supersedes the earlier locked-size contract).
 
 ## What it does
 

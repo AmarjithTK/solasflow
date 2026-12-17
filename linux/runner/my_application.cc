@@ -9,16 +9,9 @@
 
 #include <libappindicator/app-indicator.h>
 
-// Canonical Linux window size, shared with Thoughts Flow. Keep these values and
-// update README.md's "LOCKED LINUX WINDOW SIZE" section when changing them.
-#define SOLASFLOW_WINDOW_WIDTH 400
-#define SOLASFLOW_WINDOW_HEIGHT 711
-// Lets the window shrink to the 9:16 phone ratio on short work areas while
-// staying wide enough to borrow the header bar's height at its locked ratio.
-#define SOLASFLOW_WINDOW_MIN_WIDTH 262
-#define SOLASFLOW_WINDOW_MIN_HEIGHT 466
-#define SOLASFLOW_ASPECT_NUMERATOR 711
-#define SOLASFLOW_ASPECT_DENOMINATOR 400
+// The window starts at 400x711 and cannot shrink below that lower limit.
+// There is no maximum size, aspect-ratio lock, or manual positioning: the
+// window grows/resizes freely and placement is left to the compositor/user.
 
 struct _MyApplication {
   GtkApplication parent_instance;
@@ -32,47 +25,48 @@ struct _MyApplication {
   gboolean background_enabled;
   gboolean always_on_top;
   gboolean iconified;
-  gboolean initial_size_pending;
   gboolean quit_requested;
   gboolean quitting;
   gboolean daemon_mode;
   gboolean start_hidden;
   gboolean hide_after_first_frame;
   gboolean window_needs_size;
-  gint frame_inset_width;
-  gint frame_inset_height;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 
 static void quit_application(MyApplication* self);
 static void request_quit(MyApplication* self);
-static void initial_window_size(GtkWindow* window, gboolean include_frame);
 
 static gboolean window_hidden(MyApplication* self) {
   return self->window != nullptr &&
          (!gtk_widget_get_visible(GTK_WIDGET(self->window)) || self->iconified);
 }
 
+// Minimum size only (400x711 lower limit). No maximum, aspect, or gravity
+// hints so the window can grow and be placed freely.
+static void apply_minimum_window_size(GtkWindow* window) {
+  GdkGeometry hints = {};
+  hints.min_width = 400;
+  hints.min_height = 711;
+  gtk_window_set_geometry_hints(window, nullptr, &hints, GDK_HINT_MIN_SIZE);
+}
+
 static void show_window(MyApplication* self) {
   if (self->window == nullptr || self->quitting) {
     return;
   }
-  if (self->hide_after_first_frame) {
-    // Opened while the initial hidden daemon frame is still pending.
+  if (self->hide_after_first_frame || self->window_needs_size) {
+    // The daemon startup maps a transparent 1x1 frame only to start Flutter;
+    // restore a normal usable default size on first presentation.
     self->hide_after_first_frame = FALSE;
     self->start_hidden = FALSE;
+    self->window_needs_size = FALSE;
     gtk_widget_set_opacity(GTK_WIDGET(self->window), 1.0);
     gtk_window_set_skip_taskbar_hint(self->window, FALSE);
     gtk_window_set_skip_pager_hint(self->window, FALSE);
-    initial_window_size(self->window, FALSE);
-    self->initial_size_pending = TRUE;
-  } else if (self->window_needs_size) {
-    self->window_needs_size = FALSE;
-    initial_window_size(self->window, FALSE);
-    gtk_window_resize(self->window, SOLASFLOW_WINDOW_WIDTH,
-                      SOLASFLOW_WINDOW_HEIGHT);
-    self->initial_size_pending = FALSE;
+    apply_minimum_window_size(self->window);
+    gtk_window_resize(self->window, 400, 711);
   }
   g_message("[UI] Presenting desktop window");
   gtk_widget_show(GTK_WIDGET(self->window));
@@ -305,125 +299,6 @@ static gboolean window_delete_cb(GtkWidget* window,
   return TRUE;
 }
 
-// ---------------------------------------------------------------------------
-// Locked 400x711 (9:16) startup window.
-//
-// The clamped window keeps the locked aspect ratio, so smaller work areas scale
-// the window down instead of cropping it. On very short work areas the ratio is
-// borrowed from the header bar height: the 400-wide window then fits, and the
-// window is clamped to the work area.
-// ---------------------------------------------------------------------------
-
-static GdkMonitor* window_monitor(GtkWindow* window) {
-  GdkDisplay* display = gtk_widget_get_display(GTK_WIDGET(window));
-  GdkWindow* surface = gtk_widget_get_window(GTK_WIDGET(window));
-  GdkMonitor* monitor =
-      surface != nullptr ? gdk_display_get_monitor_at_window(display, surface)
-                         : gdk_display_get_primary_monitor(display);
-  if (monitor == nullptr && gdk_display_get_n_monitors(display) > 0) {
-    monitor = gdk_display_get_monitor(display, 0);
-  }
-  return monitor;
-}
-
-/**
- * Applies the startup size both as a default size and as geometry hints.
- *
- * Resizing to the exact same size disarms GTK's built-in widget aspect ratio
- * clamp, so the ratio holds until the user resizes the window freely.
- */
-static void initial_window_size(GtkWindow* window, gboolean include_frame) {
-  GdkMonitor* monitor = window_monitor(window);
-  GdkRectangle workarea = {};
-  gboolean have_workarea = FALSE;
-  if (monitor != nullptr) {
-    gdk_monitor_get_workarea(monitor, &workarea);
-    have_workarea = workarea.width > 0 && workarea.height > 0;
-  }
-
-  const gint max_client_width =
-      have_workarea ? MAX(1, workarea.width - 32 - 16) : SOLASFLOW_WINDOW_WIDTH;
-  const gint max_client_height =
-      have_workarea ? MAX(1, workarea.height - 32) : SOLASFLOW_WINDOW_HEIGHT;
-  const gint width = MAX(1, MIN(SOLASFLOW_WINDOW_WIDTH, max_client_width));
-  const gint height = MAX(1, MIN(SOLASFLOW_WINDOW_HEIGHT, max_client_height));
-
-  GdkGeometry hints = {};
-  hints.min_width = SOLASFLOW_WINDOW_MIN_WIDTH;
-  hints.min_height = SOLASFLOW_WINDOW_MIN_HEIGHT;
-  hints.max_width = SOLASFLOW_WINDOW_WIDTH;
-  hints.max_height = SOLASFLOW_WINDOW_HEIGHT;
-  hints.win_gravity = GDK_GRAVITY_CENTER;
-  GdkWindowHints mask = static_cast<GdkWindowHints>(
-      GDK_HINT_MIN_SIZE | GDK_HINT_MAX_SIZE | GDK_HINT_WIN_GRAVITY);
-  GtkWidget* geometry_widget = nullptr;
-
-  if (height < width) {
-    // Borrow the ratio from the header bar height, keep it armed so shrinks on
-    // short work areas scale down instead of cropping.
-    const gint header_height = MAX(0, width - SOLASFLOW_WINDOW_MIN_WIDTH);
-    const gint min_content_height =
-        MAX(1, MIN(SOLASFLOW_WINDOW_MIN_HEIGHT, height - header_height));
-    const gint min_width =
-        MAX(min_content_height / 2,
-            MIN(width, (gint)((double)min_content_height *
-                              SOLASFLOW_ASPECT_DENOMINATOR /
-                              SOLASFLOW_ASPECT_NUMERATOR)));
-    const gdouble aspect = (gdouble)SOLASFLOW_ASPECT_DENOMINATOR /
-                           (gdouble)SOLASFLOW_ASPECT_NUMERATOR;
-    hints.min_width = min_width;
-    hints.min_height = min_content_height;
-    hints.min_aspect = aspect;
-    hints.max_aspect = aspect;
-    mask = static_cast<GdkWindowHints>(mask | GDK_HINT_ASPECT);
-    geometry_widget = GTK_WIDGET(window);
-    gtk_widget_set_size_request(GTK_WIDGET(window), width,
-                                min_content_height + header_height);
-    gtk_window_resize(window, width, height);
-  } else {
-    gtk_widget_set_size_request(GTK_WIDGET(window), -1, -1);
-    gtk_window_set_default_size(window, width, height);
-  }
-  gtk_window_set_geometry_hints(window, geometry_widget, &hints, mask);
-
-  if (!include_frame) {
-    gtk_window_set_position(window, GTK_WIN_POS_CENTER);
-    return;
-  }
-
-  gint frame_width = 0;
-  gint frame_height = 0;
-  GdkWindow* surface = gtk_widget_get_window(GTK_WIDGET(window));
-  if (surface != nullptr) {
-    GdkRectangle frame = {};
-    gint current_width = 0;
-    gint current_height = 0;
-    gdk_window_get_frame_extents(surface, &frame);
-    gtk_window_get_size(window, &current_width, &current_height);
-    frame_width = MAX(0, frame.width - current_width);
-    frame_height = MAX(0, frame.height - current_height);
-  }
-  gtk_window_resize(window, width + frame_width, height + frame_height);
-  if (have_workarea) {
-    // Wayland compositors own positioning and may ignore this request.
-    gtk_window_move(window,
-                    workarea.x +
-                        (workarea.width - width - frame_width) / 2,
-                    workarea.y +
-                        (workarea.height - height - frame_height) / 2);
-  }
-}
-
-static gboolean initial_configure_cb(GtkWidget* window,
-                                     GdkEvent* event,
-                                     MyApplication* self) {
-  if (self->initial_size_pending && gtk_widget_get_mapped(window)) {
-    self->initial_size_pending = FALSE;
-    initial_window_size(GTK_WINDOW(window), TRUE);
-  }
-  return FALSE;
-}
-
 static gboolean is_value_type(FlValue* value, FlValueType type) {
   return value != nullptr && fl_value_get_type(value) == type;
 }
@@ -547,25 +422,10 @@ static gboolean restore_daemon_window_idle(gpointer user_data) {
   self->hide_after_first_frame = FALSE;
   self->start_hidden = FALSE;
   self->window_needs_size = TRUE;
-  gint current_width = 0;
-  gint current_height = 0;
-  gtk_window_get_size(self->window, &current_width, &current_height);
-  GdkWindow* surface = gtk_widget_get_window(GTK_WIDGET(self->window));
-  if (surface != nullptr) {
-    GdkRectangle frame = {};
-    gdk_window_get_frame_extents(surface, &frame);
-    self->frame_inset_width = MAX(0, frame.width - current_width);
-    self->frame_inset_height = MAX(0, frame.height - current_height);
-  }
   gtk_widget_hide(GTK_WIDGET(self->window));
   gtk_widget_set_opacity(GTK_WIDGET(self->window), 1.0);
   gtk_window_set_skip_taskbar_hint(self->window, FALSE);
   gtk_window_set_skip_pager_hint(self->window, FALSE);
-  initial_window_size(self->window, FALSE);
-  gtk_window_resize(self->window, SOLASFLOW_WINDOW_WIDTH,
-                    SOLASFLOW_WINDOW_HEIGHT);
-  self->initial_size_pending = FALSE;
-  self->window_needs_size = FALSE;
   g_message("[STATE] Daemon window hidden to tray");
   return G_SOURCE_REMOVE;
 }
@@ -592,7 +452,6 @@ static void my_application_activate(GApplication* application) {
   GtkWindow* window =
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
   self->window = window;
-  self->initial_size_pending = !self->start_hidden;
   if (self->start_hidden) {
     self->daemon_mode = TRUE;
     self->hide_after_first_frame = TRUE;
@@ -602,9 +461,6 @@ static void my_application_activate(GApplication* application) {
   g_signal_connect(window, "show", G_CALLBACK(visibility_changed_cb), self);
   g_signal_connect(window, "hide", G_CALLBACK(visibility_changed_cb), self);
   g_signal_connect(window, "window-state-event", G_CALLBACK(window_state_cb),
-                   self);
-  g_signal_connect(window, "map-event", G_CALLBACK(initial_configure_cb), self);
-  g_signal_connect(window, "configure-event", G_CALLBACK(initial_configure_cb),
                    self);
   create_tray(self);
 
@@ -644,7 +500,10 @@ static void my_application_activate(GApplication* application) {
     gtk_window_set_skip_pager_hint(window, TRUE);
     gtk_widget_set_opacity(GTK_WIDGET(window), 0.0);
   } else {
-    initial_window_size(window, FALSE);
+    // Starts at 400x711 and enforces only that lower bound; growth, resize
+    // and placement are unrestricted.
+    gtk_window_set_default_size(window, 400, 711);
+    apply_minimum_window_size(window);
   }
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
