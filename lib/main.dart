@@ -322,6 +322,8 @@ class _MainScreenState extends ConsumerState<MainScreen>
   late AppLocalizations _appLocalizations;
   bool _platformResourcesInitialized = false;
   int _lastPersistenceFailureSequence = 0;
+  TimerRuntimeStatus? _lastWidgetTimerStatus;
+  int? _lastWidgetTimerDuration;
 
   /// Cycles through motivational quotes by category
   /// Encapsulates quote rotation state and list management
@@ -1894,19 +1896,13 @@ class _MainScreenState extends ConsumerState<MainScreen>
       chainModeOn = false;
       chainIndex = 0;
       sliderValue = safeMins;
-      fullscreenShowClock = true;
     });
     _timerRuntimeController.replaceWithWidgetPreset(safeMins * 60);
     await _saveLastTimerSeconds(safeMins * 60);
     _applyAudioSettings();
     await _reconcileForeground(force: true);
-    unawaited(
-      _openFullscreenFocus(
-        specificMode: FullscreenFocusMode.timer,
-        forceHorizontal: true,
-        startImmersive: true,
-      ),
-    );
+    // Preset widget taps start the timer in the normal Timer tab; never push
+    // the immersive fullscreen focus route unintentionally.
   }
 
   Future<void> _writeWidgetState() =>
@@ -3035,6 +3031,19 @@ class _MainScreenState extends ConsumerState<MainScreen>
       chainPresetKey = runtime.chainPresetKey;
     });
     _speechAnnouncementController.notifyTimerOrStopwatchActivityChanged();
+    final widgetChanged =
+        _lastWidgetTimerStatus != runtime.status ||
+        _lastWidgetTimerDuration != runtime.durationSeconds;
+    if (widgetChanged) {
+      _lastWidgetTimerStatus = runtime.status;
+      _lastWidgetTimerDuration = runtime.durationSeconds;
+      unawaited(
+        Future<void>.delayed(
+          const Duration(milliseconds: 120),
+          _writeWidgetState,
+        ),
+      );
+    }
   }
 
   @override

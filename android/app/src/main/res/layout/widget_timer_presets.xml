@@ -1,67 +1,89 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_presets_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@drawable/widget_bg"
-    android:padding="8dp">
+    android:background="@drawable/widget_presets_bg"
+    android:padding="12dp">
 
-    <!-- Small branding title -->
-    <TextView
-        android:id="@+id/widget_title"
+    <!-- Lumen header: brand badge + title + running/subtitle state -->
+    <LinearLayout
+        android:id="@+id/widget_presets_header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/app_name"
-        android:textColor="#CCFFFFFF"
-        android:textSize="10sp"
-        android:fontFamily="sans-serif-medium"
-        android:textStyle="bold"
-        android:letterSpacing="0.08"
-        android:gravity="start"
-        android:layout_marginBottom="4dp" />
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="8dp">
 
-    <!-- Row 1: 1 · 2 · 3 · 5 · 7 -->
+        <ImageView
+            android:id="@+id/widget_presets_logo"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:padding="6dp"
+            android:background="@drawable/widget_presets_badge_bg"
+            android:src="@drawable/ic_widget_sun"
+            android:contentDescription="@string/app_name" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:layout_marginStart="8dp"
+            android:layout_marginLeft="8dp">
+
+            <TextView
+                android:id="@+id/widget_presets_brand"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/widget_presets_brand"
+                android:textColor="@color/widget_lumen_ink"
+                android:textSize="14sp"
+                android:fontFamily="sans-serif-medium"
+                android:textStyle="bold"
+                android:includeFontPadding="false" />
+
+            <TextView
+                android:id="@+id/widget_presets_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:text="@string/widget_presets_subtitle"
+                android:textColor="@color/widget_lumen_ink_soft"
+                android:textSize="10sp"
+                android:fontFamily="sans-serif"
+                android:includeFontPadding="false" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Row 1: 1m · 5m · 10m · 15m -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginBottom="6dp"
+        android:orientation="horizontal"
+        android:baselineAligned="false">
+
+        <TextView android:id="@+id/btn_1m" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="6dp" android:layout_marginRight="6dp" android:gravity="center" android:text="1m" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:textStyle="bold" android:textColor="@color/widget_lumen_ink" android:background="@drawable/widget_preset_button_bg" android:clickable="true" android:focusable="true" />
+        <TextView android:id="@+id/btn_5m" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="6dp" android:layout_marginRight="6dp" android:gravity="center" android:text="5m" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:textStyle="bold" android:textColor="@color/widget_lumen_ink" android:background="@drawable/widget_preset_button_bg" android:clickable="true" android:focusable="true" />
+        <TextView android:id="@+id/btn_10m" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="6dp" android:layout_marginRight="6dp" android:gravity="center" android:text="10m" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:textStyle="bold" android:textColor="@color/widget_lumen_ink" android:background="@drawable/widget_preset_button_bg" android:clickable="true" android:focusable="true" />
+        <TextView android:id="@+id/btn_15m" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="15m" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:textStyle="bold" android:textColor="@color/widget_lumen_ink" android:background="@drawable/widget_preset_button_bg" android:clickable="true" android:focusable="true" />
+    </LinearLayout>
+
+    <!-- Row 2: 20m · 25m · 30m · 45m -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:orientation="horizontal"
-        android:layout_marginBottom="3dp">
+        android:baselineAligned="false">
 
-        <TextView android:id="@+id/btn_1m" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="3dp" android:text="1" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:textColor="#FFFFFFFF" android:gravity="center" android:background="@drawable/widget_button_bg" />
-        <TextView android:id="@+id/btn_2m" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="3dp" android:text="2" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:textColor="#FFFFFFFF" android:gravity="center" android:background="@drawable/widget_button_bg" />
-        <TextView android:id="@+id/btn_3m" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="3dp" android:text="3" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:textColor="#FFFFFFFF" android:gravity="center" android:background="@drawable/widget_button_bg" />
-        <TextView android:id="@+id/btn_5m" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="3dp" android:text="5" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:textColor="#FFFFFFFF" android:gravity="center" android:background="@drawable/widget_button_bg" />
-        <TextView android:id="@+id/btn_7m" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:text="7" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:textColor="#FFFFFFFF" android:gravity="center" android:background="@drawable/widget_button_bg" />
-    </LinearLayout>
-
-    <!-- Row 2: 10 · 12 · 15 · 20 · 25 -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="horizontal"
-        android:layout_marginBottom="3dp">
-
-        <TextView android:id="@+id/btn_10m" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="3dp" android:text="10" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:textColor="#FFFFFFFF" android:gravity="center" android:background="@drawable/widget_button_bg" />
-        <TextView android:id="@+id/btn_12m" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="3dp" android:text="12" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:textColor="#FFFFFFFF" android:gravity="center" android:background="@drawable/widget_button_bg" />
-        <TextView android:id="@+id/btn_15m" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="3dp" android:text="15" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:textColor="#FFFFFFFF" android:gravity="center" android:background="@drawable/widget_button_bg" />
-        <TextView android:id="@+id/btn_20m" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="3dp" android:text="20" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:textColor="#FFFFFFFF" android:gravity="center" android:background="@drawable/widget_button_bg" />
-        <TextView android:id="@+id/btn_25m" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:text="25" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:textColor="#FFFFFFFF" android:gravity="center" android:background="@drawable/widget_button_bg" />
-    </LinearLayout>
-
-    <!-- Row 3: 30 · 35 · 45 · 60 · 90 -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="horizontal">
-
-        <TextView android:id="@+id/btn_30m" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="3dp" android:text="30" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:textColor="#FFFFFFFF" android:gravity="center" android:background="@drawable/widget_button_bg" />
-        <TextView android:id="@+id/btn_35m" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="3dp" android:text="35" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:textColor="#FFFFFFFF" android:gravity="center" android:background="@drawable/widget_button_bg" />
-        <TextView android:id="@+id/btn_45m" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="3dp" android:text="45" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:textColor="#FFFFFFFF" android:gravity="center" android:background="@drawable/widget_button_bg" />
-        <TextView android:id="@+id/btn_60m" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="3dp" android:text="60" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:textColor="#FFFFFFFF" android:gravity="center" android:background="@drawable/widget_button_bg" />
-        <TextView android:id="@+id/btn_90m" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:text="90" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:textColor="#FFFFFFFF" android:gravity="center" android:background="@drawable/widget_button_bg" />
+        <TextView android:id="@+id/btn_20m" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="6dp" android:layout_marginRight="6dp" android:gravity="center" android:text="20m" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:textStyle="bold" android:textColor="@color/widget_lumen_ink" android:background="@drawable/widget_preset_button_bg" android:clickable="true" android:focusable="true" />
+        <TextView android:id="@+id/btn_25m" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="6dp" android:layout_marginRight="6dp" android:gravity="center" android:text="25m" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:textStyle="bold" android:textColor="@color/widget_lumen_ink" android:background="@drawable/widget_preset_button_bg" android:clickable="true" android:focusable="true" />
+        <TextView android:id="@+id/btn_30m" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="6dp" android:layout_marginRight="6dp" android:gravity="center" android:text="30m" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:textStyle="bold" android:textColor="@color/widget_lumen_ink" android:background="@drawable/widget_preset_button_bg" android:clickable="true" android:focusable="true" />
+        <TextView android:id="@+id/btn_45m" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="45m" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:textStyle="bold" android:textColor="@color/widget_lumen_ink" android:background="@drawable/widget_preset_button_bg" android:clickable="true" android:focusable="true" />
     </LinearLayout>
 
 </LinearLayout>

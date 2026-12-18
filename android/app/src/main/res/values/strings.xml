@@ -2,6 +2,10 @@
 <resources>
     <string name="app_name">SolasFlow</string>
     <string name="timer_presets_widget_description">Quick-start timer presets widget</string>
+    <string name="widget_presets_brand">SolasFlow.</string>
+    <string name="widget_presets_subtitle">Timer presets</string>
+    <string name="widget_presets_running">%1$d min running</string>
+    <string name="widget_presets_paused">%1$d min paused</string>
     <string name="speech_controls_widget_description">Toggle speech announcements widget</string>
     <string name="live_clock_widget_description">Live realtime clock with seconds display</string>
     <string name="widget_brand">SOLAS FLOW</string>

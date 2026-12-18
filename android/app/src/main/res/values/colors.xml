@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Lumen widget palette (matches the Flutter app's light theme). -->
+    <color name="widget_lumen_surface_start">#FFFFFDF9</color>
+    <color name="widget_lumen_surface_end">#FFF3E6D6</color>
+    <color name="widget_lumen_card">#FFFFFDF9</color>
+    <color name="widget_lumen_border">#FFECE4D8</color>
+    <color name="widget_lumen_ink">#FF2E241E</color>
+    <color name="widget_lumen_ink_soft">#FF7F7166</color>
+    <color name="widget_lumen_brand">#FFE5622B</color>
+    <color name="widget_lumen_brand_on">#FFFFF9F4</color>
+
+    <!-- Lumen widget palette (matches the Flutter app's dark theme). -->
+    <color name="widget_lumen_surface_start_dark">#FF1F1714</color>
+    <color name="widget_lumen_surface_end_dark">#FF14100E</color>
+    <color name="widget_lumen_card_dark">#FF241B16</color>
+    <color name="widget_lumen_border_dark">#FF3A2D26</color>
+    <color name="widget_lumen_ink_dark">#FFFBF2E9</color>
+    <color name="widget_lumen_ink_soft_dark">#FFC9B9AA</color>
+    <color name="widget_lumen_accent_dark">#FFF27D47</color>
+</resources>

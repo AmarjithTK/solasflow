@@ -8,4 +8,5 @@
     android:initialLayout="@layout/widget_timer_presets"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
+    android:previewLayout="@layout/widget_timer_presets"
     android:description="@string/timer_presets_widget_description" />
