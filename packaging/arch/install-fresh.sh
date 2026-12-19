@@ -124,9 +124,8 @@ elif command -v kbuildsycoca5 >/dev/null 2>&1; then
 fi
 phase launcher-refreshed
 
-if [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
-  export GDK_BACKEND=wayland
-fi
+# Let the Linux runner choose the Wayland/XWayland backend so ultra-small
+# always-on-top and exact window restore work on Wayland sessions.
 nohup /opt/solasflow/solasflow > "$work/app.log" 2>&1 < /dev/null &
 printf '%s\n' "$!" > "$work/app.pid"
 phase launch-requested
