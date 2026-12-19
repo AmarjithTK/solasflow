@@ -2,7 +2,9 @@
 #define RUNNER_FLUTTER_WINDOW_H_
 
 #include <flutter/dart_project.h>
+#include <flutter/encodable_value.h>
 #include <flutter/flutter_view_controller.h>
+#include <flutter/method_channel.h>
 
 #include <memory>
 
@@ -23,11 +25,23 @@ class FlutterWindow : public Win32Window {
                          LPARAM const lparam) noexcept override;
 
  private:
+  bool EnterUltraSmallMode();
+  bool ExitUltraSmallMode();
+
   // The project to run.
   flutter::DartProject project_;
 
   // The Flutter instance hosted by this window.
   std::unique_ptr<flutter::FlutterViewController> flutter_controller_;
+
+  std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
+      desktop_channel_;
+  bool compact_mode_ = false;
+  bool always_on_top_ = false;
+  LONG_PTR saved_style_ = 0;
+  LONG_PTR saved_exstyle_ = 0;
+  WINDOWPLACEMENT saved_placement_{};
+  RECT saved_rect_{};
 };
 
 #endif  // RUNNER_FLUTTER_WINDOW_H_

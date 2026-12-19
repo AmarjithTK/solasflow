@@ -680,6 +680,12 @@ class AppLocalizationsMl extends AppLocalizations {
       'പുറത്തുകടക്കാൻ എവിടെയും രണ്ടുതവണ ടാപ്പ് ചെയ്യുക';
 
   @override
+  String get focusViewUltraSmall => 'അൾട്രാ ചെറുത്';
+
+  @override
+  String get focusViewRestoreFull => 'വീണ്ടും വലുതാക്കുക';
+
+  @override
   String get settingsPanelDesktopAutostartChecking =>
       'ഓട്ടോസ്റ്റാർട്ട് നില പരിശോധിക്കുന്നു…';
 

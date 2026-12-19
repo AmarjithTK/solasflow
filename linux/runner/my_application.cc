@@ -36,6 +36,26 @@ struct _MyApplication {
   gboolean start_hidden;
   gboolean hide_after_first_frame;
   gboolean window_needs_size;
+  GtkWidget* header_bar;
+  gboolean compact_mode;
+  gboolean compact_saved_decorated;
+  gboolean compact_saved_maximized;
+  gboolean compact_saved_fullscreen;
+  gint compact_saved_x;
+  gint compact_saved_y;
+  gint compact_saved_width;
+  gint compact_saved_height;
+  gboolean normal_geometry_valid;
+  gint normal_x;
+  gint normal_y;
+  gint normal_width;
+  gint normal_height;
+  guint compact_move_source;
+  gint compact_target_x;
+  gint compact_target_y;
+  guint restore_state_source;
+  gboolean suppress_normal_tracking;
+  guint resume_tracking_source;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
@@ -91,7 +111,8 @@ static void show_window(MyApplication* self) {
     launch_ui_process(self);
     return;
   }
-  if (self->hide_after_first_frame || self->window_needs_size) {
+  if (!self->compact_mode &&
+      (self->hide_after_first_frame || self->window_needs_size)) {
     // The daemon startup maps a transparent 1x1 frame only to start Flutter;
     // restore a normal usable default size on first presentation.
     self->hide_after_first_frame = FALSE;
@@ -289,6 +310,41 @@ static gboolean window_state_cb(GtkWidget* window,
   return FALSE;
 }
 
+// GTK exposes no "restore geometry" getter while a window is maximized or
+// fullscreen, but ultra-small mode must return the window to its real normal
+// bounds before maximizing/fullscreening again. Track the last normal bounds.
+static gboolean window_configure_cb(GtkWidget* widget,
+                                    GdkEventConfigure* event,
+                                    MyApplication* self) {
+  if (self->compact_mode || self->suppress_normal_tracking ||
+      self->window == nullptr || !gtk_widget_get_mapped(widget)) {
+    return FALSE;
+  }
+  GdkWindow* gdk_window = gtk_widget_get_window(widget);
+  if (gdk_window == nullptr) return FALSE;
+  GdkWindowState state = gdk_window_get_state(gdk_window);
+  if ((state & (GDK_WINDOW_STATE_MAXIMIZED |
+                GDK_WINDOW_STATE_FULLSCREEN |
+                GDK_WINDOW_STATE_TILED |
+                GDK_WINDOW_STATE_ICONIFIED)) != 0) {
+    return FALSE;
+  }
+  gint x = 0;
+  gint y = 0;
+  gint width = 0;
+  gint height = 0;
+  gtk_window_get_position(self->window, &x, &y);
+  gtk_window_get_size(self->window, &width, &height);
+  if (width > 0 && height > 0) {
+    self->normal_x = x;
+    self->normal_y = y;
+    self->normal_width = width;
+    self->normal_height = height;
+    self->normal_geometry_valid = TRUE;
+  }
+  return FALSE;
+}
+
 static void clear_desktop_channel(MyApplication* self) {
   if (self->quit_cancellable != nullptr) {
     g_cancellable_cancel(self->quit_cancellable);
@@ -303,6 +359,22 @@ static void clear_desktop_channel(MyApplication* self) {
 
 static void window_destroy_cb(GtkWidget* window, MyApplication* self) {
   self->window = nullptr;
+  self->header_bar = nullptr;
+  self->compact_mode = FALSE;
+  self->normal_geometry_valid = FALSE;
+  if (self->compact_move_source != 0) {
+    g_source_remove(self->compact_move_source);
+    self->compact_move_source = 0;
+  }
+  if (self->restore_state_source != 0) {
+    g_source_remove(self->restore_state_source);
+    self->restore_state_source = 0;
+  }
+  if (self->resume_tracking_source != 0) {
+    g_source_remove(self->resume_tracking_source);
+    self->resume_tracking_source = 0;
+  }
+  self->suppress_normal_tracking = FALSE;
   clear_desktop_channel(self);
 }
 
@@ -379,6 +451,218 @@ static FlMethodResponse* invalid_arguments(const gchar* message) {
       fl_method_error_response_new("invalid-arguments", message, nullptr));
 }
 
+static gboolean display_is_x11() {
+  GdkDisplay* display = gdk_display_get_default();
+  if (display == nullptr) return FALSE;
+#ifdef GDK_WINDOWING_X11
+  return GDK_IS_X11_DISPLAY(display);
+#else
+  return FALSE;
+#endif
+}
+
+static gboolean compact_move_cb(gpointer user_data) {
+  MyApplication* self = MY_APPLICATION(user_data);
+  self->compact_move_source = 0;
+  if (self->compact_mode && self->window != nullptr && display_is_x11()) {
+    gtk_window_move(self->window, self->compact_target_x,
+                    self->compact_target_y);
+  }
+  return G_SOURCE_REMOVE;
+}
+
+// Maximizing immediately in the same batch as the normal-geometry restore can
+// lose to the pending resize/move requests. Apply the saved maximized or
+// fullscreen state once the restored geometry has landed.
+static gboolean restore_window_state_cb(gpointer user_data) {
+  MyApplication* self = MY_APPLICATION(user_data);
+  self->restore_state_source = 0;
+  if (self->window == nullptr || self->compact_mode || self->quitting) {
+    return G_SOURCE_REMOVE;
+  }
+  if (self->compact_saved_maximized) gtk_window_maximize(self->window);
+  if (self->compact_saved_fullscreen) gtk_window_fullscreen(self->window);
+  return G_SOURCE_REMOVE;
+}
+
+static gboolean resume_normal_tracking_cb(gpointer user_data) {
+  MyApplication* self = MY_APPLICATION(user_data);
+  self->resume_tracking_source = 0;
+  self->suppress_normal_tracking = FALSE;
+  if (self->window != nullptr && !self->compact_mode && !self->quitting) {
+    // Pin the restored normal bounds; transition configure events are done.
+    self->normal_x = self->compact_saved_x;
+    self->normal_y = self->compact_saved_y;
+    self->normal_width = self->compact_saved_width;
+    self->normal_height = self->compact_saved_height;
+    self->normal_geometry_valid = TRUE;
+  }
+  return G_SOURCE_REMOVE;
+}
+
+static gboolean enter_ultra_small_mode(MyApplication* self) {
+  if (self->window == nullptr || self->quitting) return FALSE;
+  if (self->compact_mode) return TRUE;
+  if (self->restore_state_source != 0) {
+    g_source_remove(self->restore_state_source);
+    self->restore_state_source = 0;
+  }
+  if (self->resume_tracking_source != 0) {
+    g_source_remove(self->resume_tracking_source);
+    self->resume_tracking_source = 0;
+  }
+  self->suppress_normal_tracking = TRUE;
+  GtkWindow* window = self->window;
+  GdkWindow* gdk_window = gtk_widget_get_window(GTK_WIDGET(window));
+  GdkWindowState state =
+      gdk_window != nullptr ? gdk_window_get_state(gdk_window)
+                            : static_cast<GdkWindowState>(0);
+  const gboolean fullscreen = (state & GDK_WINDOW_STATE_FULLSCREEN) != 0;
+  const gboolean maximized = (state & GDK_WINDOW_STATE_MAXIMIZED) != 0;
+
+  self->compact_saved_fullscreen = fullscreen;
+  self->compact_saved_maximized = maximized;
+  self->compact_saved_decorated = gtk_window_get_decorated(window);
+
+  // Current bounds are used only to center the tiny patch (for example in the
+  // middle of a maximized/fullscreen window).
+  gint current_x = 0;
+  gint current_y = 0;
+  gint current_width = 0;
+  gint current_height = 0;
+  gtk_window_get_position(window, &current_x, &current_y);
+  gtk_window_get_size(window, &current_width, &current_height);
+  if (current_width <= 0 || current_height <= 0) {
+    current_width = 400;
+    current_height = 711;
+  }
+
+  if (!fullscreen && !maximized && current_width >= 1 &&
+      current_height >= 1) {
+    self->compact_saved_x = current_x;
+    self->compact_saved_y = current_y;
+    self->compact_saved_width = current_width;
+    self->compact_saved_height = current_height;
+    self->normal_x = current_x;
+    self->normal_y = current_y;
+    self->normal_width = current_width;
+    self->normal_height = current_height;
+    self->normal_geometry_valid = TRUE;
+  } else if (self->normal_geometry_valid && self->normal_width > 0 &&
+             self->normal_height > 0) {
+    self->compact_saved_x = self->normal_x;
+    self->compact_saved_y = self->normal_y;
+    self->compact_saved_width = self->normal_width;
+    self->compact_saved_height = self->normal_height;
+  } else {
+    self->compact_saved_x = current_x;
+    self->compact_saved_y = current_y;
+    self->compact_saved_width = 400;
+    self->compact_saved_height = 711;
+  }
+
+  if (fullscreen) gtk_window_unfullscreen(window);
+  if (maximized) gtk_window_unmaximize(window);
+
+  // The normal 400x711 lower bound is suspended only while compact. GTK
+  // resets a window to its default size when toggling resizable, so fixed
+  // min=max hints are used instead of set_resizable(FALSE).
+  GdkGeometry relaxed_hints = {};
+  relaxed_hints.min_width = 1;
+  relaxed_hints.min_height = 1;
+  gtk_window_set_geometry_hints(window, nullptr, &relaxed_hints,
+                                GDK_HINT_MIN_SIZE);
+  if (self->header_bar != nullptr) {
+    gtk_widget_hide(self->header_bar);
+  }
+  gtk_window_set_decorated(window, FALSE);
+  gtk_window_set_keep_above(window, TRUE);
+  gtk_window_resize(window, 168, 56);
+  GdkGeometry compact_hints = {};
+  compact_hints.min_width = 168;
+  compact_hints.min_height = 56;
+  compact_hints.max_width = 168;
+  compact_hints.max_height = 56;
+  gtk_window_set_geometry_hints(
+      window, nullptr, &compact_hints,
+      static_cast<GdkWindowHints>(GDK_HINT_MIN_SIZE | GDK_HINT_MAX_SIZE));
+
+  if (display_is_x11()) {
+    const gint compact_w = 168;
+    const gint compact_h = 56;
+    gint x = current_x + (current_width - compact_w) / 2;
+    gint y = current_y + (current_height - compact_h) / 2;
+    GdkDisplay* display = gdk_display_get_default();
+    GdkMonitor* monitor = gdk_display_get_monitor_at_point(
+        display, current_x + current_width / 2,
+        current_y + current_height / 2);
+    if (monitor == nullptr && gdk_display_get_n_monitors(display) > 0) {
+      monitor = gdk_display_get_monitor(display, 0);
+    }
+    if (monitor != nullptr) {
+      GdkRectangle area = {};
+      gdk_monitor_get_workarea(monitor, &area);
+      x = CLAMP(x, area.x, MAX(area.x, area.x + area.width - compact_w));
+      y = CLAMP(y, area.y, MAX(area.y, area.y + area.height - compact_h));
+    }
+    // Moving before KWin has applied the shrink gets clamped against the old
+    // 400x711 geometry. Apply an immediate best-effort move and a short
+    // deferred correction once the compact geometry has landed.
+    self->compact_target_x = x;
+    self->compact_target_y = y;
+    gtk_window_move(window, x, y);
+    if (self->compact_move_source != 0) {
+      g_source_remove(self->compact_move_source);
+    }
+    self->compact_move_source = g_timeout_add_full(
+        G_PRIORITY_DEFAULT, 80, compact_move_cb, g_object_ref(self),
+        g_object_unref);
+  }
+
+  self->compact_mode = TRUE;
+  g_message("[STATE] Ultra-small=%s", "true");
+  return TRUE;
+}
+
+static gboolean exit_ultra_small_mode(MyApplication* self) {
+  if (self->window == nullptr) return FALSE;
+  if (!self->compact_mode) return TRUE;
+  GtkWindow* window = self->window;
+  self->compact_mode = FALSE;
+  if (self->compact_move_source != 0) {
+    g_source_remove(self->compact_move_source);
+    self->compact_move_source = 0;
+  }
+
+  gtk_window_set_keep_above(window, self->always_on_top);
+  if (self->header_bar != nullptr) {
+    gtk_widget_show(self->header_bar);
+  }
+  gtk_window_set_decorated(window, self->compact_saved_decorated);
+  apply_minimum_window_size(window);
+  gtk_window_resize(window, self->compact_saved_width,
+                    self->compact_saved_height);
+  if (display_is_x11()) {
+    gtk_window_move(window, self->compact_saved_x, self->compact_saved_y);
+  }
+  if (self->compact_saved_maximized || self->compact_saved_fullscreen) {
+    if (self->restore_state_source != 0) {
+      g_source_remove(self->restore_state_source);
+    }
+    self->restore_state_source = g_timeout_add_full(
+        G_PRIORITY_DEFAULT, 100, restore_window_state_cb, g_object_ref(self),
+        g_object_unref);
+  }
+  if (self->resume_tracking_source != 0) {
+    g_source_remove(self->resume_tracking_source);
+  }
+  self->resume_tracking_source = g_timeout_add_full(
+      G_PRIORITY_DEFAULT, 250, resume_normal_tracking_cb, g_object_ref(self),
+      g_object_unref);
+  g_message("[STATE] Ultra-small=%s", "false");
+  return TRUE;
+}
+
 static void desktop_method_call_cb(FlMethodChannel* channel,
                                    FlMethodCall* method_call,
                                    gpointer user_data) {
@@ -407,7 +691,9 @@ static void desktop_method_call_cb(FlMethodChannel* channel,
                 self->background_enabled ? "true" : "false",
                 self->always_on_top ? "true" : "false");
       // This is a window-manager hint, not a guarantee on Wayland.
-      gtk_window_set_keep_above(self->window, self->always_on_top);
+      if (!self->compact_mode) {
+        gtk_window_set_keep_above(self->window, self->always_on_top);
+      }
       if (!self->background_enabled && !self->daemon_mode &&
           !gtk_widget_get_visible(GTK_WIDGET(self->window))) {
         show_window(self);
@@ -420,12 +706,24 @@ static void desktop_method_call_cb(FlMethodChannel* channel,
     if (!is_value_type(args, FL_VALUE_TYPE_BOOL)) {
       response = invalid_arguments("fullscreen requires a boolean.");
     } else {
-      if (fl_value_get_bool(args)) {
-        gtk_window_fullscreen(self->window);
-      } else {
-        gtk_window_unfullscreen(self->window);
+      if (!self->compact_mode) {
+        if (fl_value_get_bool(args)) {
+          gtk_window_fullscreen(self->window);
+        } else {
+          gtk_window_unfullscreen(self->window);
+        }
       }
       response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+    }
+  } else if (g_strcmp0(method, "ultraSmallMode") == 0) {
+    if (!is_value_type(args, FL_VALUE_TYPE_BOOL)) {
+      response = invalid_arguments("ultraSmallMode requires a boolean.");
+    } else {
+      gboolean enabled = fl_value_get_bool(args);
+      gboolean applied = enabled ? enter_ultra_small_mode(self)
+                                 : exit_ultra_small_mode(self);
+      g_autoptr(FlValue) result = fl_value_new_bool(applied);
+      response = FL_METHOD_RESPONSE(fl_method_success_response_new(result));
     }
   } else if (g_strcmp0(method, "notify") == 0) {
     FlValue* title = is_value_type(args, FL_VALUE_TYPE_MAP)
@@ -450,6 +748,22 @@ static void desktop_method_call_cb(FlMethodChannel* channel,
       g_message("[UI] Desktop notification queued");
       response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
     }
+  } else if (g_strcmp0(method, "beginMove") == 0) {
+    if (self->window != nullptr && self->compact_mode) {
+      GdkDisplay* display = gdk_display_get_default();
+      GdkSeat* seat = display != nullptr
+                          ? gdk_display_get_default_seat(display)
+                          : nullptr;
+      GdkDevice* pointer =
+          seat != nullptr ? gdk_seat_get_pointer(seat) : nullptr;
+      gint x = 0;
+      gint y = 0;
+      if (pointer != nullptr) {
+        gdk_device_get_position(pointer, nullptr, &x, &y);
+      }
+      gtk_window_begin_move_drag(self->window, 1, x, y, GDK_CURRENT_TIME);
+    }
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
   } else if (g_strcmp0(method, "hide") == 0 ||
              g_strcmp0(method, "show") == 0 ||
              g_strcmp0(method, "quit") == 0) {
@@ -461,6 +775,7 @@ static void desktop_method_call_cb(FlMethodChannel* channel,
       } else if (g_strcmp0(method, "show") == 0) {
         show_window(self);
       } else {
+        if (self->compact_mode) exit_ultra_small_mode(self);
         quit_after_response = TRUE;
       }
       response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
@@ -544,6 +859,8 @@ static void my_application_activate(GApplication* application) {
   g_signal_connect(window, "hide", G_CALLBACK(visibility_changed_cb), self);
   g_signal_connect(window, "window-state-event", G_CALLBACK(window_state_cb),
                    self);
+  g_signal_connect(window, "configure-event", G_CALLBACK(window_configure_cb),
+                   self);
   create_tray(self);
 
   // Use a header bar when running in GNOME as this is the common style used
@@ -569,7 +886,9 @@ static void my_application_activate(GApplication* application) {
     gtk_header_bar_set_title(header_bar, "Solas Flow");
     gtk_header_bar_set_show_close_button(header_bar, TRUE);
     gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
+    self->header_bar = GTK_WIDGET(header_bar);
   } else {
+    self->header_bar = nullptr;
     gtk_window_set_title(window, "Solas Flow");
   }
   gtk_window_set_icon_name(window, "solasflow");

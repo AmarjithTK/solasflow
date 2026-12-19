@@ -674,6 +674,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get focusViewDoubleTapToExit => 'Double tap anywhere to exit';
 
   @override
+  String get focusViewUltraSmall => 'Ultra small mode';
+
+  @override
+  String get focusViewRestoreFull => 'Restore full screen';
+
+  @override
   String get settingsPanelDesktopAutostartChecking =>
       'Checking autostart status…';
 

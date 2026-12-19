@@ -9,6 +9,7 @@ import 'package:screen_brightness/screen_brightness.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../models/app_settings.dart';
+import '../services/desktop_service.dart';
 import '../theme/app_colors.dart';
 import 'lumen_backdrop.dart';
 
@@ -43,6 +44,10 @@ class FullscreenFocusView extends StatefulWidget {
   final VoidCallback? onStopwatchStop;
   final VoidCallback? onStopwatchReset;
 
+  /// Optional desktop window controller; enables the ultra-small window
+  /// toggle on Linux and Windows.
+  final DesktopService? desktopService;
+
   const FullscreenFocusView({
     super.key,
     required this.clockTextBuilder,
@@ -69,6 +74,7 @@ class FullscreenFocusView extends StatefulWidget {
     this.onStopwatchStart,
     this.onStopwatchStop,
     this.onStopwatchReset,
+    this.desktopService,
   });
 
   @override
@@ -96,6 +102,10 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
   String _stopwatchText = '00:00';
   bool _timerRunning = false;
   bool _stopwatchRunning = false;
+  bool _ultraSmallMode = false;
+  bool _ultraSmallBusy = false;
+
+  bool get _supportsUltraSmall => widget.desktopService?.isSupported ?? false;
   Future<void> _platformEffectTail = Future<void>.value();
 
   void _enqueuePlatformEffect(Future<void> Function() effect) {
@@ -167,6 +177,36 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
       oldWidget.modeUpdates.removeListener(_handleModeUpdate);
       widget.modeUpdates.addListener(_handleModeUpdate);
       _handleModeUpdate();
+    }
+  }
+
+  Future<void> _toggleUltraSmallMode() async {
+    if (_ultraSmallBusy) return;
+    final service = widget.desktopService;
+    if (service == null || !service.isSupported) return;
+    final target = !_ultraSmallMode;
+    if (!_ultraSmallMode) _onControlInteraction();
+    setState(() => _ultraSmallBusy = true);
+    final applied = await service.setUltraSmallMode(target);
+    if (!mounted) {
+      // The native transition may have completed (or still be active) after
+      // the route disappeared; always request a normal window in that case.
+      unawaited(service.setUltraSmallMode(false));
+      return;
+    }
+    if (!applied) {
+      setState(() => _ultraSmallBusy = false);
+      return;
+    }
+    setState(() {
+      _ultraSmallBusy = false;
+      _ultraSmallMode = target;
+      if (!target) _showControls = true;
+    });
+    if (target) {
+      _controlsHideTimer?.cancel();
+    } else {
+      _restartControlsHideTimer();
     }
   }
 
@@ -596,6 +636,12 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
     widget.modeUpdates.removeListener(_handleModeUpdate);
     _tick?.cancel();
     _controlsHideTimer?.cancel();
+    if (_ultraSmallMode) {
+      final service = widget.desktopService;
+      if (service != null) {
+        unawaited(service.setUltraSmallMode(false).catchError((_) => false));
+      }
+    }
     _enqueuePlatformEffect(() async {
       if (_alwaysOn) await WakelockPlus.disable();
       try {
@@ -607,8 +653,98 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
     super.dispose();
   }
 
+  String _ultraSmallValue() {
+    switch (_mode) {
+      case FullscreenFocusMode.clock:
+        return _stripClockSuffix(_clockText).split('.').first;
+      case FullscreenFocusMode.timer:
+        return _timerText;
+      case FullscreenFocusMode.moduleC:
+        return _stopwatchText;
+    }
+  }
+
+  Widget _buildUltraSmall(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final c = _darkTheme ? AppColors.fullscreenDark : AppColors.light;
+    final value = _ultraSmallValue().trim();
+    return Scaffold(
+      backgroundColor: c.background,
+      body: DecoratedBox(
+        decoration: BoxDecoration(
+          color: c.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: c.surfaceBorder),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.only(left: 10, right: 3),
+          child: Row(
+            children: [
+              Expanded(
+                child: Listener(
+                  behavior: HitTestBehavior.opaque,
+                  onPointerDown: (_) {
+                    final service = widget.desktopService;
+                    if (service != null && service.isSupported) {
+                      unawaited(service.beginMove());
+                    }
+                  },
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        value.isEmpty ? '--:--' : value,
+                        maxLines: 1,
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.plusJakartaSans(
+                          color: c.textPrimary,
+                          fontSize: 30,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -1.2,
+                          height: 1,
+                        ).copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 2),
+              Semantics(
+                button: true,
+                label: l10n.focusViewRestoreFull,
+                child: IconButton(
+                  tooltip: l10n.focusViewRestoreFull,
+                  onPressed: _ultraSmallBusy ? null : _toggleUltraSmallMode,
+                  style: IconButton.styleFrom(
+                    backgroundColor: c.accentLight,
+                    foregroundColor: c.accent,
+                    fixedSize: const Size(28, 28),
+                    minimumSize: const Size(28, 28),
+                    maximumSize: const Size(28, 28),
+                    padding: EdgeInsets.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(999),
+                      side: BorderSide(color: c.accentBorder),
+                    ),
+                  ),
+                  icon: const Icon(Icons.open_in_full_rounded, size: 15),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (_ultraSmallMode) {
+      return _buildUltraSmall(context);
+    }
     final l10n = AppLocalizations.of(context)!;
     // Fullscreen theme is controlled by its own persisted toggle and is
     // independent of the app-wide theme mode.
@@ -910,6 +1046,29 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
                                 ),
                               ),
                             ),
+                            if (_supportsUltraSmall) ...[
+                              const SizedBox(width: 6),
+                              IconButton(
+                                tooltip: l10n.focusViewUltraSmall,
+                                onPressed: _ultraSmallBusy
+                                    ? null
+                                    : _toggleUltraSmallMode,
+                                style: IconButton.styleFrom(
+                                  backgroundColor: surface,
+                                  foregroundColor: fg,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                    side: BorderSide(color: outline),
+                                  ),
+                                  minimumSize: const Size(40, 40),
+                                  padding: const EdgeInsets.all(8),
+                                ),
+                                icon: const Icon(
+                                  Icons.picture_in_picture_alt_rounded,
+                                  size: 20,
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),

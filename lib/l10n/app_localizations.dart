@@ -1316,6 +1316,18 @@ abstract class AppLocalizations {
   /// **'Double tap anywhere to exit'**
   String get focusViewDoubleTapToExit;
 
+  /// No description provided for @focusViewUltraSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Ultra small mode'**
+  String get focusViewUltraSmall;
+
+  /// No description provided for @focusViewRestoreFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore full screen'**
+  String get focusViewRestoreFull;
+
   /// No description provided for @settingsPanelDesktopAutostartChecking.
   ///
   /// In en, this message translates to:

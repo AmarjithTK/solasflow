@@ -1452,6 +1452,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
                 });
               },
               startImmersive: startImmersive,
+              desktopService: _desktopService,
               onThemeChanged: (isDark) {
                 if (!mounted) return;
                 setState(() {
@@ -2307,6 +2308,23 @@ class _MainScreenState extends ConsumerState<MainScreen>
     _timerRuntimeController.startTimerFromDurationSeconds(durationSeconds);
   }
 
+  Future<void> _waitForUltraSmallExit() {
+    final service = _desktopService;
+    if (!service.isSupported || !service.ultraSmallMode.value) {
+      return Future<void>.value();
+    }
+    final completer = Completer<void>();
+    void onChange() {
+      if (!service.ultraSmallMode.value) {
+        service.ultraSmallMode.removeListener(onChange);
+        if (!completer.isCompleted) completer.complete();
+      }
+    }
+
+    service.ultraSmallMode.addListener(onChange);
+    return completer.future;
+  }
+
   Future<int?> _showNormalTimerFinishedDialog() async {
     final customController = TextEditingController();
     String? inputError;
@@ -3156,9 +3174,17 @@ class _MainScreenState extends ConsumerState<MainScreen>
 
   @override
   Future<int?> onTimerFinishedDialog() async {
+    // While the focus route is a tiny always-on-top patch there is no room
+    // for the finish dialog. Keep the finished runtime intact and present the
+    // dialog as soon as the user restores the full window.
+    if (_desktopService.isSupported && _desktopService.ultraSmallMode.value) {
+      await _waitForUltraSmallExit();
+      if (!mounted || _exiting) return null;
+    }
     final selected = _fullscreenFocusOpen
         ? await _showFullscreenTimerFinishedDialog()
         : await _showNormalTimerFinishedDialog();
+    if (!mounted || _exiting) return null;
     if (selected == null &&
         _fullscreenFocusOpen &&
         _fullscreenFocusMode.value == FullscreenFocusMode.timer) {

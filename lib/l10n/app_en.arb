@@ -374,6 +374,8 @@
   "focusViewRotateHorizontal": "Rotate Horizontal",
   "focusViewFullscreenModeEntered": "Fullscreen mode entered",
   "focusViewDoubleTapToExit": "Double tap anywhere to exit",
+  "focusViewUltraSmall": "Ultra small mode",
+  "focusViewRestoreFull": "Restore full screen",
   "settingsPanelDesktopAutostartChecking": "Checking autostart status…",
   "settingsPanelAutostartNotConfigured": "Autostart is not configured.",
   "settingsPanelAutostartInstalledDisabled": "Autostart is installed but disabled.",

@@ -4,7 +4,7 @@
 
 > ## LINUX WINDOW — 400 × 711 MINIMUM ONLY
 >
-> **The Linux window starts at `400 × 711` logical pixels and that is its minimum size (lower limit), with the 400:711 ratio at that lower-bound point.** There are no maximum-size limits and no forced centering; the window can grow and scale freely. A global aspect-ratio lock was intentionally not applied because GTK cannot scope it to the lower bound only. Updated 2026-12-17 at the user's explicit request (supersedes the earlier locked-size contract).
+> **The Linux window starts at `400 × 711` logical pixels and that is its minimum size (lower limit), with the 400:711 ratio at that lower-bound point.** There are no maximum-size limits and no forced centering; the window can grow and scale freely. A global aspect-ratio lock was intentionally not applied because GTK cannot scope it to the lower bound only. The 400 × 711 minimum is suspended only while the desktop **Ultra small** fullscreen patch is active and reapplied when the normal window is restored. Updated 2026-12-17 at the user's explicit request (supersedes the earlier locked-size contract).
 
 ## What it does
 
@@ -44,6 +44,8 @@
 	- Dim brightness toggle
 	- Rotate horizontal / unlock rotation toggle
 	- Switch between `SpeakClock` and `Timer` views
+	- Ultra small desktop mode on Linux and Windows: temporarily switches the window to a tiny borderless always-on-top patch showing only the active clock time, timer remaining, or stopwatch elapsed value; the restore button returns to the saved size, position, decorations, fullscreen/maximized state, and topmost setting
+- Wayland note: standard xdg-shell cannot request always-on-top or exact positioning, so on Wayland sessions with `DISPLAY` available the UI runs through XWayland (`GDK_BACKEND=x11,wayland`) for reliable ultra-small behavior; pure-Wayland sessions without XWayland keep the native best-effort path. Xorg/X11 and Windows use native window-manager behavior.
 - Fullscreen defaults are configurable from settings:
 	- Use dark theme by default
 	- Dim screen brightness in fullscreen

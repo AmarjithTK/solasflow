@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Linux window controls. Other platforms keep their existing app lifecycle.
+/// Desktop window controls for Linux and Windows.
 class DesktopService {
   static const MethodChannel _channel = MethodChannel(
     'com.atherpulse.solasflow/desktop',
@@ -23,6 +23,10 @@ class DesktopService {
   /// Includes both a hidden background window and an iconified/minimized one.
   final ValueNotifier<bool> hidden = ValueNotifier(false);
 
+  /// Fullscreen focus route has temporarily switched to the tiny always-on-top
+  /// patch. Session-only; never persisted.
+  final ValueNotifier<bool> ultraSmallMode = ValueNotifier(false);
+
   /// Flush app state and dispose speech, then call [quit] to exit the process.
   VoidCallback? onQuitRequested;
 
@@ -31,7 +35,8 @@ class DesktopService {
   Future<void> _updates = Future<void>.value();
   bool _disposed = false;
 
-  bool get isSupported => !kIsWeb && Platform.isLinux;
+  bool get isSupported =>
+      !kIsWeb && (Platform.isLinux || Platform.isWindows);
 
   void _ensureAlive() {
     if (_disposed) throw StateError('DesktopService has been disposed');
@@ -127,6 +132,33 @@ class DesktopService {
     }
   });
 
+  /// Enter or leave the tiny always-on-top fullscreen patch.
+  ///
+  /// Returns true only when the native window accepted the transition.
+  Future<bool> setUltraSmallMode(bool enabled) async {
+    if (!isSupported) return false;
+    var applied = false;
+    try {
+      await _enqueue(() async {
+        final result = await _channel.invokeMethod<bool>(
+          'ultraSmallMode',
+          enabled,
+        );
+        applied = result == true;
+        if (applied) ultraSmallMode.value = enabled;
+      });
+    } catch (error, stackTrace) {
+      debugPrint('Ultra-small desktop mode failed: $error\n$stackTrace');
+      return false;
+    }
+    return applied;
+  }
+
+  /// Begins a native window-manager drag (used by the borderless ultra-small
+  /// patch).
+  Future<void> beginMove() =>
+      _enqueue(() => _channel.invokeMethod<void>('beginMove'));
+
   Future<void> hide() => _enqueue(() => _channel.invokeMethod<void>('hide'));
 
   Future<void> show() => _enqueue(() => _channel.invokeMethod<void>('show'));
@@ -161,5 +193,6 @@ class DesktopService {
     backgroundEnabled.dispose();
     alwaysOnTop.dispose();
     hidden.dispose();
+    ultraSmallMode.dispose();
   }
 }
