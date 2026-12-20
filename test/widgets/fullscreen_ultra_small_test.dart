@@ -183,6 +183,49 @@ void main() {
     await tester.pump();
   }, skip: !Platform.isLinux && !Platform.isWindows);
 
+  testWidgets('external ultra-small exit restores the full view', (
+    tester,
+  ) async {
+    final service = DesktopService();
+    final modeUpdates = ValueNotifier(FullscreenFocusMode.clock);
+    addTearDown(() {
+      service.dispose();
+      modeUpdates.dispose();
+    });
+
+    await tester.pumpWidget(
+      buildView(service: service, modeUpdates: modeUpdates),
+    );
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.picture_in_picture_alt_rounded));
+    await pumpUntil(
+      tester,
+      () => find.byIcon(Icons.open_in_full_rounded).evaluate().isNotEmpty,
+    );
+    expect(service.ultraSmallMode.value, isTrue);
+
+    // Simulate the native Android callback after the user expands PiP.
+    service.ultraSmallMode.value = false;
+    await pumpUntil(
+      tester,
+      () =>
+          find.byIcon(Icons.picture_in_picture_alt_rounded).evaluate().isNotEmpty,
+    );
+
+    expect(find.byIcon(Icons.picture_in_picture_alt_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.open_in_full_rounded), findsNothing);
+    expect(
+      calls
+          .where((call) => call.method == 'ultraSmallMode')
+          .map((call) => call.arguments)
+          .toList(),
+      [true],
+    );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  }, skip: !Platform.isLinux && !Platform.isWindows);
+
   testWidgets('native rejection stays in the fullscreen view', (tester) async {
     handler = (call) async {
       if (call.method == 'configure') return false;

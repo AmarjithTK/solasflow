@@ -45,6 +45,7 @@
 	- Rotate horizontal / unlock rotation toggle
 	- Switch between `SpeakClock` and `Timer` views
 	- Ultra small desktop mode on Linux and Windows: temporarily switches the window to a tiny borderless always-on-top patch showing only the active clock time, timer remaining, or stopwatch elapsed value; the restore button returns to the saved size, position, decorations, fullscreen/maximized state, and topmost setting
+	- Ultra small mode on Android: enters system Picture-in-Picture with the same live-value patch (up to the Android PiP aspect limit) and restores the fullscreen focus view when PiP is expanded or the restore action is used
 - Wayland note: standard xdg-shell cannot request always-on-top or exact positioning, so on Wayland sessions with `DISPLAY` available the UI runs through XWayland (`GDK_BACKEND=x11,wayland`) for reliable ultra-small behavior; pure-Wayland sessions without XWayland keep the native best-effort path. Xorg/X11 and Windows use native window-manager behavior.
 - Fullscreen defaults are configurable from settings:
 	- Use dark theme by default

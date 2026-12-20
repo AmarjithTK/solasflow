@@ -104,6 +104,25 @@ void main() {
     skip: !Platform.isLinux && !Platform.isWindows,
   );
 
+  test('native ultraSmallModeChanged callbacks keep the notifier in sync', () async {
+    final service = DesktopService();
+    addTearDown(service.dispose);
+    await service.initialize();
+    final codec = const StandardMethodCodec();
+    Future<void> sendState(bool value) =>
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .handlePlatformMessage(
+              _desktopChannel.name,
+              codec.encodeMethodCall(MethodCall('ultraSmallModeChanged', value)),
+              (_) {},
+            );
+
+    await sendState(true);
+    expect(service.ultraSmallMode.value, isTrue);
+    await sendState(false);
+    expect(service.ultraSmallMode.value, isFalse);
+  }, skip: !Platform.isLinux && !Platform.isWindows);
+
   test('beginMove sends the native window drag request', () async {
     final service = DesktopService();
     addTearDown(service.dispose);

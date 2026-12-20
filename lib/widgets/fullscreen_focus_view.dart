@@ -44,8 +44,8 @@ class FullscreenFocusView extends StatefulWidget {
   final VoidCallback? onStopwatchStop;
   final VoidCallback? onStopwatchReset;
 
-  /// Optional desktop window controller; enables the ultra-small window
-  /// toggle on Linux and Windows.
+  /// Optional window controller; enables the ultra-small toggle on desktop
+  /// (Linux/Windows) and Android Picture-in-Picture.
   final DesktopService? desktopService;
 
   const FullscreenFocusView({
@@ -124,6 +124,9 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
     super.initState();
     _mode = widget.initialMode;
     widget.modeUpdates.addListener(_handleModeUpdate);
+    widget.desktopService?.ultraSmallMode.addListener(
+      _handleUltraSmallModeUpdate,
+    );
     _darkTheme = widget.initialDarkTheme;
     _dimBrightness = widget.initialDimBrightness;
     _dimBrightnessLevel = widget.initialDimBrightnessLevel;
@@ -178,6 +181,50 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
       widget.modeUpdates.addListener(_handleModeUpdate);
       _handleModeUpdate();
     }
+    if (oldWidget.desktopService != widget.desktopService) {
+      oldWidget.desktopService?.ultraSmallMode.removeListener(
+        _handleUltraSmallModeUpdate,
+      );
+      widget.desktopService?.ultraSmallMode.addListener(
+        _handleUltraSmallModeUpdate,
+      );
+    }
+  }
+
+  void _applyUltraSmallState(bool active) {
+    if (_ultraSmallMode == active) return;
+    setState(() {
+      _ultraSmallMode = active;
+      if (!active) _showControls = true;
+    });
+    if (active) {
+      _controlsHideTimer?.cancel();
+    } else {
+      _restartControlsHideTimer();
+    }
+    _syncUltraSmallPlatformEffects();
+  }
+
+  void _handleUltraSmallModeUpdate() {
+    if (!mounted) return;
+    final service = widget.desktopService;
+    if (service == null) return;
+    _applyUltraSmallState(service.ultraSmallMode.value);
+  }
+
+  void _syncUltraSmallPlatformEffects() {
+    _applyBrightness();
+    if (_ultraSmallMode) {
+      _enqueuePlatformEffect(WakelockPlus.disable);
+    } else {
+      _enqueuePlatformEffect(
+        () => SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky),
+      );
+      _applyOrientation();
+      if (_alwaysOn) {
+        _enqueuePlatformEffect(WakelockPlus.enable);
+      }
+    }
   }
 
   Future<void> _toggleUltraSmallMode() async {
@@ -198,16 +245,8 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
       setState(() => _ultraSmallBusy = false);
       return;
     }
-    setState(() {
-      _ultraSmallBusy = false;
-      _ultraSmallMode = target;
-      if (!target) _showControls = true;
-    });
-    if (target) {
-      _controlsHideTimer?.cancel();
-    } else {
-      _restartControlsHideTimer();
-    }
+    setState(() => _ultraSmallBusy = false);
+    _applyUltraSmallState(target);
   }
 
   void _restartControlsHideTimer() {
@@ -254,7 +293,7 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
 
   void _applyBrightness() {
     if (!_supportsScreenBrightness) return;
-    final shouldDim = _dimBrightness;
+    final shouldDim = _dimBrightness && !_ultraSmallMode;
     final dimLevel = _dimBrightnessLevel;
     _enqueuePlatformEffect(() async {
       if (shouldDim) {
@@ -634,6 +673,9 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
   @override
   void dispose() {
     widget.modeUpdates.removeListener(_handleModeUpdate);
+    widget.desktopService?.ultraSmallMode.removeListener(
+      _handleUltraSmallModeUpdate,
+    );
     _tick?.cancel();
     _controlsHideTimer?.cancel();
     if (_ultraSmallMode) {
@@ -683,12 +725,15 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
               Expanded(
                 child: Listener(
                   behavior: HitTestBehavior.opaque,
-                  onPointerDown: (_) {
-                    final service = widget.desktopService;
-                    if (service != null && service.isSupported) {
-                      unawaited(service.beginMove());
-                    }
-                  },
+                  onPointerDown:
+                      (widget.desktopService?.supportsNativeMove ?? false)
+                      ? (_) {
+                          final service = widget.desktopService;
+                          if (service != null) {
+                            unawaited(service.beginMove());
+                          }
+                        }
+                      : null,
                   child: Center(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,

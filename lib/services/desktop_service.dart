@@ -4,7 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Desktop window controls for Linux and Windows.
+/// Window controls for desktop ultra-small mode (Linux/Windows) and Android
+/// Picture-in-Picture ultra-small mode.
 class DesktopService {
   static const MethodChannel _channel = MethodChannel(
     'com.atherpulse.solasflow/desktop',
@@ -36,6 +37,11 @@ class DesktopService {
   bool _disposed = false;
 
   bool get isSupported =>
+      !kIsWeb &&
+      (Platform.isLinux || Platform.isWindows || Platform.isAndroid);
+
+  /// Android's PiP window is positioned/dragged by the system, not the app.
+  bool get supportsNativeMove =>
       !kIsWeb && (Platform.isLinux || Platform.isWindows);
 
   void _ensureAlive() {
@@ -50,6 +56,7 @@ class DesktopService {
 
   Future<void> _initialize() async {
     _channel.setMethodCallHandler(_handleNativeCall);
+    if (Platform.isAndroid) return;
     final preferences = await SharedPreferences.getInstance();
     _ensureAlive();
     final background = preferences.getBool(_backgroundKey) ?? false;
@@ -72,6 +79,15 @@ class DesktopService {
           );
         }
         hidden.value = call.arguments as bool;
+        return null;
+      case 'ultraSmallModeChanged':
+        if (call.arguments is! bool) {
+          throw PlatformException(
+            code: 'invalid-arguments',
+            message: 'ultraSmallModeChanged requires a boolean.',
+          );
+        }
+        ultraSmallMode.value = call.arguments as bool;
         return null;
       case 'quitRequested':
         final callback = onQuitRequested;
