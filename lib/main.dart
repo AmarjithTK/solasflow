@@ -702,18 +702,18 @@ class _MainScreenState extends ConsumerState<MainScreen>
   final List<int> presetValues = [
     1,
     2,
+    3,
     5,
+    7,
     10,
+    12,
     15,
     20,
     25,
     30,
+    35,
     45,
     60,
-    3,
-    7,
-    12,
-    35,
     90,
   ];
 
@@ -1929,12 +1929,13 @@ class _MainScreenState extends ConsumerState<MainScreen>
     }
     final summary = await _sessionLogService.getDailySummary(DateTime.now());
     if (!mounted) return;
+    final l10n = _appLocalizations;
     final parts = <String>[];
     if (summary.studySeconds > 0) {
-      parts.add('Study ${summary.studyFormatted}');
+      parts.add('${l10n.daySummaryStudy} ${summary.studyFormatted}');
     }
     if (summary.nonStudySeconds > 0) {
-      parts.add('Non-study ${summary.nonStudyFormatted}');
+      parts.add('${l10n.daySummaryNonStudy} ${summary.nonStudyFormatted}');
     }
     setState(() => _todaySummary = parts.join(' · '));
   }

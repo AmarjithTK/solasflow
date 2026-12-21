@@ -107,7 +107,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpTitle.
   ///
   /// In en, this message translates to:
-  /// **'Help / Working'**
+  /// **'Help'**
   String get helpTitle;
 
   /// No description provided for @timerTab.

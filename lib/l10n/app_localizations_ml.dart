@@ -12,7 +12,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get appTitle => 'സോളസ്ഫ്ലോ';
 
   @override
-  String get helpTitle => 'സഹായം / വിവരങ്ങൾ';
+  String get helpTitle => 'സഹായം';
 
   @override
   String get timerTab => 'ടൈമർ';

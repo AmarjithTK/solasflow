@@ -12,7 +12,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'SolasFlow';
 
   @override
-  String get helpTitle => 'Help / Working';
+  String get helpTitle => 'Help';
 
   @override
   String get timerTab => 'Timer';
