@@ -3394,11 +3394,10 @@ class _MainScreenState extends ConsumerState<MainScreen>
                             foregroundColor: speechMasterOn
                                 ? c.primaryActionOn
                                 : c.textSecondary,
-                            fixedSize: const Size(38, 38),
-                            minimumSize: const Size(38, 38),
-                            maximumSize: const Size(38, 38),
+                            fixedSize: const Size(44, 44),
+                            minimumSize: const Size(44, 44),
+                            maximumSize: const Size(44, 44),
                             padding: EdgeInsets.zero,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             shape: const CircleBorder(),
                             side: speechMasterOn
                                 ? BorderSide.none
@@ -3428,11 +3427,10 @@ class _MainScreenState extends ConsumerState<MainScreen>
                         style: IconButton.styleFrom(
                           backgroundColor: Colors.transparent,
                           foregroundColor: c.textSecondary,
-                          fixedSize: const Size(32, 32),
-                          minimumSize: const Size(32, 32),
-                          maximumSize: const Size(32, 32),
+                          fixedSize: const Size(44, 44),
+                          minimumSize: const Size(44, 44),
+                          maximumSize: const Size(44, 44),
                           padding: EdgeInsets.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           shape: const CircleBorder(),
                         ),
                         icon: const Icon(
@@ -3567,14 +3565,13 @@ class _HeaderIconButton extends StatelessWidget {
         onPressed: onTap,
         style: IconButton.styleFrom(
           foregroundColor: c.textPrimary,
-          fixedSize: const Size(30, 30),
-          minimumSize: const Size(30, 30),
-          maximumSize: const Size(30, 30),
+          fixedSize: const Size(44, 44),
+          minimumSize: const Size(44, 44),
+          maximumSize: const Size(44, 44),
           padding: EdgeInsets.zero,
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           shape: const CircleBorder(),
         ),
-        icon: Icon(icon, size: 18),
+        icon: Icon(icon, size: 22),
       ),
     );
   }

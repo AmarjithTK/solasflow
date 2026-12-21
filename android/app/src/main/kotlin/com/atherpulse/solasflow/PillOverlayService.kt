@@ -24,7 +24,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import org.json.JSONObject
-import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
@@ -122,10 +121,10 @@ class PillOverlayService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Floating pill",
+                getString(R.string.pill_channel_name),
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Keeps the Solas Flow floating pill visible"
+                description = getString(R.string.pill_channel_description)
                 setShowBadge(false)
                 setSound(null, null)
             }
@@ -146,8 +145,8 @@ class PillOverlayService : Service() {
         }
         val notification = builder
             .setSmallIcon(R.mipmap.ic_launcher_monochrome)
-            .setContentTitle("Solas Flow")
-            .setContentText("Floating timer — tap to restore")
+            .setContentTitle(getString(R.string.app_name))
+            .setContentText(getString(R.string.pill_notification_text))
             .setContentIntent(pendingIntent)
             .setOngoing(true)
             .build()
@@ -217,7 +216,7 @@ class PillOverlayService : Service() {
                 marginStart = dp(6)
             }
             setImageResource(R.drawable.ic_pill_expand)
-            contentDescription = "Restore Solas Flow"
+            contentDescription = getString(R.string.pill_restore_content_description)
         }
         view.addView(value)
         view.addView(expand)
@@ -326,7 +325,10 @@ class PillOverlayService : Service() {
         val text = when (mode) {
             "timer" -> formatTimer()
             "stopwatch" -> formatStopwatch()
-            else -> SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
+            else -> java.text.DateFormat.getTimeInstance(
+                java.text.DateFormat.SHORT,
+                Locale.getDefault()
+            ).format(Date())
         }
         valueView?.text = text
     }

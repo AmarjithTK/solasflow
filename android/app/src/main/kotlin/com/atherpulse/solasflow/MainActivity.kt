@@ -218,7 +218,7 @@ class MainActivity : FlutterActivity() {
             val item = queue.optJSONObject(index) ?: continue
             if (item.optString("id") != id) remaining.put(item)
         }
-        prefs.edit().putString(ACTION_QUEUE_KEY, remaining.toString()).commit()
+        prefs.edit().putString(ACTION_QUEUE_KEY, remaining.toString()).apply()
     }
 
     private fun parseQueue(raw: String?): JSONArray = try {
@@ -241,7 +241,7 @@ class MainActivity : FlutterActivity() {
             WidgetActionReceiver.PENDING_BRIGHTNESS_KEY, -1f
         )
         if (level <= 0f) return
-        prefs.edit().remove(WidgetActionReceiver.PENDING_BRIGHTNESS_KEY).commit()
+        prefs.edit().remove(WidgetActionReceiver.PENDING_BRIGHTNESS_KEY).apply()
         val attributes = window.attributes
         attributes.screenBrightness = level.coerceIn(0.01f, 1f)
         window.attributes = attributes
@@ -258,7 +258,7 @@ class MainActivity : FlutterActivity() {
             .putBoolean("flutter.widget_speech_master", state["speechMasterOn"] as? Boolean ?: true)
             .putString("flutter.widget_timer_display", state["timerDisplay"]?.toString() ?: "00:00")
             .putString("flutter.widget_armed_action", state["armedAction"]?.toString() ?: "")
-            .commit()
+            .apply()
         TimerPresetsWidget.updateAllWidgets(applicationContext)
         SpeechControlsWidget.updateAllWidgets(applicationContext)
         LiveClockWidget.updateAllWidgets(applicationContext)
@@ -304,7 +304,7 @@ class WidgetActionReceiver : android.content.BroadcastReceiver() {
                 .put("action", action)
                 .put("receivedAtEpochMs", System.currentTimeMillis())
         )
-        prefs.edit().putString(queueKey, queue.toString()).commit()
+        prefs.edit().putString(queueKey, queue.toString()).apply()
         context.startActivity(
             Intent(context, MainActivity::class.java).addFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -344,9 +344,9 @@ class WidgetActionReceiver : android.content.BroadcastReceiver() {
             }
         }
         if (level != null) {
-            launchPrefs.edit().putFloat(PENDING_BRIGHTNESS_KEY, level).commit()
+            launchPrefs.edit().putFloat(PENDING_BRIGHTNESS_KEY, level).apply()
         } else {
-            launchPrefs.edit().remove(PENDING_BRIGHTNESS_KEY).commit()
+            launchPrefs.edit().remove(PENDING_BRIGHTNESS_KEY).apply()
         }
     }
 }
