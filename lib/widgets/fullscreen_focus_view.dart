@@ -285,8 +285,34 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView>
       final granted = await service.hasOverlayPermission();
       if (!mounted) return;
       if (!granted) {
+        final localizations = AppLocalizations.of(context)!;
+        final shouldContinue = await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: Text(localizations.focusViewUltraSmall),
+            content: Text(localizations.focusViewPillPermissionHint),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: Text(
+                  MaterialLocalizations.of(dialogContext).cancelButtonLabel,
+                ),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: Text(
+                  MaterialLocalizations.of(dialogContext).continueButtonLabel,
+                ),
+              ),
+            ],
+          ),
+        );
+        if (!mounted || shouldContinue != true) {
+          if (mounted) setState(() => _ultraSmallBusy = false);
+          return;
+        }
         _awaitingOverlayPermission = true;
-        setState(() => _ultraSmallBusy = false);
+        if (mounted) setState(() => _ultraSmallBusy = false);
         await service.requestOverlayPermission();
         return;
       }

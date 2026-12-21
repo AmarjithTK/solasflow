@@ -261,6 +261,13 @@ class AppLocalizationsMl extends AppLocalizations {
   String get mainCloseTimer => 'ടൈമർ അടയ്ക്കുക';
 
   @override
+  String get mainBatteryOptimizationTitle => 'സോളാസ്ഫ്ലോ തുടരാൻ അനുവദിക്കുക';
+
+  @override
+  String get mainBatteryOptimizationBody =>
+      'സ്ക്രീൻ ഓഫായിരിക്കുമ്പോൾ ടൈമറുകളും സംസാരവും തുടരാൻ ബാറ്ററി ഒപ്റ്റിമൈസേഷൻ അവഗണിക്കാൻ സോളാസ്ഫ്ലോയെ അനുവദിക്കുക.';
+
+  @override
   String get mainStartCustomTimer => 'ഇഷ്ടാനുസൃതമായി ആരംഭിക്കുക';
 
   @override

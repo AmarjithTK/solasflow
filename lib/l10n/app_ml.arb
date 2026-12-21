@@ -145,6 +145,8 @@
   },
   "mainCustomDurationMinutes": "ഇഷ്ടാനുസൃത ദൈർഘ്യം (മിനിറ്റുകൾ)",
   "mainCloseTimer": "ടൈമർ അടയ്ക്കുക",
+  "mainBatteryOptimizationTitle": "സോളാസ്ഫ്ലോ തുടരാൻ അനുവദിക്കുക",
+  "mainBatteryOptimizationBody": "സ്ക്രീൻ ഓഫായിരിക്കുമ്പോൾ ടൈമറുകളും സംസാരവും തുടരാൻ ബാറ്ററി ഒപ്റ്റിമൈസേഷൻ അവഗണിക്കാൻ സോളാസ്ഫ്ലോയെ അനുവദിക്കുക.",
   "mainStartCustomTimer": "ഇഷ്ടാനുസൃതമായി ആരംഭിക്കുക",
   "mainTurnAudioOn": "ഓഡിയോ ഓൺ ചെയ്യുക",
   "mainTurnAudioOff": "ഓഡിയോ ഓഫ് ചെയ്യുക",

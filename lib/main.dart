@@ -745,19 +745,48 @@ class _MainScreenState extends ConsumerState<MainScreen>
 
   Future<void> _requestPermissions() async {
     if (!_supportsForegroundTask) return;
-    final prefs = await SharedPreferences.getInstance();
-    final bool hasAskedBattery =
-        prefs.getBool(_batteryOptimizationAskedKey) ?? false;
-
-    if (!hasAskedBattery &&
-        await FlutterForegroundTask.isIgnoringBatteryOptimizations == false) {
-      await FlutterForegroundTask.requestIgnoreBatteryOptimization();
-      await prefs.setBool(_batteryOptimizationAskedKey, true);
-    }
     final NotificationPermission status =
         await FlutterForegroundTask.checkNotificationPermission();
     if (status != NotificationPermission.granted) {
       await FlutterForegroundTask.requestNotificationPermission();
+    }
+  }
+
+  /// Asks once, in context, before the first background timer/speech run.
+  Future<void> _requestBatteryOptimizationIfNeeded() async {
+    if (!_supportsForegroundTask) return;
+    final prefs = await SharedPreferences.getInstance();
+    final bool hasAskedBattery =
+        prefs.getBool(_batteryOptimizationAskedKey) ?? false;
+    if (hasAskedBattery) return;
+    if (await FlutterForegroundTask.isIgnoringBatteryOptimizations) {
+      await prefs.setBool(_batteryOptimizationAskedKey, true);
+      return;
+    }
+    if (!mounted) return;
+
+    final localizations = _appLocalizations;
+    final materialLocalizations = _materialLocalizations;
+    final shouldContinue = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(localizations.mainBatteryOptimizationTitle),
+        content: Text(localizations.mainBatteryOptimizationBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(materialLocalizations.cancelButtonLabel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(materialLocalizations.continueButtonLabel),
+          ),
+        ],
+      ),
+    );
+    await prefs.setBool(_batteryOptimizationAskedKey, true);
+    if (shouldContinue == true) {
+      await FlutterForegroundTask.requestIgnoreBatteryOptimization();
     }
   }
 
@@ -1521,6 +1550,10 @@ class _MainScreenState extends ConsumerState<MainScreen>
     if (_exiting) return;
     _exiting = true;
 
+    // Stop the periodic foreground-service health check first so it cannot
+    // restart the service between the explicit stop below and process exit.
+    _foregroundNotificationController.dispose();
+
     // Speech first: cancel scheduled/queued announcements so nothing can start
     // talking again while the rest of the app is being torn down.
     await _exitStep('speech', _speechAnnouncementController.shutdown);
@@ -1556,6 +1589,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
       await _exitStep('ios finish', () async {
         await SystemNavigator.pop();
       });
+      if (mounted) _exiting = false;
       return;
     }
     if (Platform.isLinux) {
@@ -2153,6 +2187,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
   String timeToWords() => _speechAnnouncementController.timeToWords();
   void startClock() {
     if (_daemonExecutorActive) return;
+    unawaited(_requestBatteryOptimizationIfNeeded());
     _speechAnnouncementController.startClock();
   }
 
@@ -2300,7 +2335,10 @@ class _MainScreenState extends ConsumerState<MainScreen>
   Future<void> _restoreStopwatchRuntime() =>
       _timerRuntimeController.restoreStopwatchRuntime();
 
-  void startStopwatch() => _timerRuntimeController.startStopwatch();
+  void startStopwatch() {
+    unawaited(_requestBatteryOptimizationIfNeeded());
+    _timerRuntimeController.startStopwatch();
+  }
 
   void stopStopwatch() => _timerRuntimeController.stopStopwatch();
 
@@ -2634,6 +2672,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
       _timerRuntimeController.saveChainSettingsToTimerRuntime();
 
   void startTimer({int? initialDurationSeconds}) {
+    unawaited(_requestBatteryOptimizationIfNeeded());
     _armedPresetTimer?.cancel();
     _armedPresetValue = null;
     _timerRuntimeController.startTimer(

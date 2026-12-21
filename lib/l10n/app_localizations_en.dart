@@ -258,6 +258,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mainCloseTimer => 'Close timer';
 
   @override
+  String get mainBatteryOptimizationTitle => 'Keep SolasFlow running';
+
+  @override
+  String get mainBatteryOptimizationBody =>
+      'Allow SolasFlow to ignore battery optimizations so timers and speech keep working while the screen is off.';
+
+  @override
   String get mainStartCustomTimer => 'Start custom';
 
   @override

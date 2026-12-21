@@ -145,6 +145,8 @@
   },
   "mainCustomDurationMinutes": "Custom duration (minutes)",
   "mainCloseTimer": "Close timer",
+  "mainBatteryOptimizationTitle": "Keep SolasFlow running",
+  "mainBatteryOptimizationBody": "Allow SolasFlow to ignore battery optimizations so timers and speech keep working while the screen is off.",
   "mainStartCustomTimer": "Start custom",
   "mainTurnAudioOn": "Turn audio on",
   "mainTurnAudioOff": "Turn audio off",

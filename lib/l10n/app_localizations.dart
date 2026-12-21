@@ -548,6 +548,18 @@ abstract class AppLocalizations {
   /// **'Close timer'**
   String get mainCloseTimer;
 
+  /// No description provided for @mainBatteryOptimizationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep SolasFlow running'**
+  String get mainBatteryOptimizationTitle;
+
+  /// No description provided for @mainBatteryOptimizationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow SolasFlow to ignore battery optimizations so timers and speech keep working while the screen is off.'**
+  String get mainBatteryOptimizationBody;
+
   /// No description provided for @mainStartCustomTimer.
   ///
   /// In en, this message translates to:
