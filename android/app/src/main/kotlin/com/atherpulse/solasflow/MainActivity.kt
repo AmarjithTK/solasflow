@@ -1,17 +1,13 @@
 package com.atherpulse.solasflow
 
-import android.app.PendingIntent
-import android.app.PictureInPictureParams
-import android.app.RemoteAction
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.content.res.Configuration
-import android.graphics.drawable.Icon
 import android.media.AudioManager
-import android.os.Build
+import android.net.Uri
 import android.os.Bundle
-import android.util.Rational
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -24,15 +20,13 @@ class MainActivity : FlutterActivity() {
         const val WIDGET_CHANNEL = "com.atherpulse.solasflow/widget"
         const val AUDIO_CHANNEL = "com.atherpulse.solasflow/audio"
         const val DESKTOP_CHANNEL = "com.atherpulse.solasflow/desktop"
-        const val PIP_RESTORE_ACTION = "com.atherpulse.solasflow.action.RESTORE_FROM_PIP"
-        const val PIP_ASPECT_WIDTH = 168
-        const val PIP_ASPECT_HEIGHT = 72
         const val FLUTTER_PREFS = "FlutterSharedPreferences"
         const val ACTION_QUEUE_KEY = "native_widget_action_queue_v1"
     }
 
     private var widgetChannel: MethodChannel? = null
     private var desktopChannel: MethodChannel? = null
+    private var pillShownByMe = false
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -72,22 +66,62 @@ class MainActivity : FlutterActivity() {
         desktopChannel?.setMethodCallHandler { call, result ->
             when (call.method) {
                 "configure" -> result.success(false)
+                "hasOverlayPermission" -> {
+                    result.success(Settings.canDrawOverlays(this))
+                }
+                "requestOverlayPermission" -> {
+                    try {
+                        val intent = Intent(
+                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            Uri.parse("package:$packageName")
+                        )
+                        startActivity(intent)
+                        result.success(null)
+                    } catch (error: Exception) {
+                        result.error(
+                            "overlay_settings_failed",
+                            error.message,
+                            null
+                        )
+                    }
+                }
                 "ultraSmallMode" -> {
-                    val enabled = call.arguments as? Boolean
+                    val args = call.arguments
+                    val enabled = when (args) {
+                        is Boolean -> args
+                        is Map<*, *> -> args["enabled"] as? Boolean
+                        else -> null
+                    }
+                    val mode = (args as? Map<*, *>)?.get("mode")?.toString()
+                        ?: "clock"
                     if (enabled == null) {
                         result.error(
                             "invalid_arguments",
                             "ultraSmallMode requires a boolean.",
                             null
                         )
-                    } else {
-                        val applied = if (enabled) {
-                            enterUltraSmallPip()
+                    } else if (enabled) {
+                        if (!Settings.canDrawOverlays(this)) {
+                            result.success(false)
+                        } else if (!PillOverlayService.show(this, mode)) {
+                            result.success(false)
                         } else {
-                            requestRestoreFromPip()
+                            pillShownByMe = true
+                            result.success(true)
+                            Handler(Looper.getMainLooper()).postDelayed({
+                                if (pillShownByMe) moveTaskToBack(true)
+                            }, 150)
                         }
-                        result.success(applied)
+                    } else {
+                        pillShownByMe = false
+                        PillOverlayService.hide(this)
+                        result.success(true)
                     }
+                }
+                "hidePill" -> {
+                    pillShownByMe = false
+                    PillOverlayService.hide(this)
+                    result.success(null)
                 }
                 "beginMove" -> result.success(null)
                 else -> result.notImplemented()
@@ -132,89 +166,29 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (intent.action == PIP_RESTORE_ACTION) {
-            intent.action = null
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-                isInPictureInPictureMode
-            ) {
-                requestRestoreFromPip()
-            }
-        }
+        stopPillOverlayIfNeeded()
         widgetChannel?.invokeMethod("widgetActionsAvailable", null)
     }
 
-    override fun onPictureInPictureModeChanged(
-        isInPictureInPictureMode: Boolean,
-        newConfig: Configuration
-    ) {
-        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
-        val currentIntent = intent
-        if (!isInPictureInPictureMode &&
-            currentIntent?.action == PIP_RESTORE_ACTION
-        ) {
-            currentIntent.action = null
-        }
-        runOnUiThread {
-            desktopChannel?.invokeMethod(
-                "ultraSmallModeChanged",
-                isInPictureInPictureMode
-            )
-        }
+    override fun onResume() {
+        super.onResume()
+        stopPillOverlayIfNeeded()
     }
 
-    private fun enterUltraSmallPip(): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
-        if (!packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) {
-            return false
+    override fun onDestroy() {
+        if (isFinishing) {
+            PillOverlayService.hide(this)
         }
-        if (isInPictureInPictureMode) return true
-        return try {
-            val builder = PictureInPictureParams.Builder()
-                .setAspectRatio(Rational(PIP_ASPECT_WIDTH, PIP_ASPECT_HEIGHT))
-                .setActions(listOf(buildPipRestoreAction()))
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                builder.setSeamlessResizeEnabled(true)
-            }
-            enterPictureInPictureMode(builder.build())
-        } catch (error: Exception) {
-            android.util.Log.w("SolasFlowPip", "Unable to enter PiP", error)
-            false
-        }
+        super.onDestroy()
     }
 
-    private fun buildPipRestoreAction(): RemoteAction {
-        val intent = Intent(this, MainActivity::class.java).apply {
-            action = PIP_RESTORE_ACTION
-            addFlags(
-                Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or
-                    Intent.FLAG_ACTIVITY_SINGLE_TOP
-            )
-        }
-        val pendingIntent = PendingIntent.getActivity(
-            this,
-            0,
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        val icon = Icon.createWithResource(this, R.mipmap.ic_launcher_monochrome)
-        val label = "Restore Solas Flow"
-        return RemoteAction(icon, label, label, pendingIntent)
-    }
-
-    private fun requestRestoreFromPip(): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return true
-        if (!isInPictureInPictureMode) return true
-        return try {
-            // PiP has no public exit API; re-launching this singleTop activity
-            // asks the system to bring its task back to full screen.
-            val restoreIntent = Intent(this, MainActivity::class.java).apply {
-                addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-            }
-            startActivity(restoreIntent)
-            false
-        } catch (error: Exception) {
-            android.util.Log.w("SolasFlowPip", "Unable to restore from PiP", error)
-            false
+    private fun stopPillOverlayIfNeeded() {
+        if (!pillShownByMe && !PillOverlayService.isRunning) return
+        val notifyDart = pillShownByMe
+        pillShownByMe = false
+        PillOverlayService.hide(this)
+        if (notifyDart) {
+            desktopChannel?.invokeMethod("ultraSmallModeChanged", false)
         }
     }
 

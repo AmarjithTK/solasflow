@@ -680,6 +680,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get focusViewRestoreFull => 'Restore full screen';
 
   @override
+  String get focusViewOptions => 'Options';
+
+  @override
+  String get focusViewClockSize => 'Clock size';
+
+  @override
+  String get focusViewPillPermissionHint =>
+      'Allow “Display over other apps” for SolasFlow to use the floating pill.';
+
+  @override
   String get settingsPanelDesktopAutostartChecking =>
       'Checking autostart status…';
 

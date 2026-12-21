@@ -686,6 +686,16 @@ class AppLocalizationsMl extends AppLocalizations {
   String get focusViewRestoreFull => 'വീണ്ടും വലുതാക്കുക';
 
   @override
+  String get focusViewOptions => 'ഓപ്ഷനുകൾ';
+
+  @override
+  String get focusViewClockSize => 'ക്ലോക്ക് വലുപ്പം';
+
+  @override
+  String get focusViewPillPermissionHint =>
+      'ഫ്ലോട്ടിംഗ് പിൽ ഉപയോഗിക്കാൻ SolasFlow-ന് “മറ്റ് ആപ്പുകൾക്ക് മുകളിൽ കാണിക്കുക” അനുമതി നൽകുക.';
+
+  @override
   String get settingsPanelDesktopAutostartChecking =>
       'ഓട്ടോസ്റ്റാർട്ട് നില പരിശോധിക്കുന്നു…';
 

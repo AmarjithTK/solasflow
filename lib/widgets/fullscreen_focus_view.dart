@@ -30,6 +30,7 @@ class FullscreenFocusView extends StatefulWidget {
   final double initialClockScale;
   final double initialDimBrightnessLevel;
   final bool startImmersive;
+  final ValueChanged<FullscreenFocusMode>? onModeChanged;
   final ValueChanged<bool>? onThemeChanged;
   final ValueChanged<bool>? onDimBrightnessChanged;
   final ValueChanged<bool>? onShowClockChanged;
@@ -64,6 +65,7 @@ class FullscreenFocusView extends StatefulWidget {
     this.initialClockScale = 1.0,
     this.initialDimBrightnessLevel = 0.08,
     this.startImmersive = false,
+    this.onModeChanged,
     this.onThemeChanged,
     this.onDimBrightnessChanged,
     this.onShowClockChanged,
@@ -81,7 +83,8 @@ class FullscreenFocusView extends StatefulWidget {
   State<FullscreenFocusView> createState() => _FullscreenFocusViewState();
 }
 
-class _FullscreenFocusViewState extends State<FullscreenFocusView> {
+class _FullscreenFocusViewState extends State<FullscreenFocusView>
+    with WidgetsBindingObserver {
   bool get _supportsScreenBrightness =>
       !kIsWeb && defaultTargetPlatform != TargetPlatform.linux;
   Timer? _tick;
@@ -104,6 +107,7 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
   bool _stopwatchRunning = false;
   bool _ultraSmallMode = false;
   bool _ultraSmallBusy = false;
+  bool _awaitingOverlayPermission = false;
 
   bool get _supportsUltraSmall => widget.desktopService?.isSupported ?? false;
   Future<void> _platformEffectTail = Future<void>.value();
@@ -122,6 +126,7 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _mode = widget.initialMode;
     widget.modeUpdates.addListener(_handleModeUpdate);
     widget.desktopService?.ultraSmallMode.addListener(
@@ -171,6 +176,42 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
     final nextMode = widget.modeUpdates.value;
     if (!mounted || nextMode == _mode) return;
     setState(() => _mode = nextMode);
+  }
+
+  void _selectMode(FullscreenFocusMode mode) {
+    if (mode == _mode) return;
+    _onControlInteraction();
+    setState(() => _mode = mode);
+    widget.onModeChanged?.call(mode);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed ||
+        !_awaitingOverlayPermission) {
+      return;
+    }
+    _awaitingOverlayPermission = false;
+    unawaited(_resumeAfterOverlayPermission());
+  }
+
+  Future<void> _resumeAfterOverlayPermission() async {
+    final service = widget.desktopService;
+    if (!mounted || service == null) return;
+    final granted = await service.hasOverlayPermission();
+    if (!mounted) return;
+    if (granted) {
+      unawaited(_toggleUltraSmallMode());
+      return;
+    }
+    final l10n = AppLocalizations.of(context);
+    if (l10n == null) return;
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(
+        content: Text(l10n.focusViewPillPermissionHint),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   @override
@@ -227,6 +268,12 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
     }
   }
 
+  String get _pillModeName => switch (_mode) {
+    FullscreenFocusMode.clock => 'clock',
+    FullscreenFocusMode.timer => 'timer',
+    FullscreenFocusMode.moduleC => 'stopwatch',
+  };
+
   Future<void> _toggleUltraSmallMode() async {
     if (_ultraSmallBusy) return;
     final service = widget.desktopService;
@@ -234,7 +281,20 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
     final target = !_ultraSmallMode;
     if (!_ultraSmallMode) _onControlInteraction();
     setState(() => _ultraSmallBusy = true);
-    final applied = await service.setUltraSmallMode(target);
+    if (target && service.requiresOverlayPermission) {
+      final granted = await service.hasOverlayPermission();
+      if (!mounted) return;
+      if (!granted) {
+        _awaitingOverlayPermission = true;
+        setState(() => _ultraSmallBusy = false);
+        await service.requestOverlayPermission();
+        return;
+      }
+    }
+    final applied = await service.setUltraSmallMode(
+      target,
+      mode: _pillModeName,
+    );
     if (!mounted) {
       // The native transition may have completed (or still be active) after
       // the route disappeared; always request a normal window in that case.
@@ -503,65 +563,346 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
     );
   }
 
-  Widget _topToggleChip({
+  Widget _buildModeSwitcher({
+    required AppLocalizations l10n,
     required Color fg,
     required Color primary,
     required Color onPrimary,
     required Color surface,
     required Color outline,
-    required IconData icon,
-    required String label,
-    required bool selected,
-    required VoidCallback onTap,
   }) {
-    final bg = selected ? primary : surface;
-    final contentFg = selected ? onPrimary : fg;
-    final iconFg = selected ? onPrimary : primary;
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: label,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-        child: Center(
+    Widget segment(FullscreenFocusMode mode, String label) {
+      final selected = _mode == mode;
+      return Expanded(
+        child: Semantics(
+          button: true,
+          selected: selected,
+          label: label,
           child: Material(
-            color: bg,
+            color: selected ? primary : Colors.transparent,
             clipBehavior: Clip.antiAlias,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-              side: BorderSide(
-                color: selected ? Colors.transparent : outline,
-                width: 1,
-              ),
+              borderRadius: BorderRadius.circular(999),
             ),
             child: InkWell(
-              onTap: onTap,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(icon, color: iconFg, size: 16),
-                    const SizedBox(width: 6),
-                    Text(
-                      label,
-                      style: GoogleFonts.plusJakartaSans(
-                        color: contentFg,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+              onTap: () => _selectMode(mode),
+              child: SizedBox(
+                height: 48,
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        style: GoogleFonts.plusJakartaSans(
+                          color: selected ? onPrimary : fg,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
           ),
         ),
+      );
+    }
+
+    return Container(
+      height: 52,
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: outline),
+      ),
+      child: Row(
+        children: [
+          segment(FullscreenFocusMode.clock, l10n.clockTab),
+          const SizedBox(width: 2),
+          segment(FullscreenFocusMode.timer, l10n.timerTab),
+          const SizedBox(width: 2),
+          segment(FullscreenFocusMode.moduleC, l10n.stopwatchTab),
+        ],
       ),
     );
+  }
+
+  Widget _topBarIconButton({
+    required String tooltip,
+    required IconData icon,
+    required VoidCallback? onPressed,
+    required Color background,
+    required Color foreground,
+    required Color border,
+  }) {
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onPressed,
+      style: IconButton.styleFrom(
+        backgroundColor: background,
+        foregroundColor: foreground,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: border),
+        ),
+        minimumSize: const Size(40, 40),
+        padding: const EdgeInsets.all(8),
+      ),
+      icon: Icon(icon, size: 20),
+    );
+  }
+
+  Future<void> _showOptionsSheet(BuildContext context) async {
+    _onControlInteraction();
+    final l10n = AppLocalizations.of(context)!;
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (context, setSheetState) {
+            final c = _darkTheme ? AppColors.fullscreenDark : AppColors.light;
+            final fg = c.textPrimary;
+            final surface = c.surface;
+            final outline = c.surfaceBorder;
+            final primary = c.accent;
+            final onPrimary = c.primaryActionOn;
+            final selectedBg = c.accentLight;
+            final accentBorder = c.accentBorder;
+
+            void refresh(VoidCallback action) {
+              action();
+              if (mounted) setState(() {});
+              setSheetState(() {});
+            }
+
+            Widget switchRow({
+              required IconData icon,
+              required String label,
+              required bool value,
+              required ValueChanged<bool> onChanged,
+            }) {
+              return InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () => refresh(() => onChanged(!value)),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 52),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    child: Row(
+                      children: [
+                        Icon(icon, color: fg, size: 20),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            label,
+                            style: GoogleFonts.plusJakartaSans(
+                              color: fg,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        Switch(
+                          value: value,
+                          onChanged: (next) =>
+                              refresh(() => onChanged(next)),
+                          activeThumbColor: onPrimary,
+                          activeTrackColor: primary,
+                          inactiveThumbColor: fg,
+                          inactiveTrackColor: surface,
+                          trackOutlineColor: WidgetStatePropertyAll(outline),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }
+
+            final showClockOptions = _mode != FullscreenFocusMode.clock;
+            return SafeArea(
+              child: Container(
+                decoration: BoxDecoration(
+                  color: surface,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(24),
+                  ),
+                  border: Border.all(color: outline),
+                ),
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  10,
+                  16,
+                  14 + MediaQuery.viewInsetsOf(context).bottom,
+                ),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: outline,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              l10n.focusViewOptions,
+                              style: GoogleFonts.plusJakartaSans(
+                                color: fg,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip:
+                                MaterialLocalizations.of(context)
+                                    .closeButtonTooltip,
+                            onPressed: () => Navigator.of(sheetContext).pop(),
+                            style: IconButton.styleFrom(
+                              backgroundColor: selectedBg,
+                              foregroundColor: primary,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(999),
+                                side: BorderSide(color: accentBorder),
+                              ),
+                              minimumSize: const Size(40, 40),
+                              padding: const EdgeInsets.all(8),
+                            ),
+                            icon: const Icon(Icons.close_rounded, size: 18),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      switchRow(
+                        icon: Icons.lock_clock_rounded,
+                        label: l10n.focusViewAwake,
+                        value: _alwaysOn,
+                        onChanged: (val) {
+                          setState(() => _alwaysOn = val);
+                          _enqueuePlatformEffect(
+                            val
+                                ? WakelockPlus.enable
+                                : WakelockPlus.disable,
+                          );
+                        },
+                      ),
+                      if (showClockOptions)
+                        switchRow(
+                          icon: Icons.access_time_rounded,
+                          label: l10n.focusViewClock,
+                          value: _showClock,
+                          onChanged: (val) {
+                            setState(() => _showClock = val);
+                            widget.onShowClockChanged?.call(val);
+                          },
+                        ),
+                      if (showClockOptions && _showClock)
+                        InkWell(
+                          borderRadius: BorderRadius.circular(14),
+                          onTap: () {
+                            _cycleClockScale();
+                            setSheetState(() {});
+                          },
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 52),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 2),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.format_size_rounded,
+                                    color: fg,
+                                    size: 20,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      l10n.focusViewClockSize,
+                                      style: GoogleFonts.plusJakartaSans(
+                                        color: fg,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                  Text(
+                                    '${_clockScale.toStringAsFixed(1)}x',
+                                    style: GoogleFonts.plusJakartaSans(
+                                      color: primary,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Icon(
+                                    Icons.chevron_right_rounded,
+                                    color: fg,
+                                    size: 20,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      switchRow(
+                        icon: _darkTheme
+                            ? Icons.dark_mode_rounded
+                            : Icons.light_mode_rounded,
+                        label: l10n.focusViewDarkTheme,
+                        value: _darkTheme,
+                        onChanged: (val) {
+                          setState(() => _darkTheme = val);
+                          widget.onThemeChanged?.call(_darkTheme);
+                        },
+                      ),
+                      if (_supportsScreenBrightness)
+                        switchRow(
+                          icon: _dimBrightness
+                              ? Icons.brightness_2_rounded
+                              : Icons.brightness_6_rounded,
+                          label: l10n.focusViewDimBrightness,
+                          value: _dimBrightness,
+                          onChanged: (val) {
+                            setState(() => _dimBrightness = val);
+                            widget.onDimBrightnessChanged?.call(_dimBrightness);
+                            _applyBrightness();
+                          },
+                        ),
+                      switchRow(
+                        icon: _forceLandscape
+                            ? Icons.stay_current_landscape_rounded
+                            : Icons.screen_rotation_alt_rounded,
+                        label: l10n.focusViewRotateHorizontal,
+                        value: _forceLandscape,
+                        onChanged: (val) {
+                          setState(() => _forceLandscape = val);
+                          _applyOrientation();
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+    if (mounted) _onControlInteraction();
   }
 
   /// Start / Stop / Reset row shown at the bottom for Timer and Stopwatch.
@@ -672,6 +1013,7 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     widget.modeUpdates.removeListener(_handleModeUpdate);
     widget.desktopService?.ultraSmallMode.removeListener(
       _handleUltraSmallModeUpdate,
@@ -822,7 +1164,7 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
                     curve: Curves.easeInOut,
                     padding: EdgeInsets.fromLTRB(
                       4,
-                      _showControls ? 60 : 4,
+                      _showControls ? 72 : 4,
                       4,
                       _showControls ? (showActionButtons ? 78 : 16) : 4,
                     ),
@@ -890,7 +1232,7 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
                   curve: Curves.easeInOut,
                   child: Column(
                     children: [
-                      // ── Top bar: close + settings icons ─────────────────
+                      // ── Primary bar: close, mode switcher, options, pill ──
                       Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 10,
@@ -916,202 +1258,37 @@ class _FullscreenFocusViewState extends State<FullscreenFocusView> {
                               ),
                               icon: const Icon(Icons.close_rounded, size: 18),
                             ),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: 6),
                             Expanded(
-                              child: SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                reverse: Directionality.of(context) == TextDirection.ltr,
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    _topToggleChip(
-                                      fg: fg,
-                                      primary: primary,
-                                      onPrimary: onPrimary,
-                                      surface: surface,
-                                      outline: outline,
-                                      icon: Icons.lock_clock_rounded,
-                                      label: l10n.focusViewAwake,
-                                      selected: _alwaysOn,
-                                      onTap: () {
-                                        _onControlInteraction();
-                                        final val = !_alwaysOn;
-                                        setState(() => _alwaysOn = val);
-                                        _enqueuePlatformEffect(
-                                          val
-                                              ? WakelockPlus.enable
-                                              : WakelockPlus.disable,
-                                        );
-                                      },
-                                    ),
-                                    const SizedBox(width: 6),
-                                    _topToggleChip(
-                                      fg: fg,
-                                      primary: primary,
-                                      onPrimary: onPrimary,
-                                      surface: surface,
-                                      outline: outline,
-                                      icon: Icons.access_time_rounded,
-                                      label: l10n.focusViewClock,
-                                      selected: _showClock,
-                                      onTap: () {
-                                        _onControlInteraction();
-                                        final val = !_showClock;
-                                        setState(() => _showClock = val);
-                                        widget.onShowClockChanged?.call(val);
-                                      },
-                                    ),
-                                    if (_showClock) ...[
-                                      const SizedBox(width: 6),
-                                      _topToggleChip(
-                                        fg: fg,
-                                        primary: primary,
-                                        onPrimary: onPrimary,
-                                        surface: surface,
-                                        outline: outline,
-                                        icon: Icons.format_size_rounded,
-                                        label:
-                                            '${_clockScale.toStringAsFixed(1)}x',
-                                        selected: true,
-                                        onTap: _cycleClockScale,
-                                      ),
-                                    ],
-                                    const SizedBox(width: 6),
-                                    IconButton(
-                                      tooltip: _darkTheme
-                                          ? l10n.focusViewLightTheme
-                                          : l10n.focusViewDarkTheme,
-                                      onPressed: () async {
-                                        _onControlInteraction();
-                                        setState(
-                                          () => _darkTheme = !_darkTheme,
-                                        );
-                                        widget.onThemeChanged?.call(_darkTheme);
-                                      },
-                                      style: IconButton.styleFrom(
-                                        backgroundColor: selectedBg,
-                                        foregroundColor: primary,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            12,
-                                          ),
-                                          side: BorderSide(color: accentBorder),
-                                        ),
-                                        minimumSize: const Size(40, 40),
-                                        padding: const EdgeInsets.all(8),
-                                      ),
-                                      icon: Icon(
-                                        _darkTheme
-                                            ? Icons.dark_mode_rounded
-                                            : Icons.light_mode_rounded,
-                                      ),
-                                    ),
-                                    if (_supportsScreenBrightness)
-                                      IconButton(
-                                        tooltip: _dimBrightness
-                                            ? l10n.focusViewDisableDim
-                                            : l10n.focusViewDimBrightness,
-                                        onPressed: () {
-                                          _onControlInteraction();
-                                          setState(
-                                            () => _dimBrightness =
-                                                !_dimBrightness,
-                                          );
-                                          widget.onDimBrightnessChanged?.call(
-                                            _dimBrightness,
-                                          );
-                                          _applyBrightness();
-                                        },
-                                        style: IconButton.styleFrom(
-                                          backgroundColor: _dimBrightness
-                                              ? primary
-                                              : surface,
-                                          foregroundColor: _dimBrightness
-                                              ? onPrimary
-                                              : fg,
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              12,
-                                            ),
-                                            side: BorderSide(
-                                              color: _dimBrightness
-                                                  ? Colors.transparent
-                                                  : outline,
-                                            ),
-                                          ),
-                                          minimumSize: const Size(40, 40),
-                                          padding: const EdgeInsets.all(8),
-                                        ),
-                                        icon: Icon(
-                                          _dimBrightness
-                                              ? Icons.brightness_2_rounded
-                                              : Icons.brightness_6_rounded,
-                                        ),
-                                      ),
-                                    IconButton(
-                                      tooltip: _forceLandscape
-                                          ? l10n.focusViewUnlockRotation
-                                          : l10n.focusViewRotateHorizontal,
-                                      onPressed: () {
-                                        _onControlInteraction();
-                                        setState(
-                                          () => _forceLandscape =
-                                              !_forceLandscape,
-                                        );
-                                        _applyOrientation();
-                                      },
-                                      style: IconButton.styleFrom(
-                                        backgroundColor: _forceLandscape
-                                            ? primary
-                                            : surface,
-                                        foregroundColor: _forceLandscape
-                                            ? onPrimary
-                                            : fg,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            12,
-                                          ),
-                                          side: BorderSide(
-                                            color: _forceLandscape
-                                                ? Colors.transparent
-                                                : outline,
-                                          ),
-                                        ),
-                                        minimumSize: const Size(40, 40),
-                                        padding: const EdgeInsets.all(8),
-                                      ),
-                                      icon: Icon(
-                                        _forceLandscape
-                                            ? Icons
-                                                  .stay_current_landscape_rounded
-                                            : Icons.screen_rotation_alt_rounded,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                              child: _buildModeSwitcher(
+                                l10n: l10n,
+                                fg: fg,
+                                primary: primary,
+                                onPrimary: onPrimary,
+                                surface: surface,
+                                outline: outline,
                               ),
+                            ),
+                            const SizedBox(width: 6),
+                            _topBarIconButton(
+                              tooltip: l10n.focusViewOptions,
+                              icon: Icons.tune_rounded,
+                              onPressed: () => _showOptionsSheet(context),
+                              background: surface,
+                              foreground: fg,
+                              border: outline,
                             ),
                             if (_supportsUltraSmall) ...[
                               const SizedBox(width: 6),
-                              IconButton(
+                              _topBarIconButton(
                                 tooltip: l10n.focusViewUltraSmall,
+                                icon: Icons.picture_in_picture_alt_rounded,
                                 onPressed: _ultraSmallBusy
                                     ? null
                                     : _toggleUltraSmallMode,
-                                style: IconButton.styleFrom(
-                                  backgroundColor: surface,
-                                  foregroundColor: fg,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                    side: BorderSide(color: outline),
-                                  ),
-                                  minimumSize: const Size(40, 40),
-                                  padding: const EdgeInsets.all(8),
-                                ),
-                                icon: const Icon(
-                                  Icons.picture_in_picture_alt_rounded,
-                                  size: 20,
-                                ),
+                                background: surface,
+                                foreground: fg,
+                                border: outline,
                               ),
                             ],
                           ],

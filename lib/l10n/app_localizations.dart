@@ -1328,6 +1328,24 @@ abstract class AppLocalizations {
   /// **'Restore full screen'**
   String get focusViewRestoreFull;
 
+  /// No description provided for @focusViewOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get focusViewOptions;
+
+  /// No description provided for @focusViewClockSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Clock size'**
+  String get focusViewClockSize;
+
+  /// No description provided for @focusViewPillPermissionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow “Display over other apps” for SolasFlow to use the floating pill.'**
+  String get focusViewPillPermissionHint;
+
   /// No description provided for @settingsPanelDesktopAutostartChecking.
   ///
   /// In en, this message translates to:

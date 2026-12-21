@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Window controls for desktop ultra-small mode (Linux/Windows) and Android
-/// Picture-in-Picture ultra-small mode.
+/// Window controls for desktop ultra-small mode (Linux/Windows) and the
+/// Android floating pill overlay.
 class DesktopService {
   static const MethodChannel _channel = MethodChannel(
     'com.atherpulse.solasflow/desktop',
@@ -40,9 +40,41 @@ class DesktopService {
       !kIsWeb &&
       (Platform.isLinux || Platform.isWindows || Platform.isAndroid);
 
-  /// Android's PiP window is positioned/dragged by the system, not the app.
+  /// Android's floating pill overlay is positioned/dragged by its native view.
   bool get supportsNativeMove =>
       !kIsWeb && (Platform.isLinux || Platform.isWindows);
+
+  /// Android floating pill uses the "Display over other apps" permission.
+  bool get requiresOverlayPermission =>
+      !kIsWeb && Platform.isAndroid;
+
+  Future<bool> hasOverlayPermission() async {
+    if (!requiresOverlayPermission) return true;
+    try {
+      return await _channel.invokeMethod<bool>('hasOverlayPermission') == true;
+    } catch (error, stackTrace) {
+      debugPrint('Overlay permission check failed: $error\n$stackTrace');
+      return false;
+    }
+  }
+
+  Future<void> requestOverlayPermission() async {
+    if (!requiresOverlayPermission) return;
+    try {
+      await _channel.invokeMethod<void>('requestOverlayPermission');
+    } catch (error, stackTrace) {
+      debugPrint('Overlay permission request failed: $error\n$stackTrace');
+    }
+  }
+
+  Future<void> clearOverlayPill() async {
+    if (!requiresOverlayPermission) return;
+    try {
+      await _channel.invokeMethod<void>('hidePill');
+    } catch (error, stackTrace) {
+      debugPrint('Hiding overlay pill failed: $error\n$stackTrace');
+    }
+  }
 
   void _ensureAlive() {
     if (_disposed) throw StateError('DesktopService has been disposed');
@@ -148,17 +180,24 @@ class DesktopService {
     }
   });
 
-  /// Enter or leave the tiny always-on-top fullscreen patch.
+  /// Enter or leave the tiny always-on-top ultra-small mode.
+  ///
+  /// On desktop this resizes the native window; on Android [mode] selects the
+  /// live value shown by the native floating pill (`clock`, `timer`,
+  /// `stopwatch`).
   ///
   /// Returns true only when the native window accepted the transition.
-  Future<bool> setUltraSmallMode(bool enabled) async {
+  Future<bool> setUltraSmallMode(bool enabled, {String? mode}) async {
     if (!isSupported) return false;
     var applied = false;
     try {
       await _enqueue(() async {
+        final arguments = requiresOverlayPermission
+            ? {'enabled': enabled, 'mode': mode ?? 'clock'}
+            : enabled;
         final result = await _channel.invokeMethod<bool>(
           'ultraSmallMode',
-          enabled,
+          arguments,
         );
         applied = result == true;
         if (applied) ultraSmallMode.value = enabled;

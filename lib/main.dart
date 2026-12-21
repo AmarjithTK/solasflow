@@ -650,6 +650,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
 
   /// True while the focus fullscreen route is on top.
   bool _fullscreenFocusOpen = false;
+  int _fullscreenFocusRouteToken = 0;
   final ValueNotifier<FullscreenFocusMode> _fullscreenFocusMode = ValueNotifier(
     FullscreenFocusMode.clock,
   );
@@ -1423,6 +1424,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
     _fullscreenFocusMode.value = initialMode;
     if (_fullscreenFocusOpen && !launchOnOpen) return;
     _fullscreenFocusOpen = true;
+    final routeToken = ++_fullscreenFocusRouteToken;
     await Navigator.of(context)
         .push(
           MaterialPageRoute(
@@ -1437,6 +1439,18 @@ class _MainScreenState extends ConsumerState<MainScreen>
                   : fullscreenStartLandscape,
               initialShowClock: fullscreenShowClock,
               initialClockScale: fullscreenClockScale,
+              onModeChanged: (mode) {
+                if (!mounted) return;
+                _fullscreenFocusMode.value = mode;
+                final tabIndex = switch (mode) {
+                  FullscreenFocusMode.clock => 0,
+                  FullscreenFocusMode.timer => 1,
+                  FullscreenFocusMode.moduleC => 2,
+                };
+                if (currentTabIndex != tabIndex) {
+                  setState(() => currentTabIndex = tabIndex);
+                }
+              },
               onShowClockChanged: (show) {
                 if (!mounted) return;
                 setState(() {
@@ -1483,11 +1497,15 @@ class _MainScreenState extends ConsumerState<MainScreen>
         )
         .whenComplete(() {
           // A launch-on-open route may replace an earlier one that is still
-          // closing; only the newest route may clear the shared flag.
-          if (!launchOnOpen) _fullscreenFocusOpen = false;
-          _fullscreenFocusMode.value = FullscreenFocusMode.clock;
+          // closing; only the newest route token may clear shared state.
+          if (routeToken == _fullscreenFocusRouteToken) {
+            _fullscreenFocusOpen = false;
+            _fullscreenFocusMode.value = FullscreenFocusMode.clock;
+          }
         });
-    if (!launchOnOpen) await SystemChrome.setPreferredOrientations([]);
+    if (routeToken == _fullscreenFocusRouteToken) {
+      await SystemChrome.setPreferredOrientations([]);
+    }
   }
 
   /// Runs one exit step without letting a stuck plugin block the shutdown.
@@ -1515,6 +1533,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
       await _audioService.stopNotification();
       _stopMobileRingtone();
     });
+    await _exitStep('floating pill', _desktopService.clearOverlayPill);
     await _exitStep('foreground service', _stopForegroundService);
     await _exitStep('storage', () async {
       await _quoteRotationService.flush();
