@@ -239,7 +239,19 @@ For questions about this policy, contact: `support@atherpulse.in`
 
 ---
 
-## 6. Known deferred work
+## 7. Build artifact
+
+- **AAB:** `prerelease/app-release-v8.3.2.aab`
+- **SHA-256:** `23b47caaa0c96d7ef0e4e44c212c87b8a6c3bc2a0068bd6e165cfe3c6fe001ab`
+- **Size:** 78 MB
+- **Version code:** `6100`
+- **Version name:** `8.3.2`
+- **Package:** `com.atherpulse.solasflow`
+- **English WIP assets:** absent
+- **Android localeConfig:** present
+- **Linux-only Sherpa runtime:** still bundled (deferred size optimization)
+
+## 8. Known deferred work
 
 - Routine-alert Android storage/default/performance/l10n hardening
 - English studio-audio completion and on-demand delivery
